@@ -20,8 +20,12 @@ import {
   PenTool,
   Book,
   Wrench,
+  Clock,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+
+const RECENT_SEARCH_KEY = 'ysschool_recent_searches';
+const QUICK_KEYWORDS = ['타이머', '독서', 'AI', '급식', '수영부', 'PIN', '구구단', '캔바'];
 
 export interface SearchItem {
   title: string;
@@ -264,6 +268,7 @@ async function loadDynamicSearchItems(): Promise<SearchItem[]> {
 export default function SearchModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>('전체');
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [allIndexedItems, setAllIndexedItems] = useState<SearchItem[]>(
@@ -323,10 +328,27 @@ export default function SearchModal() {
     };
   }, []);
 
-  // Focus input when opening
+  // Focus input when opening & load recent searches
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 100);
+      const frame = requestAnimationFrame(() => {
+        try {
+          const saved = localStorage.getItem(RECENT_SEARCH_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) {
+              setRecentSearches(parsed.filter((v): v is string => typeof v === 'string').slice(0, 5));
+            }
+          }
+        } catch {
+          // ignore
+        }
+      });
+      const focusTimer = setTimeout(() => inputRef.current?.focus(), 100);
+      return () => {
+        cancelAnimationFrame(frame);
+        clearTimeout(focusTimer);
+      };
     } else {
       requestAnimationFrame(() => {
         setQuery('');
@@ -335,6 +357,32 @@ export default function SearchModal() {
       });
     }
   }, [isOpen]);
+
+  const saveRecentSearch = (term: string) => {
+    const cleaned = term.trim();
+    if (!cleaned) return;
+    setRecentSearches((prev) => {
+      const next = [cleaned, ...prev.filter((item) => item !== cleaned)].slice(0, 5);
+      try {
+        localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const removeRecentSearch = (term: string) => {
+    setRecentSearches((prev) => {
+      const next = prev.filter((item) => item !== term);
+      try {
+        localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   // ───── 자연어 검색 파서 ─────
   const parseNaturalQuery = (raw: string) => {
@@ -429,6 +477,7 @@ export default function SearchModal() {
 
   // 키보드 엔터 또는 클릭 시 이동
   const handleSelect = (item: SearchItem) => {
+    if (query.trim()) saveRecentSearch(query);
     setIsOpen(false);
     if (item.externalUrl && (item.category === '웹앱' || item.category === '배움게임')) {
       window.open(item.externalUrl, '_blank', 'noopener,noreferrer');
@@ -518,9 +567,23 @@ export default function SearchModal() {
                 placeholder="검색어를 입력하세요 (예: AI, 패들렛, 지도안, 001, 구구단, 에듀테크...)"
                 className="flex-grow bg-transparent text-base sm:text-lg font-medium text-slate-900 dark:text-white placeholder-slate-400 outline-none"
               />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setSelectedIdx(0);
+                    inputRef.current?.focus();
+                  }}
+                  className="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer shrink-0"
+                >
+                  지우기
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
+                aria-label="통합 검색 닫기"
                 className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -551,6 +614,62 @@ export default function SearchModal() {
                 {isIndexLoading ? '인덱스 불러오는 중...' : `${filteredItems.length}건 검색됨`}
               </span>
             </div>
+
+            {/* 2-B. 최근 검색어 & 인기 교실 키워드 칩 (검색어 입력 전 원클릭 탐색) */}
+            {!query.trim() && (
+              <div className="px-4 sm:px-6 py-2 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-1.5">
+                {recentSearches.length > 0 && (
+                  <>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 mr-0.5">
+                      <Clock className="w-3 h-3" />
+                      최근:
+                    </span>
+                    {recentSearches.map((term) => (
+                      <span
+                        key={term}
+                        className="inline-flex items-center rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 overflow-hidden"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuery(term);
+                            setSelectedIdx(0);
+                            inputRef.current?.focus();
+                          }}
+                          className="px-2 py-0.5 hover:text-brand-navy dark:hover:text-brand-sky cursor-pointer"
+                        >
+                          {term}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeRecentSearch(term)}
+                          aria-label={`${term} 최근 검색어 삭제`}
+                          className="px-1 py-0.5 text-slate-400 hover:text-rose-500 cursor-pointer"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                    <span className="w-px h-3.5 bg-slate-200 dark:bg-slate-700 mx-1" aria-hidden="true" />
+                  </>
+                )}
+                <span className="text-[11px] font-bold text-slate-400 mr-0.5">추천:</span>
+                {QUICK_KEYWORDS.map((kw) => (
+                  <button
+                    key={kw}
+                    type="button"
+                    onClick={() => {
+                      setQuery(kw);
+                      setSelectedIdx(0);
+                      inputRef.current?.focus();
+                    }}
+                    className="px-2 py-0.5 rounded-lg bg-brand-sky/10 hover:bg-brand-sky/20 text-brand-navy dark:text-brand-sky text-[11px] font-bold transition-colors cursor-pointer"
+                  >
+                    #{kw}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* 3. 본문 2열 레이아웃: 좌측 목록 + 우측 퀵 프리뷰어 */}
             <div className="flex-1 min-h-[240px] sm:min-h-[380px] max-h-[55vh] flex overflow-hidden">

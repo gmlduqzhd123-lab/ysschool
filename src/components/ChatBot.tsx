@@ -148,6 +148,31 @@ export default function ChatBot() {
   const pathname = usePathname();
   const isMorningDesk = pathname?.startsWith('/morning');
   const [isEnabled, setIsEnabled] = useState(true);
+  const [dimmedOnScroll, setDimmedOnScroll] = useState(false);
+
+  useEffect(() => {
+    if (isMorningDesk) return;
+    let lastY = window.scrollY;
+    let stopTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const handleScroll = () => {
+      const currY = window.scrollY;
+      if (currY > lastY + 12 && currY > 120) {
+        setDimmedOnScroll(true);
+      } else if (currY < lastY - 8) {
+        setDimmedOnScroll(false);
+      }
+      lastY = currY;
+      if (stopTimer) clearTimeout(stopTimer);
+      stopTimer = setTimeout(() => setDimmedOnScroll(false), 650);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (stopTimer) clearTimeout(stopTimer);
+    };
+  }, [isMorningDesk]);
   const [isOpen, setIsOpen] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
@@ -287,7 +312,9 @@ export default function ChatBot() {
             whileHover={{ scale: 1.08 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-[4.25rem] left-3 sm:bottom-6 sm:left-6 z-40 w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full bg-gradient-to-r from-brand-navy via-indigo-600 to-sky-500 text-white shadow-lg shadow-blue-900/25 flex items-center justify-center sm:gap-2.5 cursor-pointer hover:shadow-sky-500/40 transition-all border border-white/25"
+            className={`fixed bottom-[4.25rem] left-3 sm:bottom-6 sm:left-6 z-40 w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full bg-gradient-to-r from-brand-navy via-indigo-600 to-sky-500 text-white shadow-lg shadow-blue-900/25 flex items-center justify-center sm:gap-2.5 cursor-pointer hover:shadow-sky-500/40 transition-all border border-white/25 ${
+              dimmedOnScroll ? 'max-sm:opacity-45 max-sm:scale-90' : ''
+            }`}
             aria-label="엽쌤 AI 안내봇 열기"
           >
             <div className="relative flex items-center justify-center">

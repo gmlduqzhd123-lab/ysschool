@@ -22,14 +22,26 @@ import {
   Code2,
   QrCode,
   Share2,
+  SlidersHorizontal,
 } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import ThemeToggle from './ThemeToggle';
 import InstallAppButton from './InstallAppButton';
 import QrButton from './QrButton';
 import BgmToggle from './BgmToggle';
+import { useBgm } from './BgmContext';
 import AccessibilityControls from './AccessibilityControls';
+
+function isHrefActive(href: string, pathname: string): boolean {
+  const [pathPart, hashPart] = href.split('#');
+  const basePath = pathPart || '/';
+  if (basePath === '/') {
+    return !hashPart && pathname === '/';
+  }
+  return pathname === basePath || pathname.startsWith(`${basePath}/`);
+}
 
 const TeacherShareModal = dynamic(() => import('./TeacherShareModal'), { ssr: false });
 
@@ -150,10 +162,11 @@ function handleAnchorClick(
 }
 
 // ========== 데스크톱 드롭다운 ==========
-function DesktopDropdown({ item }: { item: NavItem }) {
+function DesktopDropdown({ item, pathname }: { item: NavItem; pathname: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const hasActiveChild = Boolean(item.children?.some((child) => isHrefActive(child.href, pathname)));
 
   const handleMouseEnter = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -206,14 +219,22 @@ function DesktopDropdown({ item }: { item: NavItem }) {
         aria-expanded={open}
         aria-haspopup="true"
         aria-controls={menuId}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-700 dark:text-slate-200 hover:text-brand-navy dark:hover:text-brand-sky font-semibold text-sm transition-all duration-200 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky ${
-          open ? 'text-brand-navy dark:text-brand-sky bg-slate-100/80 dark:bg-slate-800/80' : ''
+        className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold text-sm transition-all duration-200 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky ${
+          open || hasActiveChild
+            ? 'text-brand-navy dark:text-brand-sky bg-brand-sky/10 dark:bg-brand-sky/15'
+            : 'text-slate-700 dark:text-slate-200 hover:text-brand-navy dark:hover:text-brand-sky hover:bg-slate-100/70 dark:hover:bg-slate-800/70'
         }`}
       >
         <span>{item.name}</span>
+        {hasActiveChild && (
+          <span
+            className="w-1.5 h-1.5 rounded-full bg-brand-navy dark:bg-brand-sky shrink-0"
+            aria-hidden="true"
+          />
+        )}
         <ChevronDown
           className={`w-3.5 h-3.5 transition-transform duration-200 ${
-            open ? 'rotate-180 text-brand-navy dark:text-brand-sky' : 'text-slate-400'
+            open ? 'rotate-180 text-brand-navy dark:text-brand-sky' : hasActiveChild ? 'text-brand-navy dark:text-brand-sky' : 'text-slate-400'
           }`}
           aria-hidden="true"
         />
@@ -225,25 +246,34 @@ function DesktopDropdown({ item }: { item: NavItem }) {
           className="absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
         >
           <div className="w-80 p-2 bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl rounded-2xl shadow-xl border border-slate-200/90 dark:border-slate-700/80 space-y-1">
-            {item.children.map((child) =>
-              child.href.startsWith('/') ? (
-                <Link
-                  key={child.name}
-                  href={child.href}
-                  onClick={(e) => {
-                    setOpen(false);
-                    handleAnchorClick(e, child.href);
-                  }}
-                  className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-100/90 dark:hover:bg-slate-700/70 transition-all duration-200 group text-left"
-                >
+            {item.children.map((child) => {
+              const childActive = isHrefActive(child.href, pathname);
+              const linkClass = `flex items-start gap-3 p-2.5 rounded-xl transition-all duration-200 group text-left ${
+                childActive
+                  ? 'bg-brand-sky/10 dark:bg-brand-sky/15 border border-brand-sky/25'
+                  : 'hover:bg-slate-100/90 dark:hover:bg-slate-700/70 border border-transparent'
+              }`;
+              const inner = (
+                <>
                   <div className="mt-0.5 p-2 rounded-xl bg-slate-100 dark:bg-slate-700/80 group-hover:bg-brand-navy group-hover:text-white dark:group-hover:bg-brand-sky dark:group-hover:text-slate-900 transition-colors shrink-0">
                     <RenderNavIcon iconName={child.iconName} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-brand-navy dark:group-hover:text-brand-sky transition-colors">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span
+                        className={`text-sm font-semibold transition-colors ${
+                          childActive
+                            ? 'text-brand-navy dark:text-brand-sky font-bold'
+                            : 'text-slate-800 dark:text-slate-100 group-hover:text-brand-navy dark:group-hover:text-brand-sky'
+                        }`}
+                      >
                         {child.name}
                       </span>
+                      {childActive && (
+                        <span className="px-1.5 py-0.5 text-[10px] font-extrabold rounded-md bg-brand-navy text-white dark:bg-brand-sky dark:text-slate-950 leading-none">
+                          현재
+                        </span>
+                      )}
                       {child.badge && (
                         <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 leading-none">
                           {child.badge}
@@ -256,6 +286,21 @@ function DesktopDropdown({ item }: { item: NavItem }) {
                       </p>
                     )}
                   </div>
+                </>
+              );
+
+              return child.href.startsWith('/') ? (
+                <Link
+                  key={child.name}
+                  href={child.href}
+                  aria-current={childActive ? 'page' : undefined}
+                  onClick={(e) => {
+                    setOpen(false);
+                    handleAnchorClick(e, child.href);
+                  }}
+                  className={linkClass}
+                >
+                  {inner}
                 </Link>
               ) : (
                 <a
@@ -265,31 +310,12 @@ function DesktopDropdown({ item }: { item: NavItem }) {
                     setOpen(false);
                     handleAnchorClick(e, child.href);
                   }}
-                  className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-100/90 dark:hover:bg-slate-700/70 transition-all duration-200 group text-left"
+                  className={linkClass}
                 >
-                  <div className="mt-0.5 p-2 rounded-xl bg-slate-100 dark:bg-slate-700/80 group-hover:bg-brand-navy group-hover:text-white dark:group-hover:bg-brand-sky dark:group-hover:text-slate-900 transition-colors shrink-0">
-                    <RenderNavIcon iconName={child.iconName} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-semibold text-slate-800 dark:text-slate-100 group-hover:text-brand-navy dark:group-hover:text-brand-sky transition-colors">
-                        {child.name}
-                      </span>
-                      {child.badge && (
-                        <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 leading-none">
-                          {child.badge}
-                        </span>
-                      )}
-                    </div>
-                    {child.description && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1 leading-snug">
-                        {child.description}
-                      </p>
-                    )}
-                  </div>
+                  {inner}
                 </a>
-              )
-            )}
+              );
+            })}
           </div>
         </div>
       )}
@@ -298,17 +324,35 @@ function DesktopDropdown({ item }: { item: NavItem }) {
 }
 
 // ========== 모바일 아코디언 ==========
-function MobileAccordion({ item, onClose }: { item: NavItem; onClose: () => void }) {
-  const [open, setOpen] = useState(false);
+function MobileAccordion({
+  item,
+  pathname,
+  onClose,
+}: {
+  item: NavItem;
+  pathname: string;
+  onClose: () => void;
+}) {
+  const hasActiveChild = Boolean(item.children?.some((child) => isHrefActive(child.href, pathname)));
+  const [open, setOpen] = useState(hasActiveChild);
 
   return (
     <div className="border-b border-slate-100 dark:border-slate-800/60 last:border-none">
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between px-4 py-3.5 text-base font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 rounded-xl cursor-pointer transition-colors"
+        className={`w-full flex items-center justify-between px-4 py-3.5 text-base font-semibold rounded-xl cursor-pointer transition-colors ${
+          hasActiveChild
+            ? 'text-brand-navy dark:text-brand-sky bg-brand-sky/5'
+            : 'text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+        }`}
       >
-        <span>{item.name}</span>
+        <span className="flex items-center gap-2">
+          <span>{item.name}</span>
+          {hasActiveChild && (
+            <span className="w-1.5 h-1.5 rounded-full bg-brand-navy dark:bg-brand-sky" aria-hidden="true" />
+          )}
+        </span>
         <ChevronDown
           className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
             open ? 'rotate-180 text-brand-navy dark:text-brand-sky' : ''
@@ -390,53 +434,93 @@ function MobileAccordion({ item, onClose }: { item: NavItem; onClose: () => void
 
 // ========== 메인 Header ==========
 export default function Header() {
+  const pathname = usePathname() || '/';
+  const { isPlaying: isBgmPlaying } = useBgm();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [desktopToolsOpen, setDesktopToolsOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const toolsPopoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!desktopToolsOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (toolsPopoverRef.current && !toolsPopoverRef.current.contains(e.target as Node)) {
+        setDesktopToolsOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDesktopToolsOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [desktopToolsOpen]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [mobileMenuOpen]);
+
+  const openGlobalSearch = () => {
+    window.dispatchEvent(new CustomEvent('open-search-modal'));
+    if (typeof window !== 'undefined' && (window as unknown as { openSearchModal?: () => void }).openSearchModal) {
+      (window as unknown as { openSearchModal?: () => void }).openSearchModal?.();
+    }
+  };
+
   return (
     <header
-      className={`fixed z-50 transition-all duration-500 left-0 ${
-        isScrolled ? 'w-full lg:w-max lg:left-1/2 lg:-translate-x-1/2 top-0 lg:top-4' : 'w-full top-0'
+      style={!isScrolled ? { top: 'var(--news-banner-h, 0px)' } : undefined}
+      className={`fixed z-50 transition-all duration-300 left-0 ${
+        isScrolled ? 'w-full lg:w-max lg:left-1/2 lg:-translate-x-1/2 top-0 lg:top-4' : 'w-full'
       }`}
     >
       <div
-        className={`mx-auto px-3 min-[400px]:px-4 sm:px-6 lg:px-8 transition-all duration-500 ${
+        className={`mx-auto px-3 min-[400px]:px-4 sm:px-6 lg:px-7 transition-all duration-300 ${
           isScrolled
-            ? 'glass-header shadow-xl lg:rounded-full lg:border lg:border-white/30 dark:border-slate-700/50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl'
-            : 'max-w-7xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-sm'
+            ? 'glass-header shadow-xl lg:rounded-full lg:border lg:border-white/30 dark:border-slate-700/50 bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl'
+            : 'max-w-7xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-md shadow-sm'
         }`}
       >
         <div
-          className={`flex justify-between items-center gap-2 min-[400px]:gap-3 sm:gap-6 lg:gap-8 transition-all duration-300 ${
-            isScrolled ? 'h-16 lg:h-14 lg:px-3' : 'h-20'
+          className={`flex justify-between items-center gap-2 sm:gap-4 lg:gap-6 transition-all duration-300 ${
+            isScrolled ? 'h-16 lg:h-14 lg:px-2' : 'h-16 sm:h-20'
           }`}
         >
           {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="bg-brand-navy p-1.5 min-[400px]:p-2 rounded-lg group-hover:bg-brand-sky transition-colors duration-300">
-                <BookOpen className="h-6 w-6 text-white" />
+              <div className="bg-brand-navy p-1.5 sm:p-2 rounded-lg group-hover:bg-brand-sky transition-colors duration-300">
+                <BookOpen className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               </div>
-              <span className="max-[459px]:sr-only font-bold text-base min-[400px]:text-xl sm:text-2xl text-brand-navy dark:text-white tracking-tight whitespace-nowrap">
+              <span className="font-bold text-lg sm:text-2xl text-brand-navy dark:text-white tracking-tight whitespace-nowrap">
                 YSSCHOOL
               </span>
             </Link>
           </div>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-2.5 xl:gap-3.5">
+          <nav aria-label="주 메뉴" className="hidden lg:flex items-center gap-2 xl:gap-3">
             {navLinks.map((item) => {
               if (item.children) {
-                return <DesktopDropdown key={item.name} item={item} />;
+                return <DesktopDropdown key={item.name} item={item} pathname={pathname} />;
               }
 
               if (item.highlight) {
@@ -474,25 +558,21 @@ export default function Header() {
               );
             })}
 
+            <span className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-0.5" aria-hidden="true" />
+
             <button
               type="button"
-              onClick={() => {
-                window.dispatchEvent(new CustomEvent('open-search-modal'));
-                if (typeof window !== 'undefined' && (window as unknown as { openSearchModal?: () => void }).openSearchModal) {
-                  (window as unknown as { openSearchModal?: () => void }).openSearchModal?.();
-                }
-              }}
-              className="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 text-sm transition-all duration-200 cursor-pointer border border-slate-200 dark:border-slate-700"
+              onClick={openGlobalSearch}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm transition-all duration-200 cursor-pointer border border-slate-200 dark:border-slate-700"
               aria-label="통합 검색 열기"
             >
               <Search className="w-4 h-4" />
-              <span className="text-xs">검색</span>
-              <kbd className="hidden 2xl:inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-slate-200 dark:bg-slate-700 rounded text-[10px] font-mono font-bold">
+              <span className="text-xs font-semibold">검색</span>
+              <kbd className="hidden xl:inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-white dark:bg-slate-700 rounded text-[10px] font-mono font-bold border border-slate-200 dark:border-slate-600">
                 <Command className="w-2.5 h-2.5" />K
               </kbd>
             </button>
-            <InstallAppButton className="px-3 py-1.5 rounded-full bg-brand-navy text-white text-xs font-bold whitespace-nowrap hover:opacity-90 transition-opacity cursor-pointer" />
-            <QrButton label="📱 QR" className="px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold whitespace-nowrap hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" />
+
             <button
               type="button"
               onClick={() => setIsShareModalOpen(true)}
@@ -502,72 +582,98 @@ export default function Header() {
               <Share2 className="w-3.5 h-3.5" />
               <span>교사 공유</span>
             </button>
-            <BgmToggle />
-            <AccessibilityControls />
+
+            {/* 데스크톱 유틸리티 통합 팝오버 (설치·QR·BGM·접근성) */}
+            <div ref={toolsPopoverRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setDesktopToolsOpen((v) => !v)}
+                aria-expanded={desktopToolsOpen}
+                aria-haspopup="true"
+                aria-label="교실 도구 및 화면 설정 열기"
+                title="앱 설치 · QR · BGM · 화면 접근성"
+                className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer whitespace-nowrap ${
+                  desktopToolsOpen
+                    ? 'bg-brand-navy text-white border-brand-navy dark:bg-brand-sky dark:text-slate-950 dark:border-brand-sky'
+                    : 'bg-slate-100/90 dark:bg-slate-800/90 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>도구</span>
+                {isBgmPlaying && (
+                  <span
+                    className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+                    title="BGM 재생 중"
+                  />
+                )}
+              </button>
+
+              {desktopToolsOpen && (
+                <div className="absolute right-0 top-full mt-2.5 w-72 p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200 dark:border-slate-700 shadow-2xl z-50 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      교실 빠른 도구 · 설정
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDesktopToolsOpen(false);
+                        setIsShareModalOpen(true);
+                      }}
+                      className="xl:hidden inline-flex items-center gap-1 text-[11px] font-bold text-brand-navy dark:text-brand-sky hover:underline cursor-pointer"
+                    >
+                      <Share2 className="w-3 h-3" />
+                      교사 공유
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <InstallAppButton className="w-full justify-center px-3 py-2 rounded-xl bg-brand-navy text-white text-xs font-bold whitespace-nowrap hover:opacity-90 transition-opacity cursor-pointer" />
+                    <QrButton
+                      label="📱 QR 코드"
+                      className="w-full justify-center px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold whitespace-nowrap hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                    />
+                  </div>
+
+                  <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <BgmToggle />
+                    <AccessibilityControls />
+                  </div>
+                </div>
+              )}
+            </div>
+
             <ThemeToggle />
           </nav>
 
-          {/* Mobile toggle */}
-          <div className="lg:hidden flex items-center gap-0.5 min-[400px]:gap-1 sm:gap-2 shrink-0">
-            {/* 🔍 모바일 빠른 검색 버튼 */}
+          {/* Mobile Compact Actions (핵심 3버튼 + 로고 = 총 4요소로 터치 여유 확보) */}
+          <div className="lg:hidden flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => {
-                window.dispatchEvent(new CustomEvent('open-search-modal'));
-                if (typeof window !== 'undefined' && (window as unknown as { openSearchModal?: () => void }).openSearchModal) {
-                  (window as unknown as { openSearchModal?: () => void }).openSearchModal?.();
-                }
-              }}
-              className="p-1.5 rounded-xl text-slate-600 dark:text-slate-300 hover:text-brand-navy hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              onClick={openGlobalSearch}
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
               aria-label="통합 검색 열기"
               title="통합 검색"
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-4.5 h-4.5" />
             </button>
-            {/* 📲 앱 설치 · 📱 QR: 휴대폰에서도 상단에 (좁은 화면은 아이콘만) */}
-            <InstallAppButton
-              label={
-                <>
-                  <Download className="w-4 h-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">설치</span>
-                </>
-              }
-              className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-brand-navy text-white text-xs font-bold leading-4 whitespace-nowrap shadow-sm cursor-pointer"
-            />
-            <QrButton
-              label={
-                <>
-                  <QrCode className="w-4 h-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">QR</span>
-                </>
-              }
-              className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold leading-4 whitespace-nowrap cursor-pointer"
-            />
-            <button
-              type="button"
-              onClick={() => setIsShareModalOpen(true)}
-              className="p-1.5 rounded-xl border border-brand-sky/40 text-brand-navy dark:text-brand-sky hover:bg-brand-sky/10 transition-colors cursor-pointer"
-              aria-label="교사 공유"
-              title="교사 공유 & 바탕화면 바로가기"
-            >
-              <Share2 className="w-4 h-4" />
-            </button>
-            <BgmToggle />
-            <AccessibilityControls compact />
             <ThemeToggle />
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky cursor-pointer"
+              className="relative w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-brand-navy dark:hover:text-brand-sky focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky cursor-pointer"
               aria-label={mobileMenuOpen ? '모바일 메뉴 닫기' : '모바일 메뉴 열기'}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation"
             >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              {isBgmPlaying && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500" />
+              )}
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 {mobileMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M6 18L18 6M6 6l12 12" />
                 ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 6h16M4 12h16M4 18h16" />
                 )}
               </svg>
             </button>
@@ -575,25 +681,22 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
         <nav
           id="mobile-navigation"
           aria-label="모바일 메뉴"
-          className="lg:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 absolute top-full left-0 w-full shadow-lg max-h-[calc(100dvh-5rem)] overflow-y-auto"
+          className="lg:hidden bg-white/98 dark:bg-slate-900/98 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 absolute top-full left-0 w-full shadow-2xl max-h-[calc(100dvh-4.5rem)] overflow-y-auto"
         >
-          <div className="px-3 pt-2.5 pb-5 space-y-1">
+          <div className="px-4 pt-3 pb-6 space-y-2">
             {/* 모바일 검색 바 */}
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                window.dispatchEvent(new CustomEvent('open-search-modal'));
-                if (typeof window !== 'undefined' && (window as unknown as { openSearchModal?: () => void }).openSearchModal) {
-                  (window as unknown as { openSearchModal?: () => void }).openSearchModal?.();
-                }
+                openGlobalSearch();
               }}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 mb-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
             >
               <div className="flex items-center gap-2">
                 <Search className="w-4 h-4 text-brand-navy dark:text-brand-sky" />
@@ -603,12 +706,56 @@ export default function Header() {
                 검색
               </span>
             </button>
+
+            {/* 모바일 빠른 교실 도구 그리드 */}
+            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 space-y-2.5">
+              <p className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400">
+                교실 빠른 도구 · 설정
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                <InstallAppButton
+                  label={
+                    <>
+                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>앱 설치</span>
+                    </>
+                  }
+                  className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-brand-navy text-white text-xs font-bold whitespace-nowrap shadow-xs cursor-pointer"
+                />
+                <QrButton
+                  label={
+                    <>
+                      <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>QR</span>
+                    </>
+                  }
+                  className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold whitespace-nowrap cursor-pointer"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setIsShareModalOpen(true);
+                  }}
+                  className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-brand-sky/40 text-brand-navy dark:text-brand-sky text-xs font-bold whitespace-nowrap cursor-pointer"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>공유</span>
+                </button>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-slate-700/60">
+                <BgmToggle />
+                <AccessibilityControls />
+              </div>
+            </div>
+
             {navLinks.map((item) => {
               if (item.children) {
                 return (
                   <MobileAccordion
                     key={item.name}
                     item={item}
+                    pathname={pathname}
                     onClose={() => setMobileMenuOpen(false)}
                   />
                 );

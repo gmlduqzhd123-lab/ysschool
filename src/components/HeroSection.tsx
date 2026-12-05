@@ -29,7 +29,7 @@ export default function HeroSection() {
   const theme = useTimeTheme();
 
   return (
-    <section id="hero" className={`relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden min-h-screen flex items-center bg-gradient-to-br ${theme.gradient} dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 transition-colors duration-1000`}>
+    <section id="hero" className={`relative pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24 overflow-hidden min-h-[78vh] lg:min-h-[82vh] flex items-center bg-gradient-to-br ${theme.gradient} dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 transition-colors duration-1000`}>
       {/* Background decoration */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
         <div className={`absolute top-[-10%] right-[-5%] w-96 h-96 rounded-full ${theme.blob1} blur-3xl`}></div>
@@ -83,12 +83,12 @@ export default function HeroSection() {
 
             {/* Key Metrics Ticker */}
             <div className="pt-6 border-t border-slate-200/70 dark:border-slate-800/80 grid grid-cols-3 gap-4 max-w-md">
-              <div>
-                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">112<span className="text-emerald-500 text-lg font-bold">회</span></p>
+              <Link href="/portfolio#cv" className="group">
+                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">{SITE_COUNTS.lecturesAndStages}<span className="text-emerald-500 text-lg font-bold">회</span></p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">강연 및 공연</p>
-              </div>
+              </Link>
               <Link href="/portfolio#publications" className="group">
-                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight group-hover:text-blue-600 dark:group-hover:text-brand-sky transition-colors">14<span className="text-blue-500 text-lg font-bold">권</span></p>
+                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight group-hover:text-blue-600 dark:group-hover:text-brand-sky transition-colors">{SITE_COUNTS.publications}<span className="text-blue-500 text-lg font-bold">권</span></p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">출간 도서</p>
               </Link>
               <Link href="/showcase#yscode" className="group">

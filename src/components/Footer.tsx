@@ -1,7 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
-import { Mail, BookOpen, HelpCircle, Zap } from 'lucide-react';
+import { Mail, BookOpen, HelpCircle, Zap, Copy, Check } from 'lucide-react';
 import InstallAppButton from './InstallAppButton';
 import QrButton from './QrButton';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal';
@@ -20,6 +21,17 @@ const footerLinks = [
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const [copiedField, setCopiedField] = useState<'email' | 'kakao' | null>(null);
+
+  const handleCopy = async (field: 'email' | 'kakao', value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      setTimeout(() => setCopiedField((curr) => (curr === field ? null : curr)), 2000);
+    } catch {
+      // ignore
+    }
+  };
 
   const openOnboardingTour = () => {
     window.dispatchEvent(new CustomEvent('open-onboarding-tour'));
@@ -98,15 +110,51 @@ export default function Footer() {
 
           <div className="flex flex-col items-center md:items-end text-sm mt-6 md:mt-0">
             <p className="font-semibold text-white mb-2">😀 연수, 컨설팅, 공연 의뢰 😀</p>
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2 mb-1.5">
               <Mail className="h-4 w-4 text-brand-sky" />
               <a href="mailto:gmlduqzhd@naver.com" className="hover:text-white transition-colors">
                 gmlduqzhd@naver.com
               </a>
+              <button
+                type="button"
+                onClick={() => handleCopy('email', 'gmlduqzhd@naver.com')}
+                aria-label="이메일 주소 복사"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 hover:text-white transition-colors cursor-pointer"
+              >
+                {copiedField === 'email' ? (
+                  <>
+                    <Check className="w-3 h-3 text-emerald-400" />
+                    <span className="text-emerald-300">복사됨</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3" />
+                    <span>복사</span>
+                  </>
+                )}
+              </button>
             </div>
             <div className="flex items-center gap-2">
               <div className="bg-yellow-400 text-yellow-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded">TALK</div>
               <span>yeop24</span>
+              <button
+                type="button"
+                onClick={() => handleCopy('kakao', 'yeop24')}
+                aria-label="카카오톡 아이디 복사"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 hover:text-white transition-colors cursor-pointer"
+              >
+                {copiedField === 'kakao' ? (
+                  <>
+                    <Check className="w-3 h-3 text-emerald-400" />
+                    <span className="text-emerald-300">복사됨</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3" />
+                    <span>복사</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>

@@ -101,6 +101,11 @@ export default function ClassroomMorningDesk() {
             setFontSizeLevel(parsed);
           }
         }
+
+        const savedTheme = localStorage.getItem('ysschool_morning_theme');
+        if (savedTheme === 'chalkboard' || savedTheme === 'slate' || savedTheme === 'whiteboard') {
+          setTheme(savedTheme);
+        }
       } catch {
         // ignore
       }
@@ -299,13 +304,35 @@ export default function ClassroomMorningDesk() {
   const seconds = timeRemaining % 60;
   const progressRatio = timerDuration > 0 ? (timerDuration - timeRemaining) / timerDuration : 0;
 
-  // 테마별 색상 스타일
+  const handleThemeChange = (nextTheme: DeskTheme) => {
+    setTheme(nextTheme);
+    try {
+      localStorage.setItem('ysschool_morning_theme', nextTheme);
+    } catch {
+      // ignore
+    }
+  };
+
+  // 테마별 색상 스타일 (칠판 · 다크 · 화이트보드 모두 전자칠판 고대비 보장)
   const themeStyles = {
     chalkboard: {
       bg: 'bg-[#0f291e] text-emerald-50',
       boardBg: 'bg-[#16382a]/95 border-emerald-700/60 shadow-2xl',
       headerText: 'text-emerald-100',
       accentText: 'text-amber-300',
+      accentBadge: 'bg-amber-400/20 text-amber-300 border-amber-400/30',
+      subtleBtn: 'bg-white/10 hover:bg-white/20 text-emerald-50',
+      controlWell: 'bg-black/25 border-white/10',
+      divider: 'border-white/10',
+      surfaceItem: 'bg-white/5 hover:bg-white/10 border-white/10',
+      activePill: 'bg-white/25 text-white border-white/30 font-black',
+      inactivePill: 'bg-black/20 opacity-75 hover:opacity-100 border-transparent',
+      inputBg: 'bg-black/25 border-white/20 text-white',
+      dangerBtn: 'bg-red-500/20 hover:bg-red-500/30 text-red-300',
+      calorieText: 'text-orange-300',
+      allergyBadge: 'bg-black/40 border-white/10 text-amber-300',
+      trackBg: 'bg-black/30',
+      shareBtn: 'bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border-amber-400/30',
       buttonBg: 'bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 border border-emerald-600/50',
       activeBtn: 'bg-amber-400 text-slate-900 font-black shadow-md',
       chalkBorder: 'border-emerald-600/40',
@@ -316,6 +343,19 @@ export default function ClassroomMorningDesk() {
       boardBg: 'bg-slate-900/95 border-slate-800 shadow-2xl',
       headerText: 'text-white',
       accentText: 'text-sky-400',
+      accentBadge: 'bg-sky-400/20 text-sky-300 border-sky-400/30',
+      subtleBtn: 'bg-white/10 hover:bg-white/20 text-slate-100',
+      controlWell: 'bg-black/30 border-white/10',
+      divider: 'border-white/10',
+      surfaceItem: 'bg-white/5 hover:bg-white/10 border-white/10',
+      activePill: 'bg-sky-500/25 text-sky-200 border-sky-400/40 font-black',
+      inactivePill: 'bg-black/25 opacity-75 hover:opacity-100 border-transparent',
+      inputBg: 'bg-black/30 border-white/20 text-white',
+      dangerBtn: 'bg-red-500/20 hover:bg-red-500/30 text-red-300',
+      calorieText: 'text-orange-300',
+      allergyBadge: 'bg-black/40 border-white/10 text-amber-300',
+      trackBg: 'bg-black/40',
+      shareBtn: 'bg-sky-400/20 hover:bg-sky-400/30 text-sky-200 border-sky-400/30',
       buttonBg: 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700',
       activeBtn: 'bg-sky-500 text-white font-black shadow-md',
       chalkBorder: 'border-slate-800',
@@ -323,9 +363,22 @@ export default function ClassroomMorningDesk() {
     },
     whiteboard: {
       bg: 'bg-slate-100 text-slate-900',
-      boardBg: 'bg-white/95 border-slate-200 shadow-xl',
+      boardBg: 'bg-white border-slate-200 shadow-xl',
       headerText: 'text-slate-900',
-      accentText: 'text-blue-600',
+      accentText: 'text-blue-700',
+      accentBadge: 'bg-blue-100 text-blue-800 border-blue-200',
+      subtleBtn: 'bg-slate-200/80 hover:bg-slate-300/80 text-slate-800',
+      controlWell: 'bg-slate-100 border-slate-200',
+      divider: 'border-slate-200',
+      surfaceItem: 'bg-slate-50 hover:bg-slate-100 border-slate-200',
+      activePill: 'bg-blue-600 text-white border-blue-600 font-black shadow-xs',
+      inactivePill: 'bg-slate-100 text-slate-600 hover:bg-slate-200 border-slate-200',
+      inputBg: 'bg-slate-100 border-slate-300 text-slate-900',
+      dangerBtn: 'bg-rose-100 hover:bg-rose-200 text-rose-700',
+      calorieText: 'text-orange-600',
+      allergyBadge: 'bg-amber-100 border-amber-300 text-amber-900',
+      trackBg: 'bg-slate-200',
+      shareBtn: 'bg-blue-100 hover:bg-blue-200 text-blue-800 border-blue-200',
       buttonBg: 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300',
       activeBtn: 'bg-slate-900 text-white font-black shadow-md',
       chalkBorder: 'border-slate-200',
@@ -339,20 +392,20 @@ export default function ClassroomMorningDesk() {
       className={`min-h-screen w-full transition-colors duration-500 flex flex-col justify-between p-4 sm:p-6 lg:p-8 select-none ${themeStyles.bg}`}
     >
       {/* 1. 상단 바: 날짜 & 실시간 시계 & 컨트롤 */}
-      <header className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
+      <header className={`flex flex-wrap items-center justify-between gap-4 pb-4 border-b ${themeStyles.divider}`}>
         {/* 날짜 & 홈 바로가기 */}
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-colors cursor-pointer"
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${themeStyles.subtleBtn}`}
             title="홈으로 돌아가기"
           >
             <Home className="w-4 h-4" />
             <span className="hidden sm:inline">엽쌤스쿨 홈</span>
           </Link>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-extrabold">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${themeStyles.accentBadge}`}>
                 전자칠판 전용 데스크
               </span>
               <span className="text-xs sm:text-sm font-semibold opacity-80">
@@ -370,7 +423,7 @@ export default function ClassroomMorningDesk() {
         </div>
 
         {/* 대형 실시간 디지털 시계 */}
-        <div className="font-mono font-black text-2xl sm:text-4xl tracking-wider text-amber-300 drop-shadow-sm flex items-center gap-2">
+        <div className={`font-mono font-black text-2xl sm:text-4xl tracking-wider drop-shadow-xs flex items-center gap-2 ${themeStyles.accentText}`}>
           <span>
             {currentTime
               ? currentTime.toLocaleTimeString('ko-KR', {
@@ -386,10 +439,10 @@ export default function ClassroomMorningDesk() {
         {/* 상단 컨트롤러: 테마 & 전체화면 */}
         <div className="flex items-center gap-2">
           {/* 테마 변경 */}
-          <div className="inline-flex p-1 rounded-xl bg-black/20 backdrop-blur-sm border border-white/10 text-xs font-bold">
+          <div className={`inline-flex p-1 rounded-xl backdrop-blur-sm border text-xs font-bold ${themeStyles.controlWell}`}>
             <button
               type="button"
-              onClick={() => setTheme('chalkboard')}
+              onClick={() => handleThemeChange('chalkboard')}
               className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                 theme === 'chalkboard' ? 'bg-emerald-700 text-white shadow-sm' : 'opacity-70 hover:opacity-100'
               }`}
@@ -398,7 +451,7 @@ export default function ClassroomMorningDesk() {
             </button>
             <button
               type="button"
-              onClick={() => setTheme('slate')}
+              onClick={() => handleThemeChange('slate')}
               className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                 theme === 'slate' ? 'bg-slate-700 text-white shadow-sm' : 'opacity-70 hover:opacity-100'
               }`}
@@ -407,9 +460,9 @@ export default function ClassroomMorningDesk() {
             </button>
             <button
               type="button"
-              onClick={() => setTheme('whiteboard')}
+              onClick={() => handleThemeChange('whiteboard')}
               className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                theme === 'whiteboard' ? 'bg-white text-slate-900 shadow-sm' : 'opacity-70 hover:opacity-100'
+                theme === 'whiteboard' ? 'bg-slate-900 text-white shadow-sm' : 'opacity-70 hover:opacity-100'
               }`}
             >
               화이트
@@ -420,10 +473,10 @@ export default function ClassroomMorningDesk() {
           <button
             type="button"
             onClick={() => setIsShareModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/30 text-xs font-extrabold transition-all cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-extrabold transition-all cursor-pointer ${themeStyles.shareBtn}`}
             title="교사 메신저 공유 및 전자칠판 바로가기 안내"
           >
-            <Share2 className="w-3.5 h-3.5 text-amber-300" />
+            <Share2 className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">교사 공유</span>
           </button>
 
@@ -431,7 +484,7 @@ export default function ClassroomMorningDesk() {
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-extrabold transition-all cursor-pointer"
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${themeStyles.subtleBtn}`}
             title="전체화면 (F11)"
           >
             {isFullscreen ? (
@@ -459,9 +512,9 @@ export default function ClassroomMorningDesk() {
           >
             <div className="flex flex-col flex-grow">
               {/* 칠판 헤더 */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10 mb-3">
+              <div className={`flex flex-wrap items-center justify-between gap-3 pb-3 border-b ${themeStyles.divider} mb-3`}>
                 <div className="flex items-center gap-2">
-                  <span className="p-2 rounded-xl bg-amber-400/20 text-amber-300">
+                  <span className={`p-2 rounded-xl border ${themeStyles.accentBadge}`}>
                     <Sparkles className="w-5 h-5" />
                   </span>
                   <div>
@@ -477,18 +530,18 @@ export default function ClassroomMorningDesk() {
                 {/* 폰트 크기 조절 & 저장 알림 & 알림판 전체화면 */}
                 <div className="flex items-center gap-2">
                   {isSavedRecently && (
-                    <span className="flex items-center gap-1 text-xs text-amber-300 font-bold animate-pulse">
+                    <span className={`flex items-center gap-1 text-xs font-bold animate-pulse ${themeStyles.accentText}`}>
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       저장됨
                     </span>
                   )}
                   {/* 폰트 크기 조절기 */}
-                  <div className="flex items-center rounded-xl bg-black/20 p-1 border border-white/10 text-xs">
+                  <div className={`flex items-center rounded-xl p-1 border text-xs ${themeStyles.controlWell}`}>
                     <button
                       type="button"
                       onClick={() => updateFontSize(fontSizeLevel - 1)}
                       disabled={fontSizeLevel === 0}
-                      className="px-2 py-1 rounded hover:bg-white/10 font-bold disabled:opacity-30 cursor-pointer"
+                      className={`px-2 py-1 rounded font-bold disabled:opacity-30 cursor-pointer ${themeStyles.subtleBtn}`}
                       title="글씨 축소"
                     >
                       가-
@@ -500,7 +553,7 @@ export default function ClassroomMorningDesk() {
                       type="button"
                       onClick={() => updateFontSize(fontSizeLevel + 1)}
                       disabled={fontSizeLevel === FONT_SIZES.length - 1}
-                      className="px-2 py-1 rounded hover:bg-white/10 font-bold disabled:opacity-30 cursor-pointer"
+                      className={`px-2 py-1 rounded font-bold disabled:opacity-30 cursor-pointer ${themeStyles.subtleBtn}`}
                       title="글씨 확대"
                     >
                       가+
@@ -511,10 +564,10 @@ export default function ClassroomMorningDesk() {
                   <button
                     type="button"
                     onClick={() => setIsBoardMaximized(true)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-all cursor-pointer"
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${themeStyles.subtleBtn}`}
                     title="알림판 화면 전체로 확대하기"
                   >
-                    <Maximize2 className="w-3.5 h-3.5 text-amber-300" />
+                    <Maximize2 className={`w-3.5 h-3.5 ${themeStyles.accentText}`} />
                     <span className="hidden sm:inline">알림판 전체화면</span>
                   </button>
                 </div>
@@ -528,7 +581,7 @@ export default function ClassroomMorningDesk() {
                     key={tmpl.label}
                     type="button"
                     onClick={() => applyTemplate(tmpl.content)}
-                    className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition-all cursor-pointer"
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${themeStyles.subtleBtn}`}
                   >
                     {tmpl.label}
                   </button>
@@ -536,7 +589,7 @@ export default function ClassroomMorningDesk() {
                 <button
                   type="button"
                   onClick={() => handleNoticeChange('')}
-                  className="px-2 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs font-bold transition-all cursor-pointer ml-auto"
+                  className={`px-2 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ml-auto ${themeStyles.dangerBtn}`}
                   title="알림판 비우기"
                 >
                   <Trash2 className="w-3.5 h-3.5 inline mr-1" />
@@ -554,7 +607,7 @@ export default function ClassroomMorningDesk() {
               />
             </div>
 
-            <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs opacity-70 gap-1">
+            <div className={`pt-3 border-t ${themeStyles.divider} flex flex-col sm:flex-row items-start sm:items-center justify-between text-xs opacity-70 gap-1`}>
               <span>💡 팁: 칠판 내용을 터치하거나 클릭하여 직접 입력하세요.</span>
               <span>창을 닫아도 브라우저에 안전하게 보관됩니다.</span>
             </div>
@@ -565,7 +618,7 @@ export default function ClassroomMorningDesk() {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-lg bg-amber-400/20 text-amber-300">
+                  <span className={`p-1.5 rounded-lg border ${themeStyles.accentBadge}`}>
                     <BookOpen className="w-4 h-4" />
                   </span>
                   <h3 className="font-extrabold text-base">아침 집중 타이머</h3>
@@ -585,8 +638,8 @@ export default function ClassroomMorningDesk() {
                       onClick={() => selectDuration(p.sec)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                         timerDuration === p.sec
-                          ? 'bg-amber-400 text-slate-900'
-                          : 'bg-white/10 hover:bg-white/20'
+                          ? themeStyles.activeBtn
+                          : themeStyles.subtleBtn
                       }`}
                     >
                       {p.label}
@@ -597,13 +650,17 @@ export default function ClassroomMorningDesk() {
 
               {/* 대형 타이머 숫자 표시 */}
               <div className="py-3 text-center">
-                <div className="font-mono font-black text-5xl sm:text-6xl tracking-tighter text-amber-300 drop-shadow">
+                <div className={`font-mono font-black text-5xl sm:text-6xl tracking-tighter drop-shadow-xs ${themeStyles.accentText}`}>
                   {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
                 </div>
                 {/* 진행률 바 */}
-                <div className="w-full h-2.5 rounded-full bg-black/30 mt-3 overflow-hidden">
+                <div className={`w-full h-2.5 rounded-full mt-3 overflow-hidden ${themeStyles.trackBg}`}>
                   <motion.div
-                    className="h-full bg-gradient-to-r from-amber-400 to-orange-400 rounded-full"
+                    className={`h-full rounded-full ${
+                      theme === 'whiteboard'
+                        ? 'bg-gradient-to-r from-blue-600 to-sky-500'
+                        : 'bg-gradient-to-r from-amber-400 to-orange-400'
+                    }`}
                     style={{ width: `${progressRatio * 100}%` }}
                     transition={{ ease: 'linear' }}
                   />
@@ -626,7 +683,7 @@ export default function ClassroomMorningDesk() {
                 <button
                   type="button"
                   onClick={startTimer}
-                  className="flex items-center gap-2 px-7 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm shadow-lg shadow-emerald-500/30 active:scale-95 transition-all cursor-pointer"
+                  className="flex items-center gap-2 px-7 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg shadow-emerald-600/30 active:scale-95 transition-all cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>타이머 시작</span>
@@ -636,7 +693,7 @@ export default function ClassroomMorningDesk() {
               <button
                 type="button"
                 onClick={resetTimer}
-                className="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-all cursor-pointer"
+                className={`p-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${themeStyles.subtleBtn}`}
                 title="타이머 초기화"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -651,7 +708,7 @@ export default function ClassroomMorningDesk() {
           <div className={`rounded-3xl p-5 border ${themeStyles.cardBg} shadow-xl shrink-0`}>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Music className="w-4 h-4 text-amber-300" />
+                <Music className={`w-4 h-4 ${themeStyles.accentText}`} />
                 <h3 className="font-extrabold text-sm">광고 제로 아침 BGM (Web Audio)</h3>
               </div>
 
@@ -661,8 +718,8 @@ export default function ClassroomMorningDesk() {
                 onClick={toggleBgm}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                   isBgmPlaying
-                    ? 'bg-amber-400 text-slate-950 shadow-md animate-pulse'
-                    : 'bg-white/10 hover:bg-white/20'
+                    ? `${themeStyles.activeBtn} animate-pulse`
+                    : themeStyles.subtleBtn
                 }`}
               >
                 {isBgmPlaying ? (
@@ -690,10 +747,10 @@ export default function ClassroomMorningDesk() {
                   key={m.key}
                   type="button"
                   onClick={() => changeBgmMode(m.key)}
-                  className={`py-1.5 px-2 rounded-xl text-xs font-bold text-center transition-all cursor-pointer truncate ${
+                  className={`py-1.5 px-2 rounded-xl text-xs font-bold text-center border transition-all cursor-pointer truncate ${
                     bgmMode === m.key
-                      ? 'bg-white/25 text-white border border-white/30 font-black'
-                      : 'bg-black/20 opacity-70 hover:opacity-100'
+                      ? themeStyles.activePill
+                      : themeStyles.inactivePill
                   }`}
                 >
                   {m.label}
@@ -711,7 +768,7 @@ export default function ClassroomMorningDesk() {
                 step="0.05"
                 value={bgmVolume}
                 onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-                className="w-full accent-amber-400 cursor-pointer"
+                className={`w-full cursor-pointer ${theme === 'whiteboard' ? 'accent-blue-600' : 'accent-amber-400'}`}
               />
               <span className="font-mono text-[11px] w-8 text-right">
                 {Math.round(bgmVolume * 100)}%
@@ -722,7 +779,7 @@ export default function ClassroomMorningDesk() {
           {/* B. 오늘 1번 발표자 / 아침 도우미 뽑기 (크기 유지, 상단 배치) */}
           <div className={`rounded-3xl p-5 border ${themeStyles.cardBg} shadow-xl flex items-center justify-between gap-4 shrink-0`}>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
+              <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 ${themeStyles.accentBadge}`}>
                 <Dices className="w-6 h-6" />
               </div>
               <div>
@@ -735,7 +792,7 @@ export default function ClassroomMorningDesk() {
                     max="50"
                     value={maxStudentNum}
                     onChange={(e) => setMaxStudentNum(parseInt(e.target.value) || 25)}
-                    className="w-12 px-1.5 py-0.5 rounded bg-black/20 text-center font-bold text-xs border border-white/20"
+                    className={`w-12 px-1.5 py-0.5 rounded text-center font-bold text-xs border ${themeStyles.inputBg}`}
                   />
                   <span className="text-xs opacity-70">번까지</span>
                 </div>
@@ -744,7 +801,7 @@ export default function ClassroomMorningDesk() {
 
             <div className="flex items-center gap-3">
               {pickedNumber !== null && (
-                <div className="font-black text-3xl font-mono text-amber-300 animate-bounce">
+                <div className={`font-black text-3xl font-mono animate-bounce ${themeStyles.accentText}`}>
                   {pickedNumber}번!
                 </div>
               )}
@@ -752,7 +809,7 @@ export default function ClassroomMorningDesk() {
                 type="button"
                 onClick={pickRandomStudent}
                 disabled={isPicking}
-                className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-md active:scale-95 transition-all cursor-pointer shrink-0"
+                className={`px-4 py-2.5 rounded-xl font-black text-xs shadow-md active:scale-95 transition-all cursor-pointer shrink-0 ${themeStyles.activeBtn}`}
               >
                 {isPicking ? '추첨 중...' : '번호 뽑기'}
               </button>
@@ -765,12 +822,12 @@ export default function ClassroomMorningDesk() {
       </main>
 
       {/* 3. 하단 빠른 바로가기 바 (교실 도구 연계) */}
-      <footer className="pt-3 pb-28 lg:pb-16 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs opacity-80">
+      <footer className={`pt-3 pb-28 lg:pb-16 border-t ${themeStyles.divider} flex flex-wrap items-center justify-between gap-3 text-xs opacity-85`}>
         <div className="flex flex-wrap items-center gap-2">
           <span>🎒 다음 수업 준비:</span>
           <Link
             href="/showcase#learning-games"
-            className="font-bold underline hover:text-amber-300 flex items-center gap-1"
+            className="font-bold underline hover:opacity-75 flex items-center gap-1"
           >
             <Gamepad2 className="w-3.5 h-3.5" />
             100종 배움게임 바로가기
@@ -778,20 +835,20 @@ export default function ClassroomMorningDesk() {
           <span>·</span>
           <Link
             href="/playground"
-            className="font-bold underline hover:text-amber-300"
+            className="font-bold underline hover:opacity-75"
           >
             AI 프롬프트 놀이터
           </Link>
           <span>·</span>
           <Link
             href="/library#tools"
-            className="font-bold underline hover:text-amber-300"
+            className="font-bold underline hover:opacity-75"
           >
             에듀테크 도구함
           </Link>
         </div>
 
-        <div className="text-[11px] opacity-60">
+        <div className="text-[11px] opacity-65">
           엽쌤스쿨 · 교실 전자칠판 전용 모닝 데스크 (무설치/무광고)
         </div>
       </footer>
@@ -811,18 +868,18 @@ export default function ClassroomMorningDesk() {
             >
               <div className="flex flex-col flex-grow">
                 {/* 상단 컨트롤 바 */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10 mb-4">
+                <div className={`flex flex-wrap items-center justify-between gap-3 pb-4 border-b ${themeStyles.divider} mb-4`}>
                   <div className="flex items-center gap-3">
-                    <span className="p-2.5 rounded-2xl bg-amber-400/20 text-amber-300">
+                    <span className={`p-2.5 rounded-2xl border ${themeStyles.accentBadge}`}>
                       <Sparkles className="w-6 h-6" />
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-extrabold">
+                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${themeStyles.accentBadge}`}>
                           전자칠판 전체화면 모드
                         </span>
                         {isSavedRecently && (
-                          <span className="flex items-center gap-1 text-xs text-amber-300 font-bold animate-pulse">
+                          <span className={`flex items-center gap-1 text-xs font-bold animate-pulse ${themeStyles.accentText}`}>
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             실시간 저장됨
                           </span>
@@ -837,7 +894,7 @@ export default function ClassroomMorningDesk() {
                   {/* 컨트롤러: 시계 & 폰트 크기 & 축소 버튼 */}
                   <div className="flex items-center gap-2.5">
                     {/* 실시간 시계 */}
-                    <div className="hidden md:flex font-mono font-black text-xl text-amber-300 mr-2">
+                    <div className={`hidden md:flex font-mono font-black text-xl mr-2 ${themeStyles.accentText}`}>
                       {currentTime
                         ? currentTime.toLocaleTimeString('ko-KR', {
                             hour: '2-digit',
@@ -849,24 +906,24 @@ export default function ClassroomMorningDesk() {
                     </div>
 
                     {/* 폰트 크기 조절기 */}
-                    <div className="flex items-center rounded-xl bg-black/30 p-1 border border-white/10 text-xs">
+                    <div className={`flex items-center rounded-xl p-1 border text-xs ${themeStyles.controlWell}`}>
                       <button
                         type="button"
                         onClick={() => updateFontSize(fontSizeLevel - 1)}
                         disabled={fontSizeLevel === 0}
-                        className="px-2.5 py-1.5 rounded hover:bg-white/10 font-bold disabled:opacity-30 cursor-pointer"
+                        className={`px-2.5 py-1.5 rounded font-bold disabled:opacity-30 cursor-pointer ${themeStyles.subtleBtn}`}
                         title="글씨 축소"
                       >
                         가-
                       </button>
-                      <span suppressHydrationWarning className="px-2 font-mono text-xs font-bold text-amber-300">
+                      <span suppressHydrationWarning className={`px-2 font-mono text-xs font-bold ${themeStyles.accentText}`}>
                         크기 {fontSizeLevel + 1}
                       </span>
                       <button
                         type="button"
                         onClick={() => updateFontSize(fontSizeLevel + 1)}
                         disabled={fontSizeLevel === FONT_SIZES.length - 1}
-                        className="px-2.5 py-1.5 rounded hover:bg-white/10 font-bold disabled:opacity-30 cursor-pointer"
+                        className={`px-2.5 py-1.5 rounded font-bold disabled:opacity-30 cursor-pointer ${themeStyles.subtleBtn}`}
                         title="글씨 확대"
                       >
                         가+
@@ -877,7 +934,7 @@ export default function ClassroomMorningDesk() {
                     <button
                       type="button"
                       onClick={() => setIsBoardMaximized(false)}
-                      className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+                      className={`flex items-center gap-1.5 px-4 py-2 rounded-xl font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer ${themeStyles.activeBtn}`}
                       title="원래 교실 데스크 화면으로 돌아가기 (ESC)"
                     >
                       <Minimize2 className="w-4 h-4" />
@@ -894,7 +951,7 @@ export default function ClassroomMorningDesk() {
                       key={tmpl.label}
                       type="button"
                       onClick={() => applyTemplate(tmpl.content)}
-                      className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition-all cursor-pointer"
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${themeStyles.subtleBtn}`}
                     >
                       {tmpl.label}
                     </button>
@@ -902,7 +959,7 @@ export default function ClassroomMorningDesk() {
                   <button
                     type="button"
                     onClick={() => handleNoticeChange('')}
-                    className="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs font-bold transition-all cursor-pointer ml-auto"
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ml-auto ${themeStyles.dangerBtn}`}
                     title="알림판 비우기"
                   >
                     <Trash2 className="w-3.5 h-3.5 inline mr-1" />
@@ -922,7 +979,7 @@ export default function ClassroomMorningDesk() {
               </div>
 
               {/* 하단 바 */}
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs opacity-70">
+              <div className={`pt-4 border-t ${themeStyles.divider} flex items-center justify-between text-xs opacity-70`}>
                 <span>💡 팁: 전체화면에서 작성한 내용도 실시간 자동 저장됩니다.</span>
                 <span>키보드 ESC 키를 누르면 원래 교실 화면으로 돌아갑니다.</span>
               </div>

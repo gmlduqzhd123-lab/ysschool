@@ -54,6 +54,13 @@ interface MorningSchoolMealCardProps {
   themeStyles: {
     cardBg: string;
     accentText: string;
+    accentBadge?: string;
+    subtleBtn?: string;
+    controlWell?: string;
+    divider?: string;
+    surfaceItem?: string;
+    calorieText?: string;
+    allergyBadge?: string;
     buttonBg: string;
     activeBtn: string;
     headerText: string;
@@ -323,16 +330,16 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
         className={`rounded-3xl p-5 sm:p-6 border ${themeStyles.cardBg} shadow-xl flex flex-col justify-between flex-1`}
       >
         {/* 상단 헤더: 타이틀 & 글씨 크기 조절 & 학교 설정 버튼 */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+        <div className={`flex flex-wrap items-center justify-between gap-3 pb-3 border-b ${themeStyles.divider || 'border-white/10'}`}>
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-xl bg-orange-500/20 text-orange-400">
+            <span className="p-2 rounded-xl bg-orange-500/20 text-orange-500">
               <Utensils className="w-5 h-5" />
             </span>
             <div>
               <div className="flex items-center gap-1.5">
                 <h3 className="font-extrabold text-base sm:text-lg lg:text-xl">오늘의 급식 식단</h3>
                 {currentMeal && (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-black">
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-black border ${themeStyles.accentBadge || 'bg-amber-400/20 text-amber-300 border-amber-400/30'}`}>
                     {currentMeal.mealType}
                   </span>
                 )}
@@ -347,24 +354,24 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
 
           <div className="flex items-center gap-2">
             {/* 급식 글씨 크기 조절기 */}
-            <div className="flex items-center rounded-xl bg-black/20 p-1 border border-white/10 text-xs">
+            <div className={`flex items-center rounded-xl p-1 border text-xs ${themeStyles.controlWell || 'bg-black/20 border-white/10'}`}>
               <button
                 type="button"
                 onClick={() => updateMealFontSize(mealFontSizeLevel - 1)}
                 disabled={mealFontSizeLevel === 0}
-                className="px-2 py-0.5 rounded hover:bg-white/10 font-bold disabled:opacity-30 cursor-pointer text-[11px]"
+                className={`px-2 py-0.5 rounded font-bold disabled:opacity-30 cursor-pointer text-[11px] ${themeStyles.subtleBtn || 'hover:bg-white/10'}`}
                 title="식단 글씨 축소"
               >
                 가-
               </button>
-              <span suppressHydrationWarning className="px-1.5 opacity-90 font-mono text-[11px] font-bold text-amber-300">
+              <span suppressHydrationWarning className={`px-1.5 opacity-95 font-mono text-[11px] font-bold ${themeStyles.accentText}`}>
                 {MEAL_FONT_SIZES[mealFontSizeLevel].name}
               </span>
               <button
                 type="button"
                 onClick={() => updateMealFontSize(mealFontSizeLevel + 1)}
                 disabled={mealFontSizeLevel === MEAL_FONT_SIZES.length - 1}
-                className="px-2 py-0.5 rounded hover:bg-white/10 font-bold disabled:opacity-30 cursor-pointer text-[11px]"
+                className={`px-2 py-0.5 rounded font-bold disabled:opacity-30 cursor-pointer text-[11px] ${themeStyles.subtleBtn || 'hover:bg-white/10'}`}
                 title="식단 글씨 확대"
               >
                 가+
@@ -376,7 +383,7 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
                 type="button"
                 onClick={() => fetchMealData(selectedSchool)}
                 disabled={isLoadingMeal}
-                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all cursor-pointer opacity-80 hover:opacity-100"
+                className={`p-1.5 rounded-xl transition-all cursor-pointer opacity-85 hover:opacity-100 ${themeStyles.subtleBtn || 'bg-white/10 hover:bg-white/20'}`}
                 title="식단 새로고침"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isLoadingMeal ? 'animate-spin' : ''}`} />
@@ -390,7 +397,7 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
                 setSearchError(null);
                 setIsSearchModalOpen(true);
               }}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-all cursor-pointer"
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${themeStyles.subtleBtn || 'bg-white/10 hover:bg-white/20'}`}
               title="학교 변경하기"
             >
               <Settings className="w-3.5 h-3.5" />
@@ -402,32 +409,32 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
         {/* 본문 영역 */}
         <div className="py-3 flex-1 flex flex-col justify-between">
           {isLoadingMeal ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-2 opacity-70">
-              <RefreshCw className="w-7 h-7 animate-spin text-amber-400" />
+            <div className="py-12 flex flex-col items-center justify-center gap-2 opacity-75">
+              <RefreshCw className={`w-7 h-7 animate-spin ${themeStyles.accentText}`} />
               <span className="text-xs font-bold">나이스(NEIS) 급식 식단 불러오는 중...</span>
             </div>
           ) : currentMeal ? (
             <div className="flex flex-col flex-grow">
               {/* 날짜 선택 및 칼로리 표시 바 */}
-              <div className="flex items-center justify-between mb-3.5 bg-black/25 p-3 rounded-2xl text-xs sm:text-sm">
+              <div className={`flex items-center justify-between mb-3.5 p-3 rounded-2xl border text-xs sm:text-sm ${themeStyles.controlWell || 'bg-black/25 border-white/10'}`}>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setActiveMealIndex((prev) => Math.max(0, prev - 1))}
                     disabled={activeMealIndex === 0}
-                    className="p-1.5 rounded-lg hover:bg-white/10 disabled:opacity-30 cursor-pointer"
+                    className={`p-1.5 rounded-lg disabled:opacity-30 cursor-pointer ${themeStyles.subtleBtn || 'hover:bg-white/10'}`}
                     title="이전 급식"
                   >
                     <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
                   </button>
-                  <span className="font-black text-base sm:text-lg lg:text-xl text-amber-300">
+                  <span className={`font-black text-base sm:text-lg lg:text-xl ${themeStyles.accentText}`}>
                     {currentMeal.formattedDate}
                   </span>
                   <button
                     type="button"
                     onClick={() => setActiveMealIndex((prev) => Math.min(meals.length - 1, prev + 1))}
                     disabled={activeMealIndex === meals.length - 1}
-                    className="p-1.5 rounded-lg hover:bg-white/10 disabled:opacity-30 cursor-pointer"
+                    className={`p-1.5 rounded-lg disabled:opacity-30 cursor-pointer ${themeStyles.subtleBtn || 'hover:bg-white/10'}`}
                     title="다음 급식"
                   >
                     <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -435,7 +442,7 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
                 </div>
 
                 {currentMeal.calories && (
-                  <div className="flex items-center gap-1.5 text-sm sm:text-base font-black text-orange-300">
+                  <div className={`flex items-center gap-1.5 text-sm sm:text-base font-black ${themeStyles.calorieText || 'text-orange-300'}`}>
                     <Flame className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
                     <span>{currentMeal.calories}</span>
                   </div>
@@ -447,7 +454,7 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
                 {currentMeal.dishes.map((dish, idx) => (
                   <div
                     key={idx}
-                    className={`flex items-center justify-between ${MEAL_FONT_SIZES[mealFontSizeLevel].padding} ${MEAL_FONT_SIZES[mealFontSizeLevel].minHeight} rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors shadow-sm`}
+                    className={`flex items-center justify-between ${MEAL_FONT_SIZES[mealFontSizeLevel].padding} ${MEAL_FONT_SIZES[mealFontSizeLevel].minHeight} rounded-2xl border transition-colors shadow-xs ${themeStyles.surfaceItem || 'bg-white/5 hover:bg-white/10 border-white/10'}`}
                   >
                     <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                       <span className={`${MEAL_FONT_SIZES[mealFontSizeLevel].emojiText} shrink-0`}>
@@ -461,7 +468,7 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
                       </span>
                     </div>
                     {showAllergy && dish.allergy.length > 0 && (
-                      <span className="text-xs sm:text-sm text-amber-300 font-mono font-bold ml-1.5 shrink-0 px-2.5 py-1 rounded-lg bg-black/40 border border-white/10">
+                      <span className={`text-xs sm:text-sm font-mono font-bold ml-1.5 shrink-0 px-2.5 py-1 rounded-lg border ${themeStyles.allergyBadge || 'bg-black/40 border-white/10 text-amber-300'}`}>
                         {dish.allergy.join('.')}
                       </span>
                     )}
@@ -471,19 +478,19 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
             </div>
           ) : (
             <div className="py-8 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-white/10 mx-auto flex items-center justify-center text-2xl mb-2">
+              <div className={`w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-2 ${themeStyles.subtleBtn || 'bg-white/10'}`}>
                 🍱
               </div>
               <p className="text-sm font-bold mb-1">
                 {mealErrorMessage || '급식 정보가 없습니다.'}
               </p>
-              <p className="text-xs opacity-60 mb-4">
+              <p className="text-xs opacity-65 mb-4">
                 주말이나 공휴일, 방학 기간에는 식단이 등록되지 않습니다.
               </p>
               <button
                 type="button"
                 onClick={() => setIsSearchModalOpen(true)}
-                className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs transition-colors cursor-pointer"
+                className={`px-4 py-2 rounded-xl font-black text-xs transition-colors cursor-pointer ${themeStyles.activeBtn}`}
               >
                 다른 학교 검색하기
               </button>
@@ -492,7 +499,7 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
         </div>
 
         {/* 하단 바: 알레르기 토글 & 나이스 출처 */}
-        <div className="pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] opacity-70">
+        <div className={`pt-2.5 border-t ${themeStyles.divider || 'border-white/10'} flex items-center justify-between text-[11px] opacity-75`}>
           <button
             type="button"
             onClick={() => setShowAllergy((prev) => !prev)}

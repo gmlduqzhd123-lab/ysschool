@@ -30,6 +30,11 @@
 :root {
   --background: #f8fafc; /* slate-50 */
   --foreground: #0f172a; /* slate-900 */
+  --news-banner-h: 0px;
+}
+
+body {
+  padding-top: var(--news-banner-h, 0px);
 }
 
 .dark {
@@ -209,6 +214,7 @@ html, body {
   html, body {
     background: #ffffff !important;
     color: #0f172a !important;
+    padding-top: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

@@ -19,8 +19,34 @@ export default function ClassroomFloatingHUD() {
   const [defaultTab, setDefaultTab] = useState<'timer' | 'picker' | 'scoreboard' | 'canvas'>('timer');
   const [isHovered, setIsHovered] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [dimmedOnScroll, setDimmedOnScroll] = useState(false);
 
   const showQuickBar = isHovered || isMenuOpen;
+
+  // 모바일 하향 스크롤 시 콘텐츠 가림을 줄이기 위해 플로팅 버튼을 살짝 축소·반투명화
+  useEffect(() => {
+    if (isMorningDesk) return;
+    let lastY = window.scrollY;
+    let stopTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const handleScroll = () => {
+      const currY = window.scrollY;
+      if (currY > lastY + 12 && currY > 120) {
+        setDimmedOnScroll(true);
+      } else if (currY < lastY - 8) {
+        setDimmedOnScroll(false);
+      }
+      lastY = currY;
+      if (stopTimer) clearTimeout(stopTimer);
+      stopTimer = setTimeout(() => setDimmedOnScroll(false), 650);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (stopTimer) clearTimeout(stopTimer);
+    };
+  }, [isMorningDesk]);
 
   // Alt + C 단축키 및 외부 커스텀 이벤트로 어디서든 즉시 토글
   useEffect(() => {
@@ -161,7 +187,9 @@ export default function ClassroomFloatingHUD() {
           }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className="flex items-center justify-center sm:gap-2 w-10 h-10 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full bg-slate-900/90 hover:bg-slate-900 dark:bg-slate-800/90 dark:hover:bg-slate-800 text-white shadow-xl border border-slate-700/70 backdrop-blur-md transition-all cursor-pointer group"
+          className={`flex items-center justify-center sm:gap-2 w-10 h-10 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full bg-slate-900/90 hover:bg-slate-900 dark:bg-slate-800/90 dark:hover:bg-slate-800 text-white shadow-xl border border-slate-700/70 backdrop-blur-md transition-all cursor-pointer group ${
+            dimmedOnScroll && !isMenuOpen ? 'max-sm:opacity-45 max-sm:scale-90' : ''
+          }`}
           title="교실 전자칠판 수업 도구 (단축키 Alt+C)"
           aria-label="수업 대시보드 열기"
         >

@@ -14,6 +14,12 @@ import {
   GraduationCap,
   Users,
   HelpCircle,
+  BookOpen,
+  Bot,
+  Sunrise,
+  Newspaper,
+  Book,
+  Wrench,
 } from 'lucide-react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -25,7 +31,10 @@ const ClassroomToolsModal = dynamic(() => import('./ClassroomToolsModal'), { ssr
 const StudentPinModal = dynamic(() => import('./StudentPinModal'), { ssr: false });
 const TeacherShareModal = dynamic(() => import('./TeacherShareModal'), { ssr: false });
 
+type VisitorRole = 'all' | 'teacher' | 'student' | 'parent';
+
 export default function HomeQuickDesk() {
+  const [activeRole, setActiveRole] = useState<VisitorRole>('all');
   const [isToolsModalOpen, setIsToolsModalOpen] = useState(false);
   const [hasLoadedTools, setHasLoadedTools] = useState(false);
   const [toolsDefaultTab, setToolsDefaultTab] = useState<'timer' | 'picker' | 'scoreboard' | 'canvas'>('timer');
@@ -133,49 +142,46 @@ export default function HomeQuickDesk() {
           </div>
         </div>
 
-        {/* Integrated Visitor Role Quick Strip (RoleSelector 통합) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-4">
-          <Link
-            href="/training"
-            className="group flex items-center gap-3 px-4 py-3 rounded-2xl bg-blue-50/70 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/40 hover:border-blue-400 transition-all"
+        {/* Interactive Visitor Role Tabs (대상별 맞춤형 4카드 즉시 전환) */}
+        <div className="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div
+            role="tablist"
+            aria-label="방문자 유형별 빠른 메뉴"
+            className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70"
           >
-            <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-              <GraduationCap className="w-4.5 h-4.5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-extrabold text-slate-900 dark:text-white">선생님이신가요?</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">연수 자료 {SITE_COUNTS.trainingMaterials}종 · 교실 도구</p>
-            </div>
-            <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0" />
-          </Link>
-
-          <Link
-            href="/showcase#learning-games"
-            className="group flex items-center gap-3 px-4 py-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/40 hover:border-emerald-400 transition-all"
-          >
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <Gamepad2 className="w-4.5 h-4.5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-extrabold text-slate-900 dark:text-white">학생이에요!</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">100종 배움게임 · AI 놀이터</p>
-            </div>
-            <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all shrink-0" />
-          </Link>
-
-          <Link
-            href="/blog"
-            className="group flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/40 hover:border-amber-400 transition-all"
-          >
-            <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <Users className="w-4.5 h-4.5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-extrabold text-slate-900 dark:text-white">학부모·방문자</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">교육 이야기·블로그 · 출간 도서</p>
-            </div>
-            <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-0.5 transition-all shrink-0" />
-          </Link>
+            {(
+              [
+                { id: 'all', label: '✨ 전체 핵심', desc: '교실 대표 허브 4종' },
+                { id: 'teacher', label: '🏫 선생님 교실', desc: '연수·서재·교실도구' },
+                { id: 'student', label: '🎒 학생 활동', desc: '게임·AI 놀이터·웹앱' },
+                { id: 'parent', label: '👨‍👩‍👧 학부모·방문자', desc: '블로그·저서·프로필' },
+              ] as const
+            ).map((role) => {
+              const selected = activeRole === role.id;
+              return (
+                <button
+                  key={role.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveRole(role.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer whitespace-nowrap ${
+                    selected
+                      ? 'bg-brand-navy dark:bg-brand-sky text-white dark:text-slate-950 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/60'
+                  }`}
+                >
+                  {role.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            {activeRole === 'all' && '자주 찾는 교실 웹앱·배움게임·타이머·수업 자료 바로가기'}
+            {activeRole === 'teacher' && '수업 준비·전자칠판 운영·연수 자료를 한 번에 열 수 있어요'}
+            {activeRole === 'student' && '설치 없이 바로 참여하는 100종 배움게임과 AI 프롬프트 실습'}
+            {activeRole === 'parent' && '엽쌤의 교육 철학·출간 도서·여수한려초 수영부 및 언론 보도'}
+          </p>
         </div>
 
         {/* Morning Desk Highlight Banner */}
@@ -213,8 +219,9 @@ export default function HomeQuickDesk() {
           </Link>
         </div>
 
-        {/* 4 Focused Quick Action Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-5">
+        {/* Role-Adaptive 4 Focused Quick Action Cards */}
+        {activeRole === 'all' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
           {/* 1. 엽쌤 개발 웹앱 47종 (YScode) */}
           <Link
             href="/showcase#yscode"
@@ -334,7 +341,7 @@ export default function HomeQuickDesk() {
                   실천 수업 자료
                 </span>
                 <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-extrabold">
-                  59종 HWP
+                  {SITE_COUNTS.teachingMaterials}종 HWP
                 </span>
               </div>
               <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">
@@ -350,6 +357,236 @@ export default function HomeQuickDesk() {
             </div>
           </Link>
         </div>
+        )}
+
+        {activeRole === 'teacher' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+          <Link
+            href="/training"
+            className="group flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-blue-50/70 to-indigo-50/40 dark:from-slate-800/90 dark:to-slate-800/50 border border-blue-200 dark:border-blue-900/40 hover:border-blue-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3">
+                <GraduationCap className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase">{SITE_COUNTS.trainingMaterials}종 통합 DB</span>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">연수 강의안·자료실</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">AI·디지털선도·독서인문 연수 PPT 및 패들렛 자료</p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 mt-4">
+              <span>연수 자료실 열기</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+
+          <Link
+            href="/library"
+            className="group flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-violet-50/70 to-purple-50/40 dark:from-slate-800/90 dark:to-slate-800/50 border border-violet-200 dark:border-violet-900/40 hover:border-violet-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center mb-3">
+                <BookOpen className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold text-violet-600 dark:text-violet-400 uppercase">노하우 {SITE_COUNTS.libraryKnowhow}종 · 도구 {SITE_COUNTS.eduTools}종</span>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">에듀테크 나눔 서재</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">원클릭 복사 AI 프롬프트 &amp; 무료·로그인별 도구 추천</p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-400 mt-4">
+              <span>나눔 서재 가기</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+
+          <Link
+            href="/materials"
+            className="group flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-sky-50/70 to-cyan-50/40 dark:from-slate-800/90 dark:to-slate-800/50 border border-sky-200 dark:border-sky-900/40 hover:border-sky-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-sky-500/10 text-sky-600 dark:text-brand-sky flex items-center justify-center mb-3">
+                <FileText className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold text-sky-600 dark:text-brand-sky uppercase">{SITE_COUNTS.teachingMaterials}종 지도안·활동지</span>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">엽쌤 제작 수업 자료</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">국어·독서·AI·발명영재 HWP/PDF 바로 다운로드</p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-sky-600 dark:text-brand-sky mt-4">
+              <span>수업 자료 보기</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => handleOpenTools('timer')}
+            className="group text-left flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-amber-50/70 to-orange-50/40 dark:from-slate-800/90 dark:to-slate-800/50 border border-amber-200 dark:border-amber-900/40 hover:border-amber-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+          >
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
+                <Timer className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase">Alt+C 즉시 실행</span>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">교실 타이머·뽑기·판서</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">수업 중 바로 여는 전자칠판 올인원 도구 위젯</p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 mt-4">
+              <span>지금 도구 열기</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </button>
+        </div>
+        )}
+
+        {activeRole === 'student' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+          <Link
+            href="/showcase#learning-games"
+            className="group flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-emerald-50/70 to-teal-50/40 dark:from-slate-800/90 dark:to-slate-800/50 border border-emerald-200 dark:border-emerald-900/40 hover:border-emerald-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+                <Gamepad2 className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">PIN 3자리 입장</span>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">100종 배움게임</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">국어·수학·사회·과학 단원별 재미있는 학습 게임</p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-4">
+              <span>게임 시작하기</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+
+          <Link
+            href="/playground"
+            className="group flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-sky-50/70 to-blue-50/40 dark:from-slate-800/90 dark:to-slate-800/50 border border-sky-200 dark:border-sky-900/40 hover:border-sky-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-sky-500/10 text-sky-600 dark:text-brand-sky flex items-center justify-center mb-3">
+                <Bot className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold text-sky-600 dark:text-brand-sky uppercase">6단계 미션 · 수료증</span>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">AI 프롬프트 놀이터</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">직접 프롬프트를 조립하고 AI 마스터 수료증을 받아요</p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-sky-600 dark:text-brand-sky mt-4">
+              <span>놀이터 입장</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+
+          <Link
+            href="/showcase#yscode"
+            className="group flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-indigo-50/70 to-violet-50/40 dark:from-slate-800/90 dark:to-slate-800/50 border border-indigo-200 dark:border-indigo-900/40 hover:border-indigo-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3">
+                <Code2 className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">{SITE_COUNTS.yscodeApps}종 무설치</span>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">엽쌤 개발 웹앱</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">타자 연습, 미션 보드, 창의 활동 웹앱을 바로 실행</p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-4">
+              <span>웹앱 구경하기</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+
+          <Link
+            href="/showcase#mini"
+            className="group flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-amber-50/70 to-orange-50/40 dark:from-slate-800/90 dark:to-slate-800/50 border border-amber-200 dark:border-amber-900/40 hover:border-amber-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
+                <Wrench className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase">교실 미니앱</span>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">오늘 뭐 먹지 &amp; 미니앱</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">점심 메뉴 추천, 자리 바꾸기 등 재미있는 교실 미니앱</p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 mt-4">
+              <span>미니앱 열기</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+        </div>
+        )}
+
+        {activeRole === 'parent' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
+          <Link
+            href="/blog"
+            className="group flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-amber-50/70 to-orange-50/40 dark:from-slate-800/90 dark:to-slate-800/50 border border-amber-200 dark:border-amber-900/40 hover:border-amber-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
+                <Users className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase">칼럼 {SITE_COUNTS.blogPosts}편</span>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">교육 이야기·블로그</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">따뜻한 학급 경영, 독서인문교육, AI 시대 자녀 교육</p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 mt-4">
+              <span>블로그 읽기</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+
+          <Link
+            href="/portfolio#publications"
+            className="group flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-emerald-50/70 to-teal-50/40 dark:from-slate-800/90 dark:to-slate-800/50 border border-emerald-200 dark:border-emerald-900/40 hover:border-emerald-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+                <Book className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">출간 도서 {SITE_COUNTS.publications}권</span>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">저서 &amp; 학생 작품집</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">단독 저서·에세이 3권과 아이들과 함께 쓴 작품집 10권</p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-4">
+              <span>도서 서재 보기</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+
+          <Link
+            href="/portfolio#press-room"
+            className="group flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-sky-50/70 to-blue-50/40 dark:from-slate-800/90 dark:to-slate-800/50 border border-sky-200 dark:border-sky-900/40 hover:border-sky-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-sky-500/10 text-sky-600 dark:text-brand-sky flex items-center justify-center mb-3">
+                <Newspaper className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold text-sky-600 dark:text-brand-sky uppercase">여수한려초 수영부 · 언론</span>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">언론 보도 &amp; 수상 내역</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">2026 수영부 전국대회 기사 및 INAI 국제 AI 어워즈 수상</p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-sky-600 dark:text-brand-sky mt-4">
+              <span>보도자료 보기</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+
+          <Link
+            href="/morning"
+            className="group flex flex-col justify-between p-5 rounded-2xl bg-gradient-to-br from-teal-50/70 to-emerald-50/40 dark:from-slate-800/90 dark:to-slate-800/50 border border-teal-200 dark:border-teal-900/40 hover:border-teal-500 hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+          >
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-3">
+                <Sunrise className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] font-bold text-teal-600 dark:text-teal-400 uppercase">NEIS 급식 연동</span>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">오늘의 급식 &amp; 아침 데스크</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">우리 학교 오늘 급식 식단·알레르기 정보 실시간 조회</p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-bold text-teal-600 dark:text-teal-400 mt-4">
+              <span>급식·데스크 보기</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
+        </div>
+        )}
 
         {/* Daily Classroom Pick & Routine */}
         <ClassroomDailyPick

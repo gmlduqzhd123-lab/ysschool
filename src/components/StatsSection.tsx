@@ -2,6 +2,8 @@
 
 import { motion, useInView } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { SITE_COUNTS } from '@/data/siteMeta';
 
 function Counter({ from = 0, to, duration = 2, suffix = '' }: { from?: number, to: number, duration?: number, suffix?: string }) {
@@ -52,11 +54,11 @@ export default function StatsSection() {
   }, []);
 
   const stats = [
-    { label: '교과 배움게임', value: 100, suffix: '종', delay: 0.1 },
-    { label: '연수·수업 자료', value: 1000, suffix: '종+', delay: 0.2 },
-    { label: '개발 웹앱', value: SITE_COUNTS.yscodeApps, suffix: '종', delay: 0.3 },
-    { label: '아카펠라 무대', value: 85, suffix: '회+', delay: 0.4 },
-    { label: '강연·공연 누적', value: 112, suffix: '회', delay: 0.5 },
+    { label: '교과 배움게임', value: SITE_COUNTS.learningGames, suffix: '종', href: '/showcase#learning-games', delay: 0.05 },
+    { label: '연수·수업 자료', value: 1000, suffix: '종+', href: '/training', delay: 0.1 },
+    { label: '개발 웹앱', value: SITE_COUNTS.yscodeApps, suffix: '종', href: '/showcase#yscode', delay: 0.15 },
+    { label: '아카펠라 무대', value: SITE_COUNTS.acappellaStages, suffix: '회+', href: '/portfolio#acappella', delay: 0.2 },
+    { label: '강연·공연 누적', value: SITE_COUNTS.lecturesAndStages, suffix: '회', href: '/portfolio#cv', delay: 0.25 },
   ];
 
   return (
@@ -84,35 +86,41 @@ export default function StatsSection() {
               transition={{ duration: 0.6, delay: stat.delay }}
               className="flex flex-col items-center justify-center w-[calc(50%-1rem)] md:w-auto md:flex-1"
             >
-              <div className="relative w-32 h-32 md:w-40 md:h-40 flex items-center justify-center mb-4 hover:scale-105 transition-transform duration-300">
-                <svg className="absolute inset-0 w-full h-full transform -rotate-90">
-                  <circle cx="50%" cy="50%" r="42%" fill="transparent" stroke="currentColor" strokeWidth="6" className="text-white/10" />
-                  <motion.circle 
-                    cx="50%" cy="50%" r="42%" fill="transparent" stroke={`url(#gradient-${idx})`} strokeWidth="6" 
-                    strokeDasharray="264"
-                    initial={{ strokeDashoffset: 264 }}
-                    whileInView={{ strokeDashoffset: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 2, ease: "easeOut", delay: stat.delay }}
-                    strokeLinecap="round"
-                  />
-                  <defs>
-                    <linearGradient id={`gradient-${idx}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#38BDF8" />
-                      <stop offset="100%" stopColor="#F97316" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-                <div className="absolute flex flex-col items-center justify-center">
-                  <div className="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-200 drop-shadow-sm">
-                    <Counter to={stat.value} />
+              <Link
+                href={stat.href}
+                className="group flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky rounded-3xl p-2"
+              >
+                <div className="relative w-32 h-32 md:w-40 md:h-40 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform duration-300">
+                  <svg className="absolute inset-0 w-full h-full transform -rotate-90">
+                    <circle cx="50%" cy="50%" r="42%" fill="transparent" stroke="currentColor" strokeWidth="6" className="text-white/10" />
+                    <motion.circle 
+                      cx="50%" cy="50%" r="42%" fill="transparent" stroke={`url(#gradient-${idx})`} strokeWidth="6" 
+                      strokeDasharray="264"
+                      initial={{ strokeDashoffset: 264 }}
+                      whileInView={{ strokeDashoffset: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 1.6, ease: "easeOut", delay: stat.delay }}
+                      strokeLinecap="round"
+                    />
+                    <defs>
+                      <linearGradient id={`gradient-${idx}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#38BDF8" />
+                        <stop offset="100%" stopColor="#F97316" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div className="absolute flex flex-col items-center justify-center">
+                    <div className="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-200 drop-shadow-sm">
+                      <Counter to={stat.value} />
+                    </div>
+                    <div className="text-sm font-bold text-brand-sky mt-1">{stat.suffix}</div>
                   </div>
-                  <div className="text-sm font-bold text-brand-sky mt-1">{stat.suffix}</div>
                 </div>
-              </div>
-              <div className="text-sm md:text-base font-semibold text-slate-300">
-                {stat.label}
-              </div>
+                <div className="inline-flex items-center gap-1 text-sm md:text-base font-semibold text-slate-300 group-hover:text-white transition-colors">
+                  <span>{stat.label}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                </div>
+              </Link>
             </motion.div>
           ))}
         </div>

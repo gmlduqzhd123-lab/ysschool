@@ -20,9 +20,16 @@ import {
   RotateCcw,
   LayoutGrid,
   Image as ImageIcon,
+  QrCode,
+  Clock,
+  Copy,
+  Check,
+  X,
 } from 'lucide-react';
 import Image from 'next/image';
 import confetti from 'canvas-confetti';
+import QRCode from 'qrcode';
+import ModalPortal from '@/components/ModalPortal';
 import {
   yscodeApps,
   yscodeCategoryMeta,
@@ -44,11 +51,15 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
   const [selectedTag, setSelectedTag] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [recentIds, setRecentIds] = useState<string[]>([]);
   const [expandedTipId, setExpandedTipId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('cover');
   const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
+  const [qrApp, setQrApp] = useState<YsCodeApp | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [copiedQrUrl, setCopiedQrUrl] = useState(false);
 
-  // 로컬스토리지에서 즐겨찾기 및 뷰 모드 복원
+  // 로컬스토리지에서 즐겨찾기·최근 실행 앱 및 뷰 모드 복원
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
@@ -57,6 +68,13 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) {
             setFavorites(parsed);
+          }
+        }
+        const savedRecent = localStorage.getItem('ys_recent_yscode_apps');
+        if (savedRecent) {
+          const parsed = JSON.parse(savedRecent);
+          if (Array.isArray(parsed)) {
+            setRecentIds(parsed.filter((v): v is string => typeof v === 'string').slice(0, 4));
           }
         }
         const savedView = localStorage.getItem('ys_apps_view_mode');
@@ -69,6 +87,65 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
     });
     return () => cancelAnimationFrame(frame);
   }, []);
+
+  // QR 코드 생성 및 ESC 닫기
+  useEffect(() => {
+    if (!qrApp) return;
+    let cancelled = false;
+    QRCode.toDataURL(qrApp.url, {
+      width: 280,
+      margin: 2,
+      color: { dark: '#0f172a', light: '#ffffff' },
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl('');
+      });
+
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setQrApp(null);
+        setQrDataUrl('');
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [qrApp]);
+
+  const recordRecentApp = (appId: string) => {
+    setRecentIds((prev) => {
+      const next = [appId, ...prev.filter((id) => id !== appId)].slice(0, 4);
+      try {
+        localStorage.setItem('ys_recent_yscode_apps', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const recentApps = useMemo(
+    () =>
+      recentIds
+        .map((id) => yscodeApps.find((app) => app.id === id))
+        .filter((app): app is YsCodeApp => Boolean(app)),
+    [recentIds],
+  );
+
+  const handleCopyQrUrl = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedQrUrl(true);
+      setTimeout(() => setCopiedQrUrl(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
 
   const handleViewModeChange = (mode: ViewMode) => {
     setViewMode(mode);
@@ -285,6 +362,7 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
             href={app.url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => recordRecentApp(app.id)}
             className="relative block aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-800"
           >
             <Image
@@ -472,15 +550,32 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
               href={app.url}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => recordRecentApp(app.id)}
               className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-sky text-white font-bold text-xs sm:text-sm transition-all shadow-sm hover:shadow-md cursor-pointer"
             >
               <span>웹앱 실행하기</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
+            <button
+              type="button"
+              onClick={() => {
+                setQrDataUrl('');
+                setCopiedQrUrl(false);
+                setQrApp(app);
+              }}
+              title="전자칠판 공유용 QR 코드"
+              aria-label={`${app.name} QR 코드 보기`}
+              className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-brand-sky/10 hover:text-brand-navy dark:hover:text-brand-sky hover:border-brand-sky/40 transition-colors cursor-pointer"
+            >
+              <QrCode className="w-4 h-4" />
+            </button>
             {onPreview && !app.disablePreview && (
               <button
                 type="button"
-                onClick={() => onPreview({ url: app.url, title: app.name })}
+                onClick={() => {
+                  recordRecentApp(app.id);
+                  onPreview({ url: app.url, title: app.name });
+                }}
                 title="화면에서 미리보기"
                 aria-label={`${app.name} 화면에서 미리보기`}
                 className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
@@ -532,6 +627,44 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
           </div>
         </div>
       </div>
+
+      {/* 최근 실행한 웹앱 빠른 복귀 바 */}
+      {recentApps.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 px-4 py-3 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/25 border border-indigo-200/70 dark:border-indigo-900/40">
+          <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-indigo-700 dark:text-indigo-300 mr-1">
+            <Clock className="w-3.5 h-3.5" />
+            <span>최근 실행 웹앱</span>
+          </div>
+          {recentApps.map((app) => (
+            <a
+              key={app.id}
+              href={app.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => recordRecentApp(app.id)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-800/60 text-xs font-bold text-slate-800 dark:text-slate-100 hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-brand-sky transition-all shadow-2xs"
+            >
+              <span aria-hidden="true">{app.icon}</span>
+              <span>{app.name}</span>
+              <ExternalLink className="w-3 h-3 opacity-60" />
+            </a>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              setRecentIds([]);
+              try {
+                localStorage.removeItem('ys_recent_yscode_apps');
+              } catch {
+                // ignore
+              }
+            }}
+            className="ml-auto text-[11px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+          >
+            기록 지우기
+          </button>
+        </div>
+      )}
 
       {/* Filter and Search Bar */}
       <div className="space-y-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -747,6 +880,106 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
           </button>
         </div>
       )}
+
+      {/* 웹앱 전자칠판 공유용 QR 모달 */}
+      <ModalPortal lockScroll={Boolean(qrApp)}>
+        <AnimatePresence>
+          {qrApp && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => {
+                setQrApp(null);
+                setQrDataUrl('');
+              }}
+              className="fixed inset-0 z-[240] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+            >
+              <motion.div
+                initial={{ scale: 0.92, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.92, opacity: 0 }}
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="yscode-qr-title"
+                className="relative w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-6 text-center shadow-2xl"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQrApp(null);
+                    setQrDataUrl('');
+                  }}
+                  aria-label="QR 모달 닫기"
+                  className="absolute top-4 right-4 p-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+
+                <p className="text-[11px] font-extrabold text-brand-sky mb-1">
+                  교실 전자칠판 · 학생 태블릿 즉시 접속 QR
+                </p>
+                <h3
+                  id="yscode-qr-title"
+                  className="text-lg font-black text-slate-900 dark:text-white flex items-center justify-center gap-1.5 px-4"
+                >
+                  <span aria-hidden="true">{qrApp.icon}</span>
+                  <span className="truncate">{qrApp.name}</span>
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 break-keep">
+                  {qrApp.desc}
+                </p>
+
+                <div className="my-4 p-4 rounded-2xl bg-white border border-slate-200 inline-flex items-center justify-center min-w-[232px] min-h-[232px]">
+                  {qrDataUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={qrDataUrl}
+                      alt={`${qrApp.name} 접속 QR 코드`}
+                      className="w-52 h-52 object-contain"
+                    />
+                  ) : (
+                    <div className="w-52 h-52 flex items-center justify-center text-xs text-slate-400">
+                      QR 생성 중...
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleCopyQrUrl(qrApp.url)}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-extrabold transition-colors cursor-pointer"
+                  >
+                    {copiedQrUrl ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>링크 복사됨</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>링크 복사</span>
+                      </>
+                    )}
+                  </button>
+                  <a
+                    href={qrApp.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => recordRecentApp(qrApp.id)}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-sky hover:text-slate-950 text-white text-xs font-extrabold transition-colors"
+                  >
+                    <span>웹앱 열기</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </ModalPortal>
     </div>
   );
 }
