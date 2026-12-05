@@ -62,7 +62,7 @@ async function loadDynamicSearchItems(): Promise<SearchItem[]> {
     { learningGamesData },
     { acappellaData },
     { blogPosts },
-    { publicationsData },
+    { publicationsData, awardsData },
   ] = await Promise.all([
     import('@/data/yscodeData'),
     import('@/data/trainingData'),
@@ -162,6 +162,18 @@ async function loadDynamicSearchItems(): Promise<SearchItem[]> {
       description: `${book.author} · ${book.price}`,
       externalUrl: book.link,
       tags: [book.category, '저서', '도서', '출판', '책'].filter(Boolean) as string[],
+    });
+  });
+
+  // 수상 내역 인덱싱
+  awardsData.forEach((award) => {
+    items.push({
+      title: award.title,
+      category: '아카이브',
+      href: '/portfolio#hall-of-fame',
+      description: award.subtitle ? `${award.date} · ${award.subtitle}` : `${award.date} 수상 내역`,
+      date: award.date,
+      tags: ['수상', '수상 내역', '상장', '명예의 전당'],
     });
   });
 

@@ -156,7 +156,31 @@ export const eduResourcesData = [
   },
 ];
 
-export const awardsData = [
+export interface AwardItem {
+  id: number;
+  title: string;
+  date: string;
+  image: string;
+  subtitle?: string;
+  aspect?: 'portrait' | 'square';
+}
+
+export const awardsData: AwardItem[] = [
+  {
+    id: 13,
+    title: '2026 INAI International AI Awards 은상 (Silver Prize · Best AI Art)',
+    subtitle: '수상작: The Room That Learned to Listen',
+    date: '2026.',
+    image: '/images/awards/award_13.webp',
+    aspect: 'square',
+  },
+  {
+    id: 12,
+    title: '제6회 동북아역사재단 교양총서 독후감 공모전 장려상',
+    subtitle: '성인부 · 동북아역사재단 이사장',
+    date: '2026. 09. 22.',
+    image: '/images/awards/award_12.webp',
+  },
   {
     id: 10,
     title: '수업혁신사례 연구대회 전국 2등급',

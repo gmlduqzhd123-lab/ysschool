@@ -136,7 +136,7 @@ export default function CVSection() {
                     <div className="p-2 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg text-yellow-600 dark:text-yellow-400">
                       <Award size={24} />
                     </div>
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">표창 내역</h3>
+                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">수상 및 표창 내역</h3>
                   </div>
                   <ul className="space-y-5 mt-8 max-h-[600px] overflow-y-auto pr-4">
                     {commendations.map((item, idx) => (

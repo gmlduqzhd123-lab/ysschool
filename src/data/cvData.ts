@@ -71,6 +71,8 @@ export const studentMentoring = [
 ];
 
 export const commendations = [
+  "2026. INAI International AI Awards Silver Prize - Best AI Art (The Room That Learned to Listen)",
+  "2026. 제6회 동북아역사재단 교양총서 독후감 공모전 장려상(동북아역사재단 이사장)",
   "2024. 글로컬 미래교육 박람회 유공교원(교육감)",
   "2024. 전남학생발명지도 유공교원(교육감)",
   "2023. 전남학생발명지도 유공교원(교육감)",
