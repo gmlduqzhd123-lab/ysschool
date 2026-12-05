@@ -96,7 +96,7 @@ export default function TeacherShareModal({
   if (!isOpen) return null;
 
   return (
-    <ModalPortal>
+    <ModalPortal lockScroll>
       <AnimatePresence>
         <div
           onClick={onClose}

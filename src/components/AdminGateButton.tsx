@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { LockKeyhole, LogOut, ShieldCheck, X } from 'lucide-react';
 import { useAdmin } from './AdminContext';
+import ModalPortal from './ModalPortal';
 
 interface AdminGateButtonProps {
   label: string;
@@ -23,6 +24,15 @@ export default function AdminGateButton({
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [open]);
 
   const handleClick = () => {
     if (isAdmin) {
@@ -65,8 +75,9 @@ export default function AdminGateButton({
         {label}
       </button>
 
-      <AnimatePresence>
-        {open && (
+      <ModalPortal lockScroll={open}>
+        <AnimatePresence>
+          {open && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -147,8 +158,9 @@ export default function AdminGateButton({
               )}
             </motion.div>
           </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      </ModalPortal>
     </>
   );
 }

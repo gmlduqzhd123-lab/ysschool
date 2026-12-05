@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink, MapPin } from 'lucide-react';
+import ModalPortal from './ModalPortal';
 
 export interface YouTubeLightboxVideo {
   videoId: string;
@@ -38,32 +39,30 @@ export function extractYouTubeVideoId(url: string): string {
 export default function YouTubeLightboxModal({ video, onClose }: YouTubeLightboxModalProps) {
   useEffect(() => {
     if (!video) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleEsc);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleEsc);
     };
   }, [video, onClose]);
 
   return (
-    <AnimatePresence>
-      {video && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 z-[130] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label={video.title}
-        >
+    <ModalPortal lockScroll={Boolean(video)}>
+      <AnimatePresence>
+        {video && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 z-[240] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-label={video.title}
+          >
           <motion.div
             initial={{ scale: 0.94, opacity: 0, y: 12 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -124,7 +123,8 @@ export default function YouTubeLightboxModal({ video, onClose }: YouTubeLightbox
             </div>
           </motion.div>
         </motion.div>
-      )}
-    </AnimatePresence>
+        )}
+      </AnimatePresence>
+    </ModalPortal>
   );
 }

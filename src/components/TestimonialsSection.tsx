@@ -331,6 +331,7 @@ export default function TestimonialsSection() {
 
           {/* Nav Buttons */}
           <button
+            type="button"
             onClick={() => { prevSlide(); setAutoKey(k => k + 1); }}
             className="absolute top-1/2 -translate-y-1/2 -left-4 md:-left-14 p-2 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
             aria-label="이전 연수 후기"
@@ -338,6 +339,7 @@ export default function TestimonialsSection() {
             <ChevronLeft className="w-5 h-5 text-slate-600 dark:text-slate-300" />
           </button>
           <button
+            type="button"
             onClick={() => { nextSlide(); setAutoKey(k => k + 1); }}
             className="absolute top-1/2 -translate-y-1/2 -right-4 md:-right-14 p-2 rounded-full bg-white dark:bg-slate-800 shadow-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
             aria-label="다음 연수 후기"

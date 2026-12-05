@@ -546,7 +546,7 @@ export default function ClassroomToolsModal({
   const maxScore = Math.max(...scores);
 
   return (
-    <ModalPortal>
+    <ModalPortal lockScroll>
       <AnimatePresence>
         <div
           className={`fixed inset-0 z-[240] flex items-center justify-center ${

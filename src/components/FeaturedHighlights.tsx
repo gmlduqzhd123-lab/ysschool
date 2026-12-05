@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { yscodeApps } from '@/data/yscodeData';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 export default function FeaturedHighlights() {
   const classroomCount = yscodeApps.filter((a) => a.category === '수업용').length;
@@ -42,7 +43,7 @@ export default function FeaturedHighlights() {
             경계를 넘어서는 교육 생태계
           </h2>
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-300 break-keep leading-relaxed">
-            {yscodeApps.length}종 바이브코딩 개발 웹앱부터 100종 배움게임, 59종 수업 자료, 944종 연수 자료, 14권 출간 도서까지 한눈에 만나보세요.
+            {yscodeApps.length}종 바이브코딩 개발 웹앱부터 {SITE_COUNTS.learningGames}종 배움게임, {SITE_COUNTS.teachingMaterials}종 수업 자료, {SITE_COUNTS.trainingMaterials}종 연수 자료, {SITE_COUNTS.publications}권 출간 도서까지 한눈에 만나보세요.
           </p>
         </motion.div>
 
@@ -239,7 +240,7 @@ export default function FeaturedHighlights() {
                   Teacher Training
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 font-bold text-[10px]">
-                  944종 통합 DB
+                  {SITE_COUNTS.trainingMaterials}종 통합 DB
                 </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1 mb-3">

@@ -158,6 +158,7 @@ export default function QuizGame() {
                   총 {quizQuestions.length}문제 · 엽쌤스쿨에 대한 재미있는 퀴즈!
                 </p>
                 <button
+                  type="button"
                   onClick={startGame}
                   className="inline-flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-brand-navy to-brand-sky text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all cursor-pointer"
                 >
@@ -206,6 +207,7 @@ export default function QuizGame() {
                     }
                     return (
                       <button
+                        type="button"
                         key={idx}
                         onClick={() => handleAnswer(idx)}
                         disabled={selected !== null}
@@ -242,6 +244,7 @@ export default function QuizGame() {
 
                 {selected !== null && (
                   <button
+                    type="button"
                     onClick={nextQuestion}
                     className="w-full py-3.5 bg-brand-navy hover:bg-brand-navy/90 text-white rounded-xl font-bold transition-colors cursor-pointer flex items-center justify-center gap-2"
                   >
@@ -269,6 +272,7 @@ export default function QuizGame() {
                 </div>
                 <div className="flex gap-3 justify-center">
                   <button
+                    type="button"
                     onClick={startGame}
                     className="inline-flex items-center gap-2 px-6 py-3 bg-brand-navy hover:bg-brand-navy/90 text-white rounded-xl font-bold transition-colors cursor-pointer"
                   >

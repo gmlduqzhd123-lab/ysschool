@@ -132,6 +132,7 @@ export default function ArchiveTabs() {
         <div role="tablist" aria-label="통합 아카이브 카테고리" className="flex flex-wrap justify-center gap-2.5">
           {tabs.map((tab) => (
             <button
+              type="button"
               key={tab.id}
               role="tab"
               id={`tab-${tab.id}`}

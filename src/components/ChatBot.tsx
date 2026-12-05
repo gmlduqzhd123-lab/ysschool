@@ -257,6 +257,7 @@ export default function ChatBot() {
       <AnimatePresence>
         {!isEnabled && (
           <motion.button
+            type="button"
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
@@ -279,6 +280,7 @@ export default function ChatBot() {
       <AnimatePresence>
         {isEnabled && !isOpen && (
           <motion.button
+            type="button"
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             exit={{ scale: 0 }}

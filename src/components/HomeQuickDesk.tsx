@@ -144,7 +144,7 @@ export default function HomeQuickDesk() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-extrabold text-slate-900 dark:text-white">선생님이신가요?</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">연수 자료 944종 · 교실 도구</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">연수 자료 {SITE_COUNTS.trainingMaterials}종 · 교실 도구</p>
             </div>
             <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0" />
           </Link>

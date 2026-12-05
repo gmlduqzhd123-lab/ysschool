@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAdmin } from './AdminContext';
+import ModalPortal from './ModalPortal';
 
 interface GuestEntry {
   id: string | number;
@@ -120,6 +121,15 @@ export default function LocalGuestbook() {
   const [message, setMessage] = useState('');
   const [website, setWebsite] = useState('');
   const [deleteId, setDeleteId] = useState<string | number | null>(null);
+
+  useEffect(() => {
+    if (deleteId == null) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDeleteId(null);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [deleteId]);
   const [feedback, setFeedback] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [likesMap, setLikesMap] = useState<Record<string, { count: number; userLiked: boolean }>>({});
@@ -534,8 +544,9 @@ export default function LocalGuestbook() {
       </div>
 
       {/* 삭제 확인 모달 */}
-      <AnimatePresence>
-        {deleteId != null && (
+      <ModalPortal lockScroll={deleteId != null}>
+        <AnimatePresence>
+          {deleteId != null && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -586,9 +597,10 @@ export default function LocalGuestbook() {
                 </button>
               </div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </ModalPortal>
     </div>
   );
 }

@@ -662,7 +662,7 @@ export default function TeachingMaterialsPage() {
       </main>
 
       {/* 교실 공유 QR 모달 */}
-      <ModalPortal>
+      <ModalPortal lockScroll={Boolean(qrTarget)}>
         <AnimatePresence>
           {qrTarget && (
             <motion.div

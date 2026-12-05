@@ -60,7 +60,7 @@ export default function AboutSection() {
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: index * 0.2 }}
+                transition={{ duration: 0.5, delay: Math.min(index * 0.12, 0.25) }}
                 className="bg-slate-50 dark:bg-slate-800 rounded-3xl p-8 shadow-sm hover:-translate-y-2 hover:shadow-xl transition-all duration-300 border border-slate-100 dark:border-slate-700 group"
               >
                 <div className="w-16 h-16 rounded-2xl bg-brand-navy/10 dark:bg-brand-sky/10 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-brand-navy dark:group-hover:bg-brand-sky transition-all duration-300">

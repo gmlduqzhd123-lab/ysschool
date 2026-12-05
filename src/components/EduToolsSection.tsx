@@ -864,7 +864,7 @@ export default function EduToolsSection({
       )}
 
       {/* 교실 전자칠판 공유용 QR 모달 */}
-      <ModalPortal>
+      <ModalPortal lockScroll={Boolean(qrTargetTool)}>
         <AnimatePresence>
           {qrTargetTool && (
             <motion.div

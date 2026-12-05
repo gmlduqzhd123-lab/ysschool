@@ -83,8 +83,6 @@ export default function LearningGamesHub() {
   // 플레이어 모달: ESC 키 닫기 + 스크롤 잠금 + 전체화면 동기화
   useEffect(() => {
     if (!activePlayGame) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -104,7 +102,6 @@ export default function LearningGamesHub() {
     window.addEventListener('keydown', handleKeyDown);
     document.addEventListener('fullscreenchange', handleFsChange);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('fullscreenchange', handleFsChange);
     };
@@ -768,7 +765,7 @@ export default function LearningGamesHub() {
 
       {/* 전자칠판 최적화 인페이지 게임 플레이어 모달 (ESC/배경 닫기·전체화면·모달 내 QR·다음 게임) */}
       {activePlayGame && (
-        <ModalPortal>
+        <ModalPortal lockScroll>
           <div
             role="dialog"
             aria-modal="true"

@@ -162,7 +162,7 @@ export default function MiniAppsGrid({ onPreview }: MiniAppsGridProps) {
               key={app.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.08, duration: 0.35 }}
+              transition={{ delay: Math.min(i * 0.06, 0.25), duration: 0.35 }}
               className="group bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 border border-slate-100 dark:border-slate-700 flex flex-col justify-between"
             >
               <div>
@@ -245,7 +245,7 @@ export default function MiniAppsGrid({ onPreview }: MiniAppsGridProps) {
 
       {/* 미니 웹앱 QR 코드 공유 모달 */}
       {qrApp && (
-        <ModalPortal>
+        <ModalPortal lockScroll>
           <div
             role="dialog"
             aria-modal="true"

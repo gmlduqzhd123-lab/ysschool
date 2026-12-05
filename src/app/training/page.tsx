@@ -1057,6 +1057,7 @@ export default function TrainingPage() {
             <div className="flex gap-1.5 flex-wrap items-center w-full md:w-auto">
               {categories.map((cat) => (
                 <button
+                  type="button"
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
                   aria-pressed={selectedCategory === cat}
@@ -1629,20 +1630,23 @@ export default function TrainingPage() {
       </div>
 
       {/* Material Upload Modal */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="create-material-title"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-100 dark:border-slate-700"
+      <ModalPortal lockScroll={isModalOpen}>
+        <AnimatePresence>
+          {isModalOpen && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="create-material-title"
+              onClick={() => setIsModalOpen(false)}
+              className="fixed inset-0 z-[240] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
             >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                onClick={(e) => e.stopPropagation()}
+                className="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-100 dark:border-slate-700"
+              >
               {/* Modal Header */}
               <div className="bg-gradient-to-r from-brand-navy to-brand-sky px-6 py-5 flex items-center justify-between text-white">
                 <div className="flex items-center gap-2.5">
@@ -1799,22 +1803,24 @@ export default function TrainingPage() {
               </form>
             </motion.div>
           </div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      </ModalPortal>
 
       {/* Delete Confirmation Modal (관리자 인증 통합) */}
-      <AnimatePresence>
-        {deleteModalId !== null && isAdmin && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-material-title"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
-            onClick={() => setDeleteModalId(null)}
-          >
+      <ModalPortal lockScroll={deleteModalId !== null && isAdmin}>
+        <AnimatePresence>
+          {deleteModalId !== null && isAdmin && (
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-material-title"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[240] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+              onClick={() => setDeleteModalId(null)}
+            >
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -1874,11 +1880,12 @@ export default function TrainingPage() {
                 </button>
               </div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </ModalPortal>
       {/* 연수 자료 QR 공유 모달 */}
-      <ModalPortal>
+      <ModalPortal lockScroll={Boolean(qrTarget)}>
         <AnimatePresence>
           {qrTarget && (
             <motion.div

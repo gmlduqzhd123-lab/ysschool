@@ -200,3 +200,43 @@ html, body {
   }
 }
 
+/* ─── 인쇄 / PDF 저장 최적화 (수업 노하우·블로그·포트폴리오 출력) ─── */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  header,
+  footer,
+  nav[aria-label="모바일 메뉴"],
+  [data-print-hide],
+  button.fixed,
+  div.fixed,
+  a.fixed {
+    display: none !important;
+  }
+
+  main,
+  section {
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+  }
+
+  article,
+  .bento-card,
+  blockquote,
+  pre {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}
+

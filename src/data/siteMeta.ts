@@ -7,7 +7,7 @@ export const SITE_COUNTS = {
   yscodeApps: 47,
   learningGames: 100,
   teachingMaterials: 59,
-  trainingMaterials: 944,
+  trainingMaterials: 943,
   libraryKnowhow: 20,
   eduTools: 27,
   publications: 14,

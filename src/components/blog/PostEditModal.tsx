@@ -14,6 +14,7 @@ import {
   User,
 } from 'lucide-react';
 import { saveBlogPost, type CustomBlogPost } from '@/lib/blogStorage';
+import ModalPortal from '@/components/ModalPortal';
 
 interface PostEditModalProps {
   isOpen: boolean;
@@ -71,6 +72,15 @@ export default function PostEditModal({
     return () => cancelAnimationFrame(frame);
   }, [initialPost, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -104,20 +114,29 @@ export default function PostEditModal({
   };
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 15 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 15 }}
-          className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl text-slate-900 dark:text-white relative my-8 max-h-[90vh] flex flex-col"
+    <ModalPortal lockScroll>
+      <AnimatePresence>
+        <div
+          onClick={onClose}
+          className="fixed inset-0 z-[240] flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overflow-y-auto"
         >
-          {/* 닫기 버튼 */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 15 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 15 }}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={isEditing ? '블로그 글 수정' : '새 블로그 글 작성'}
+            className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl text-slate-900 dark:text-white relative my-8 max-h-[90vh] flex flex-col"
           >
+            {/* 닫기 버튼 */}
+            <button
+              type="button"
+              aria-label="닫기"
+              onClick={onClose}
+              className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
             <X className="w-5 h-5" />
           </button>
 
@@ -315,6 +334,7 @@ export default function PostEditModal({
           </form>
         </motion.div>
       </div>
-    </AnimatePresence>
+      </AnimatePresence>
+    </ModalPortal>
   );
 }

@@ -115,7 +115,7 @@ export default function HallOfFameSection() {
       </div>
 
       {/* Image Modal */}
-      <ModalPortal>
+      <ModalPortal lockScroll={Boolean(selectedAward)}>
         <AnimatePresence>
           {selectedAward && (
             <motion.div

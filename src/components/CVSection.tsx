@@ -258,7 +258,7 @@ export default function CVSection() {
                         initial={{ opacity: 0, y: 10 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.3, delay: idx * 0.06 }}
+                        transition={{ duration: 0.3, delay: Math.min(idx * 0.05, 0.25) }}
                         className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-700 transition-colors"
                       >
                         <div className="flex items-start justify-between gap-2 mb-1">
@@ -351,7 +351,7 @@ export default function CVSection() {
                         initial={{ opacity: 0, x: 10 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.3, delay: idx * 0.06 }}
+                        transition={{ duration: 0.3, delay: Math.min(idx * 0.05, 0.25) }}
                         className="flex items-start gap-3"
                       >
                         <span className="w-2 h-2 mt-2 rounded-full bg-pink-500 shrink-0" />
@@ -396,7 +396,7 @@ export default function CVSection() {
                         initial={{ opacity: 0, x: -10 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.3, delay: idx * 0.05 }}
+                        transition={{ duration: 0.3, delay: Math.min(idx * 0.05, 0.25) }}
                         className="flex items-start gap-3"
                       >
                         <span className="w-2 h-2 mt-2 rounded-full bg-green-500 shrink-0" />
@@ -425,7 +425,7 @@ export default function CVSection() {
                         initial={{ opacity: 0, x: 10 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.3, delay: idx * 0.05 }}
+                        transition={{ duration: 0.3, delay: Math.min(idx * 0.05, 0.25) }}
                         className="flex items-start gap-3"
                       >
                         <span className="w-2 h-2 mt-2 rounded-full bg-brand-orange shrink-0" />

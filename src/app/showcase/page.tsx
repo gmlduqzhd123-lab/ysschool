@@ -10,6 +10,7 @@ import {
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import ModalPortal from '@/components/ModalPortal';
 import MiniAppsGrid from '@/components/showcase/MiniAppsGrid';
 import LearningGamesHub from '@/components/showcase/LearningGamesHub';
 import YsCodeAppsGrid from '@/components/showcase/YsCodeAppsGrid';
@@ -103,9 +104,6 @@ export default function ShowcasePage() {
     const modalOpen = Boolean(iframeModal || lightboxImg);
     if (!modalOpen) return;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       setIframeModal(null);
@@ -114,7 +112,6 @@ export default function ShowcasePage() {
 
     window.addEventListener('keydown', handleEscape);
     return () => {
-      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleEscape);
     };
   }, [iframeModal, lightboxImg]);
@@ -174,6 +171,7 @@ export default function ShowcasePage() {
             { key: 'gallery' as Tab, label: '에듀테크 갤러리', shortLabel: '갤러리', icon: Rocket },
           ]).map((tab) => (
             <button
+              type="button"
               key={tab.key}
               onClick={() => {
                 setActiveTab(tab.key);
@@ -374,7 +372,7 @@ export default function ShowcasePage() {
                     {sunoData.length > 0 ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                         {sunoData.map((song, i) => (
-                          <SunoCard key={song.id} song={song} delay={i * 0.1} />
+                          <SunoCard key={song.id} song={song} delay={Math.min(i * 0.06, 0.25)} />
                         ))}
                       </div>
                     ) : (
@@ -399,7 +397,7 @@ export default function ShowcasePage() {
                             key={item.id}
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: i * 0.1 }}
+                            transition={{ delay: Math.min(i * 0.06, 0.25) }}
                             className="group w-full text-left cursor-pointer bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 border border-slate-100 dark:border-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky"
                             onClick={() => setLightboxImg(item.image)}
                             aria-label={`${item.title} 이미지 크게 보기`}
@@ -446,10 +444,11 @@ export default function ShowcasePage() {
                             key={item.id}
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: i * 0.1 }}
+                            transition={{ delay: Math.min(i * 0.06, 0.25) }}
                             className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300"
                           >
                             <button
+                              type="button"
                               onClick={() => setExpandedNotebook(expandedNotebook === item.id ? null : item.id)}
                               aria-expanded={expandedNotebook === item.id}
                               aria-controls={`notebook-panel-${item.id}`}
@@ -521,7 +520,7 @@ export default function ShowcasePage() {
                             rel="noopener noreferrer"
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: i * 0.1 }}
+                            transition={{ delay: Math.min(i * 0.06, 0.25) }}
                             className="group bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 border border-slate-100 dark:border-slate-700"
                           >
                             <div className="relative aspect-video overflow-hidden">
@@ -552,89 +551,95 @@ export default function ShowcasePage() {
       </div>
 
       {/* Iframe Modal */}
-      <AnimatePresence>
-        {iframeModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4"
-            onClick={() => setIframeModal(null)}
-          >
+      <ModalPortal lockScroll={Boolean(iframeModal)}>
+        <AnimatePresence>
+          {iframeModal && (
             <motion.div
-              initial={{ scale: 0.9, y: 30 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 30 }}
-              className="bg-white dark:bg-slate-900 rounded-none sm:rounded-2xl shadow-2xl w-full max-w-4xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90vh] overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
-              role="dialog"
-              aria-modal="true"
-              aria-label={`${iframeModal.title} 미리보기`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[240] bg-black/70 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4"
+              onClick={() => setIframeModal(null)}
             >
-              <div className="flex items-center justify-between gap-3 p-3 sm:p-4 border-b border-slate-200 dark:border-slate-700">
-                <h3 className="min-w-0 truncate font-bold text-base sm:text-lg text-slate-900 dark:text-white">{iframeModal.title}</h3>
-                <div className="flex items-center gap-1 shrink-0">
-                  <a
-                    href={iframeModal.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
-                    aria-label="새 창으로 열기"
-                    title="새 창으로 열기"
-                  >
-                    <ExternalLink className="w-5 h-5" />
-                  </a>
-                  <button
-                    onClick={() => setIframeModal(null)}
-                    className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                    aria-label="미리보기 닫기"
-                  >
-                    <X className="w-5 h-5 text-slate-500" />
-                  </button>
+              <motion.div
+                initial={{ scale: 0.9, y: 30 }}
+                animate={{ scale: 1, y: 0 }}
+                exit={{ scale: 0.9, y: 30 }}
+                className="bg-white dark:bg-slate-900 rounded-none sm:rounded-2xl shadow-2xl w-full max-w-4xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[90vh] overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${iframeModal.title} 미리보기`}
+              >
+                <div className="flex items-center justify-between gap-3 p-3 sm:p-4 border-b border-slate-200 dark:border-slate-700">
+                  <h3 className="min-w-0 truncate font-bold text-base sm:text-lg text-slate-900 dark:text-white">{iframeModal.title}</h3>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <a
+                      href={iframeModal.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
+                      aria-label="새 창으로 열기"
+                      title="새 창으로 열기"
+                    >
+                      <ExternalLink className="w-5 h-5" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setIframeModal(null)}
+                      className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      aria-label="미리보기 닫기"
+                    >
+                      <X className="w-5 h-5 text-slate-500" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-              <iframe
-                src={iframeModal.url}
-                title={iframeModal.title}
-                loading="lazy"
-                className="w-full border-0 h-[calc(100dvh-61px)] sm:h-[calc(90vh-70px)]"
-              />
+                <iframe
+                  src={iframeModal.url}
+                  title={iframeModal.title}
+                  loading="lazy"
+                  className="w-full border-0 h-[calc(100dvh-61px)] sm:h-[calc(90vh-70px)]"
+                />
+              </motion.div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      </ModalPortal>
 
       {/* Lightbox Modal */}
-      <AnimatePresence>
-        {lightboxImg && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
-            onClick={() => setLightboxImg(null)}
-            role="dialog"
-            aria-modal="true"
-            aria-label="이미지 확대 보기"
-          >
-            <motion.img
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              src={lightboxImg}
-              alt="확대 이미지"
-              className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl"
-            />
-            <button
+      <ModalPortal lockScroll={Boolean(lightboxImg)}>
+        <AnimatePresence>
+          {lightboxImg && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[240] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
               onClick={() => setLightboxImg(null)}
-              className="absolute top-6 right-6 p-3 bg-white/10 backdrop-blur-sm rounded-full text-white hover:bg-white/20 transition-colors cursor-pointer"
-              aria-label="확대 이미지 닫기"
+              role="dialog"
+              aria-modal="true"
+              aria-label="이미지 확대 보기"
             >
-              <X className="w-6 h-6" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <motion.img
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.8, opacity: 0 }}
+                src={lightboxImg}
+                alt="확대 이미지"
+                className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl"
+              />
+              <button
+                type="button"
+                onClick={() => setLightboxImg(null)}
+                className="absolute top-6 right-6 p-3 bg-white/10 backdrop-blur-sm rounded-full text-white hover:bg-white/20 transition-colors cursor-pointer"
+                aria-label="확대 이미지 닫기"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </ModalPortal>
       <Footer />
     </div>
   );

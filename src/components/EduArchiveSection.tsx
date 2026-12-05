@@ -3,7 +3,8 @@
 import { motion } from 'framer-motion';
 import { eduResourcesData } from '../data/dummyData';
 import Image from 'next/image';
-import { DownloadCloud } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 
 export default function EduArchiveSection() {
   return (
@@ -25,51 +26,66 @@ export default function EduArchiveSection() {
         </motion.div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {eduResourcesData.map((resource, index) => (
-            <motion.div
-              key={resource.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: Math.min(index, 5) * 0.05 }}
-              className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group border border-slate-100 dark:border-slate-800 flex flex-col h-full"
-            >
-              <div className="relative aspect-video w-full overflow-hidden">
-                <Image
-                  src={resource.thumbnail}
-                  alt={resource.title}
-                  fill
-                  unoptimized={true}
-                  className="object-cover w-full group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-brand-navy/0 group-hover:bg-brand-navy/20 transition-colors duration-300" />
-              </div>
-              
-              <div className="p-6 flex flex-col flex-grow">
-                <div className="flex flex-wrap gap-2 mb-3">
-                  {resource.tags.map((tag) => (
-                    <span key={tag} className="px-2 py-1 bg-brand-sky/10 text-brand-sky dark:text-brand-sky text-xs font-semibold rounded-md">
-                      {tag}
-                    </span>
-                  ))}
+          {eduResourcesData.map((resource, index) => {
+            const isExternal = /^https?:\/\//i.test(resource.link);
+            return (
+              <motion.div
+                key={resource.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: Math.min(index, 5) * 0.05 }}
+                className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group border border-slate-100 dark:border-slate-800 flex flex-col h-full"
+              >
+                <div className="relative aspect-video w-full overflow-hidden">
+                  <Image
+                    src={resource.thumbnail}
+                    alt={resource.title}
+                    fill
+                    unoptimized={true}
+                    className="object-cover w-full group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-brand-navy/0 group-hover:bg-brand-navy/20 transition-colors duration-300" />
                 </div>
-                
-                <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2 line-clamp-2">
-                  {resource.title}
-                </h4>
-                <p className="text-sm text-slate-600 dark:text-slate-400 mb-6 line-clamp-3 flex-grow break-keep">
-                  {resource.description}
-                </p>
-                
-                <a
-                  href={resource.link}
-                  className="inline-flex items-center justify-center gap-2 w-full px-4 py-2 bg-slate-100 hover:bg-brand-navy hover:text-white dark:bg-slate-800 dark:hover:bg-brand-sky text-slate-700 dark:text-slate-300 rounded-xl transition-colors duration-300 font-medium text-sm mt-auto"
-                >
-                  <DownloadCloud className="w-4 h-4" />
-                  다운로드 / 보기
-                </a>
-              </div>
-            </motion.div>
-          ))}
+
+                <div className="p-6 flex flex-col flex-grow">
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {resource.tags.map((tag) => (
+                      <span key={tag} className="px-2 py-1 bg-brand-sky/10 text-brand-sky dark:text-brand-sky text-xs font-semibold rounded-md">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2 line-clamp-2">
+                    {resource.title}
+                  </h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 mb-6 line-clamp-3 flex-grow break-keep">
+                    {resource.description}
+                  </p>
+
+                  {isExternal ? (
+                    <a
+                      href={resource.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-slate-100 hover:bg-brand-navy hover:text-white dark:bg-slate-800 dark:hover:bg-brand-sky dark:hover:text-slate-950 text-slate-700 dark:text-slate-300 rounded-xl transition-colors duration-300 font-semibold text-sm mt-auto"
+                    >
+                      <span>새 창에서 보기</span>
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  ) : (
+                    <Link
+                      href={resource.link}
+                      className="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-brand-navy/10 hover:bg-brand-navy hover:text-white dark:bg-brand-sky/15 dark:hover:bg-brand-sky dark:hover:text-slate-950 text-brand-navy dark:text-brand-sky rounded-xl transition-colors duration-300 font-semibold text-sm mt-auto"
+                    >
+                      <span>허브 바로가기</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  )}
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>

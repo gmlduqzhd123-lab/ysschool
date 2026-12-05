@@ -59,6 +59,14 @@ export const eduResourcesData = [
     tags: ['#발명교육', '#영재교육', '#창의융합'],
     link: 'https://www.jne.go.kr/inventedu/main/main.do',
   },
+  {
+    id: 6,
+    title: '에듀테크 나눔 서재 · AI 수업 노하우 & 27종 도구',
+    description: '바로 복사해 쓰는 AI 수업 프롬프트 20선, 수업·업무 추천 에듀테크 도구 27종, 수업 시나리오별 조합 레시피를 한곳에 모았습니다.',
+    thumbnail: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=800',
+    tags: ['#에듀테크', '#AI노하우', '#27종도구'],
+    link: '/library',
+  },
 ];
 
 export interface AwardItem {

@@ -86,6 +86,7 @@ export default function NewsBanner() {
             </motion.div>
           </AnimatePresence>
           <button
+            type="button"
             onClick={dismiss}
             className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-white/20 transition-colors"
             aria-label="닫기"

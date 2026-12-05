@@ -1,5 +1,6 @@
 // YSSCHOOL Service Worker (Network-First 내비게이션 + 해시 정적 자산 캐싱)
-const CACHE_NAME = 'ysschool-cache-v2';
+const CACHE_NAME = 'ysschool-cache-v3';
+const MEDIA_EXT_RE = /\.(mp3|mp4|wav|webm|ogg|m4a)$/i;
 const PRECACHE_URLS = [
   '/',
   '/morning',
@@ -50,11 +51,13 @@ self.addEventListener('fetch', (event) => {
   if (!url.protocol.startsWith('http')) return;
   if (url.origin !== self.location.origin) return;
 
-  // API 및 Next.js 내부 RSC/데이터 요청은 항상 네트워크 직결
+  // API, Next.js 내부 RSC/데이터 요청, 대용량 미디어·Range 요청은 항상 네트워크 직결
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/_next/data/') ||
     url.searchParams.has('_rsc') ||
+    MEDIA_EXT_RE.test(url.pathname) ||
+    event.request.headers.has('range') ||
     event.request.headers.get('RSC') === '1' ||
     event.request.headers.has('Next-Router-State-Tree')
   ) {

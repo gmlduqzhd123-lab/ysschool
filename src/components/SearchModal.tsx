@@ -274,7 +274,7 @@ export default function SearchModal() {
   const router = useRouter();
   const isIndexLoading = isOpen && !hasDynamicIndex;
 
-  // 모달이 처음 열릴 때만 대용량 검색 인덱스(연수자료 944종 등)를 동적 로딩
+  // 모달이 처음 열릴 때만 대용량 검색 인덱스(연수자료 943종 등)를 동적 로딩
   useEffect(() => {
     if (!isOpen || hasDynamicIndex) return;
     let cancelled = false;

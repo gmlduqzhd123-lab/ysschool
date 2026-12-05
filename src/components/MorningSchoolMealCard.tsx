@@ -15,6 +15,7 @@ import {
   Info,
   X,
 } from 'lucide-react';
+import ModalPortal from './ModalPortal';
 
 export interface SchoolProfile {
   officeCode: string;
@@ -144,6 +145,15 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
   // 학교 설정 상태 (기본값으로 시작하여 SSR 수화 불일치 방지)
   const [selectedSchool, setSelectedSchool] = useState<SchoolProfile>(QUICK_SAMPLE_SCHOOLS[0]);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isSearchModalOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsSearchModalOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isSearchModalOpen]);
 
   // 식단 데이터 상태
   const [isLoadingMeal, setIsLoadingMeal] = useState(false);
@@ -496,21 +506,30 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
       </div>
 
       {/* 학교 설정 모달 */}
-      <AnimatePresence>
-        {isSearchModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-lg rounded-3xl bg-slate-900 border border-slate-700 p-5 sm:p-6 text-white shadow-2xl relative max-h-[92vh] overflow-y-auto"
+      <ModalPortal lockScroll={isSearchModalOpen}>
+        <AnimatePresence>
+          {isSearchModalOpen && (
+            <div
+              onClick={() => setIsSearchModalOpen(false)}
+              className="fixed inset-0 z-[240] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
             >
-              {/* 모달 닫기 */}
-              <button
-                type="button"
-                onClick={() => setIsSearchModalOpen(false)}
-                className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-label="우리 학교 급식 설정"
+                className="w-full max-w-lg rounded-3xl bg-slate-900 border border-slate-700 p-5 sm:p-6 text-white shadow-2xl relative max-h-[92vh] overflow-y-auto"
               >
+                {/* 모달 닫기 */}
+                <button
+                  type="button"
+                  aria-label="닫기"
+                  onClick={() => setIsSearchModalOpen(false)}
+                  className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                >
                 <X className="w-5 h-5" />
               </button>
 
@@ -634,8 +653,9 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
               </div>
             </motion.div>
           </div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      </ModalPortal>
     </>
   );
 }

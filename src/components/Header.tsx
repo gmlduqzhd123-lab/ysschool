@@ -304,6 +304,7 @@ function MobileAccordion({ item, onClose }: { item: NavItem; onClose: () => void
   return (
     <div className="border-b border-slate-100 dark:border-slate-800/60 last:border-none">
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         className="w-full flex items-center justify-between px-4 py-3.5 text-base font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 rounded-xl cursor-pointer transition-colors"
       >

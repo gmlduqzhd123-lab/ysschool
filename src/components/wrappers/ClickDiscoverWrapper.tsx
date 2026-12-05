@@ -12,10 +12,11 @@
  * 초등학생 방문자를 위한 소소한 재미 요소입니다.
  */
 
-import { useState, useRef, ReactNode } from 'react';
+import { useState, useRef, useEffect, ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, PartyPopper, Sparkles, Star } from 'lucide-react';
 import { fireConfetti } from '../animations/ConfettiEffect';
+import ModalPortal from '../ModalPortal';
 
 interface ClickDiscoverWrapperProps {
   children: ReactNode;
@@ -35,6 +36,15 @@ export default function ClickDiscoverWrapper({
   const [showModal, setShowModal] = useState(false);
   const clickCountRef = useRef(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    if (!showModal) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowModal(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [showModal]);
 
   const handleClick = () => {
     // 기존 onClick 이벤트를 방해하지 않음
@@ -67,23 +77,27 @@ export default function ClickDiscoverWrapper({
       <div onClickCapture={handleClick}>{children}</div>
 
       {/* 이스터에그 축하 모달 */}
-      <AnimatePresence>
-        {showModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-            onClick={() => setShowModal(false)}
-          >
+      <ModalPortal lockScroll={showModal}>
+        <AnimatePresence>
+          {showModal && (
             <motion.div
-              initial={{ scale: 0.5, rotate: -5, opacity: 0 }}
-              animate={{ scale: 1, rotate: 0, opacity: 1 }}
-              exit={{ scale: 0.5, rotate: 5, opacity: 0 }}
-              transition={{ type: 'spring', damping: 15, stiffness: 300 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative bg-gradient-to-br from-amber-50 via-white to-sky-50 dark:from-slate-800 dark:via-slate-850 dark:to-indigo-950 rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border-2 border-amber-200 dark:border-indigo-500"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+              onClick={() => setShowModal(false)}
             >
+              <motion.div
+                initial={{ scale: 0.5, rotate: -5, opacity: 0 }}
+                animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                exit={{ scale: 0.5, rotate: 5, opacity: 0 }}
+                transition={{ type: 'spring', damping: 15, stiffness: 300 }}
+                onClick={(e) => e.stopPropagation()}
+                role="dialog"
+                aria-modal="true"
+                aria-label="숨겨진 축하 메시지"
+                className="relative bg-gradient-to-br from-amber-50 via-white to-sky-50 dark:from-slate-800 dark:via-slate-850 dark:to-indigo-950 rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border-2 border-amber-200 dark:border-indigo-500"
+              >
               {/* 상단 장식 */}
               <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-brand-orange via-brand-sky to-brand-navy" />
 
@@ -100,6 +114,8 @@ export default function ClickDiscoverWrapper({
 
               {/* 닫기 버튼 */}
               <button
+                type="button"
+                aria-label="닫기"
                 onClick={() => setShowModal(false)}
                 className="absolute top-4 right-4 p-1.5 rounded-full bg-slate-200/80 dark:bg-slate-700/80 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors z-10 cursor-pointer"
               >
@@ -142,6 +158,7 @@ export default function ClickDiscoverWrapper({
 
                 {/* 닫기 버튼 */}
                 <button
+                  type="button"
                   onClick={() => setShowModal(false)}
                   className="mt-8 bg-gradient-to-r from-brand-navy to-brand-sky hover:from-brand-sky hover:to-brand-navy text-white font-bold px-8 py-3 rounded-xl transition-all duration-300 shadow-md hover:shadow-lg cursor-pointer text-sm"
                 >
@@ -152,6 +169,7 @@ export default function ClickDiscoverWrapper({
           </motion.div>
         )}
       </AnimatePresence>
+      </ModalPortal>
     </>
   );
 }
