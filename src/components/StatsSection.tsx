@@ -2,7 +2,7 @@
 
 import { motion, useInView } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { yscodeApps } from '@/data/yscodeData';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 function Counter({ from = 0, to, duration = 2, suffix = '' }: { from?: number, to: number, duration?: number, suffix?: string }) {
   const [count, setCount] = useState(from);
@@ -54,7 +54,7 @@ export default function StatsSection() {
   const stats = [
     { label: '교과 배움게임', value: 100, suffix: '종', delay: 0.1 },
     { label: '연수·수업 자료', value: 1000, suffix: '종+', delay: 0.2 },
-    { label: '개발 웹앱', value: yscodeApps.length, suffix: '종', delay: 0.3 },
+    { label: '개발 웹앱', value: SITE_COUNTS.yscodeApps, suffix: '종', delay: 0.3 },
     { label: '아카펠라 무대', value: 85, suffix: '회+', delay: 0.4 },
     { label: '강연·공연 누적', value: 112, suffix: '회', delay: 0.5 },
   ];

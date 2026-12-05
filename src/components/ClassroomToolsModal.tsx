@@ -82,6 +82,16 @@ export default function ClassroomToolsModal({
   // ===== 모둠 점수판 상태 =====
   const [scoreboardGroupCount, setScoreboardGroupCount] = useState(6);
   const [scores, setScores] = useState<number[]>([0, 0, 0, 0, 0, 0]);
+  const [hudNotice, setHudNotice] = useState<string | null>(null);
+  const [confirmScoreReset, setConfirmScoreReset] = useState(false);
+  const [confirmCanvasClear, setConfirmCanvasClear] = useState(false);
+
+  const showHudNotice = (message: string) => {
+    setHudNotice(message);
+    setTimeout(() => {
+      setHudNotice((cur) => (cur === message ? null : cur));
+    }, 3500);
+  };
 
   // ===== 전자칠판 퀵 캔버스 상태 =====
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -220,14 +230,14 @@ export default function ClassroomToolsModal({
     }
 
     if (pool.length === 0) {
-      alert('추첨할 대상 목록이 비어 있습니다.');
+      showHudNotice('추첨할 대상 목록이 비어 있습니다. 번호·모둠 또는 명단을 입력해 주세요.');
       return;
     }
 
     if (excludeAlreadyPicked) {
       pool = pool.filter((item) => !pickedHistory.includes(item));
       if (pool.length === 0) {
-        alert('모든 대상이 한 번씩 뽑혔습니다! 기록을 초기화하거나 중복 방지를 해제하세요.');
+        showHudNotice('모든 대상이 한 번씩 뽑혔습니다! 기록을 초기화하거나 중복 방지를 해제해 주세요.');
         return;
       }
     }
@@ -278,9 +288,9 @@ export default function ClassroomToolsModal({
   };
 
   const resetScores = () => {
-    if (confirm('모든 모둠의 점수를 0점으로 초기화하시겠습니까?')) {
-      setScores(new Array(scoreboardGroupCount).fill(0));
-    }
+    setScores(new Array(scoreboardGroupCount).fill(0));
+    setConfirmScoreReset(false);
+    showHudNotice('모든 모둠의 점수를 0점으로 초기화했습니다.');
   };
 
   const handleGroupCountChange = (count: number) => {
@@ -485,19 +495,22 @@ export default function ClassroomToolsModal({
   };
 
   const clearCanvas = () => {
-    if (strokesRef.current.length === 0) return;
-    if (confirm('판서 내용을 모두 지우시겠습니까?')) {
-      strokesRef.current = [];
-      setStrokes([]);
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.save();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.restore();
+    if (strokesRef.current.length === 0) {
+      setConfirmCanvasClear(false);
+      return;
     }
+    strokesRef.current = [];
+    setStrokes([]);
+    setConfirmCanvasClear(false);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+    showHudNotice('판서 내용을 모두 지웠습니다.');
   };
 
   const downloadCanvasImage = () => {
@@ -551,6 +564,23 @@ export default function ClassroomToolsModal({
           } bg-white dark:bg-slate-900 shadow-2xl overflow-hidden flex flex-col`}
         >
           {/* Header */}
+          {hudNotice && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="px-4 sm:px-6 py-2.5 bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800/60 flex items-center justify-between gap-2 text-xs font-bold text-amber-800 dark:text-amber-200"
+            >
+              <span>💡 {hudNotice}</span>
+              <button
+                type="button"
+                onClick={() => setHudNotice(null)}
+                aria-label="안내 닫기"
+                className="p-0.5 rounded hover:bg-amber-200/50 dark:hover:bg-amber-900/50 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/50">
             <div className="flex items-center gap-2">
               <span className="p-2 rounded-xl bg-amber-500/10 text-amber-500 font-bold text-lg">
@@ -939,14 +969,33 @@ export default function ClassroomToolsModal({
                     ))}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={resetScores}
-                    className="flex items-center gap-1 text-xs text-slate-400 hover:text-rose-500 cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>점수 리셋</span>
-                  </button>
+                  {confirmScoreReset ? (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={resetScores}
+                        className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer"
+                      >
+                        0점 초기화 확인
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmScoreReset(false)}
+                        className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-xs font-bold cursor-pointer"
+                      >
+                        취소
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmScoreReset(true)}
+                      className="flex items-center gap-1 text-xs text-slate-400 hover:text-rose-500 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>점수 리셋</span>
+                    </button>
+                  )}
                 </div>
 
                 {/* Score Cards Grid */}
@@ -1095,15 +1144,36 @@ export default function ClassroomToolsModal({
                       <Download className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">저장</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={clearCanvas}
-                      className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-rose-500 transition-colors cursor-pointer"
-                      title="판서 전체 지우기"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">모두 지우기</span>
-                    </button>
+                    {confirmCanvasClear ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={clearCanvas}
+                          className="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer"
+                        >
+                          지우기 확인
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmCanvasClear(false)}
+                          className="px-2 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 transition-colors cursor-pointer"
+                        >
+                          취소
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (strokesRef.current.length > 0) setConfirmCanvasClear(true);
+                        }}
+                        className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-rose-500 transition-colors cursor-pointer"
+                        title="판서 전체 지우기"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">모두 지우기</span>
+                      </button>
+                    )}
                   </div>
                 </div>
 

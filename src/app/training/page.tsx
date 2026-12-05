@@ -7,7 +7,7 @@ import {
   ExternalLink, Download, Search,
   Sparkles, Filter, Calendar, Tag, Plus, X, Upload, Link2, Image as ImageIcon, Trash2,
   ArrowRight, ChevronDown, LayoutGrid, List, RotateCcw, Compass,
-  SlidersHorizontal
+  SlidersHorizontal, Star, QrCode, Check, Copy
 } from 'lucide-react';
 import Link from 'next/link';
 import Header from '@/components/Header';
@@ -115,8 +115,13 @@ export default function TrainingPage() {
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
   const [formatFilter, setFormatFilter] = useState<string>('all');
   const [sortOrder, setSortOrder] = useState<'latest' | 'name' | 'category'>('latest');
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
+  const [qrTarget, setQrTarget] = useState<DisplayMaterial | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [copiedQrUrl, setCopiedQrUrl] = useState(false);
 
-  // Load view mode preference from localStorage
+  // Load view mode & favorite bookmarks from localStorage
   useEffect(() => {
     const frameId = requestAnimationFrame(() => {
       try {
@@ -124,10 +129,64 @@ export default function TrainingPage() {
         if (savedMode === 'grid' || savedMode === 'table') {
           setViewMode(savedMode);
         }
+        const savedFavs = readJsonArray<number>('ysschool_training_favorites');
+        setFavoriteIds(savedFavs.filter((v): v is number => typeof v === 'number'));
       } catch {}
     });
     return () => cancelAnimationFrame(frameId);
   }, []);
+
+  const toggleFavorite = (id: number) => {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id];
+      try {
+        localStorage.setItem('ysschool_training_favorites', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  // QR 코드 동적 생성
+  useEffect(() => {
+    if (!qrTarget) return;
+    const url = qrTarget.link || qrTarget.fileUrl || '';
+    if (!url) return;
+    let cancelled = false;
+    import('qrcode')
+      .then((QRCode) =>
+        QRCode.toDataURL(url, {
+          width: 300,
+          margin: 2,
+          color: { dark: '#0f172a', light: '#ffffff' },
+        }),
+      )
+      .then((dataUrl) => {
+        if (!cancelled) setQrDataUrl(dataUrl);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl('');
+      });
+
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setQrTarget(null);
+        setQrDataUrl('');
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [qrTarget]);
+
+  const handleCopyQrUrl = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedQrUrl(true);
+      setTimeout(() => setCopiedQrUrl(false), 1800);
+    } catch {}
+  };
 
   const handleViewModeChange = (mode: 'grid' | 'table') => {
     setViewMode(mode);
@@ -483,6 +542,7 @@ export default function TrainingPage() {
     setSelectedPreset(null);
     setFormatFilter('all');
     setSortOrder('latest');
+    setFavoritesOnly(false);
   };
 
   const filteredData = materials
@@ -536,7 +596,9 @@ export default function TrainingPage() {
         else if (formatFilter === 'link') matchesFormat = Boolean(item.link);
       }
 
-      return matchesCategory && matchesSearch && matchesSeason && matchesPreset && matchesFormat;
+      const matchesFavorite = !favoritesOnly || favoriteIds.includes(item.id);
+
+      return matchesCategory && matchesSearch && matchesSeason && matchesPreset && matchesFormat && matchesFavorite;
     })
     .sort((a, b) => {
       if (sortOrder === 'name') {
@@ -548,7 +610,7 @@ export default function TrainingPage() {
       return b.id - a.id;
     });
 
-  const currentFilterKey = `${selectedCategory}-${searchQuery}-${selectedSeason || ''}-${selectedPreset || ''}-${formatFilter}-${sortOrder}`;
+  const currentFilterKey = `${selectedCategory}-${searchQuery}-${selectedSeason || ''}-${selectedPreset || ''}-${formatFilter}-${sortOrder}-${favoritesOnly ? 'fav' : 'all'}`;
   const [prevFilterKey, setPrevFilterKey] = useState(currentFilterKey);
   const [visibleCount, setVisibleCount] = useState(18);
 
@@ -1054,7 +1116,24 @@ export default function TrainingPage() {
                   </button>
                 );
               })}
-              {(selectedPreset || selectedSeason || searchQuery || selectedCategory !== '전체' || formatFilter !== 'all' || sortOrder !== 'latest') && (
+              <button
+                type="button"
+                onClick={() => setFavoritesOnly((prev) => !prev)}
+                aria-pressed={favoritesOnly}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-extrabold text-xs transition-colors cursor-pointer border ${
+                  favoritesOnly
+                    ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                    : 'bg-amber-50/70 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-950/60'
+                }`}
+              >
+                <Star
+                  className={`w-3 h-3 ${
+                    favoritesOnly ? 'fill-white text-white' : 'fill-amber-400 text-amber-500'
+                  }`}
+                />
+                <span>즐겨찾기 ({favoriteIds.length})</span>
+              </button>
+              {(selectedPreset || selectedSeason || searchQuery || selectedCategory !== '전체' || formatFilter !== 'all' || sortOrder !== 'latest' || favoritesOnly) && (
                 <button
                   type="button"
                   onClick={resetAllFilters}
@@ -1278,6 +1357,36 @@ export default function TrainingPage() {
                             {/* Action Buttons & Delete Button */}
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
                               <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleFavorite(item.id)}
+                                  aria-label={favoriteIds.includes(item.id) ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+                                  aria-pressed={favoriteIds.includes(item.id)}
+                                  className="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors cursor-pointer"
+                                  title="즐겨찾기"
+                                >
+                                  <Star
+                                    className={`w-3.5 h-3.5 ${
+                                      favoriteIds.includes(item.id)
+                                        ? 'fill-amber-400 text-amber-500'
+                                        : 'text-slate-400 hover:text-amber-500'
+                                    }`}
+                                  />
+                                </button>
+                                {(item.link || item.fileUrl) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setQrDataUrl('');
+                                      setQrTarget(item);
+                                    }}
+                                    className="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+                                    title="QR 공유"
+                                    aria-label="QR 공유"
+                                  >
+                                    <QrCode className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
                                 {item.link && (
                                   <a
                                     href={item.link}
@@ -1329,9 +1438,9 @@ export default function TrainingPage() {
                   {visibleData.map((item, i) => (
                     <motion.div
                       key={item.id}
-                      initial={{ opacity: 0, y: 30 }}
+                      initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.03, duration: 0.25 }}
+                      transition={{ delay: Math.min(i * 0.025, 0.25), duration: 0.25 }}
                       className="group relative bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-2 transition-all duration-300 border border-slate-100 dark:border-slate-700 flex flex-col justify-between"
                     >
                       {/* 우측 상단 관리자 전용 삭제 버튼 */}
@@ -1368,16 +1477,33 @@ export default function TrainingPage() {
                         )}
 
                         <div className="p-5">
-                          {/* Category & Date */}
-                          <div className="flex items-center gap-2 mb-3">
-                            <span className="inline-flex items-center gap-1 bg-brand-sky/10 text-brand-sky text-xs font-bold px-2.5 py-1 rounded-full">
-                              <Tag className="w-3 h-3" />
-                              {item.category}
-                            </span>
-                            <span className="flex items-center gap-1 text-xs text-slate-400">
-                              <Calendar className="w-3 h-3" />
-                              {item.date}
-                            </span>
+                          {/* Category & Date & Bookmark */}
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <div className="flex items-center gap-2">
+                              <span className="inline-flex items-center gap-1 bg-brand-sky/10 text-brand-sky text-xs font-bold px-2.5 py-1 rounded-full">
+                                <Tag className="w-3 h-3" />
+                                {item.category}
+                              </span>
+                              <span className="flex items-center gap-1 text-xs text-slate-400">
+                                <Calendar className="w-3 h-3" />
+                                {item.date}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => toggleFavorite(item.id)}
+                              aria-label={favoriteIds.includes(item.id) ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+                              aria-pressed={favoriteIds.includes(item.id)}
+                              className="p-1 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors cursor-pointer"
+                            >
+                              <Star
+                                className={`w-4 h-4 ${
+                                  favoriteIds.includes(item.id)
+                                    ? 'fill-amber-400 text-amber-500'
+                                    : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'
+                                }`}
+                              />
+                            </button>
                           </div>
 
                           {/* Title & Description */}
@@ -1392,6 +1518,20 @@ export default function TrainingPage() {
 
                       {/* Action Buttons */}
                       <div className="p-5 pt-0 flex items-center gap-2 flex-wrap">
+                        {(item.link || item.fileUrl) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQrDataUrl('');
+                              setQrTarget(item);
+                            }}
+                            title="연수 현장 공유 QR 띄우기"
+                            className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs px-3 py-2.5 rounded-xl transition-colors cursor-pointer"
+                          >
+                            <QrCode className="w-3.5 h-3.5" />
+                            <span>QR</span>
+                          </button>
+                        )}
                         {item.link && (
                           <a
                             href={item.link}
@@ -1731,6 +1871,98 @@ export default function TrainingPage() {
                 >
                   삭제 확인
                 </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* 연수 자료 QR 공유 모달 */}
+      <AnimatePresence>
+        {qrTarget && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => {
+              setQrTarget(null);
+              setQrDataUrl('');
+            }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.92, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="training-qr-title"
+              className="relative w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-6 text-center shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setQrTarget(null);
+                  setQrDataUrl('');
+                }}
+                aria-label="QR 모달 닫기"
+                className="absolute top-4 right-4 p-2 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <p className="text-[11px] font-extrabold text-brand-sky mb-1">
+                연수 현장 · 동료 교사 즉시 공유 QR
+              </p>
+              <h3
+                id="training-qr-title"
+                className="text-base font-black text-slate-900 dark:text-white leading-snug break-keep px-4"
+              >
+                {formatDisplayTitle(qrTarget.title)}
+              </h3>
+
+              <div className="my-4 p-4 rounded-2xl bg-white border border-slate-200 inline-flex items-center justify-center min-w-[232px] min-h-[232px]">
+                {qrDataUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={qrDataUrl}
+                    alt={`${formatDisplayTitle(qrTarget.title)} 공유 QR`}
+                    className="w-52 h-52 object-contain"
+                  />
+                ) : (
+                  <div className="w-52 h-52 flex items-center justify-center text-xs text-slate-400">
+                    QR 생성 중...
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCopyQrUrl(qrTarget.link || qrTarget.fileUrl || '')}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-extrabold transition-colors cursor-pointer"
+                >
+                  {copiedQrUrl ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>링크 복사됨</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>링크 복사</span>
+                    </>
+                  )}
+                </button>
+                <a
+                  href={qrTarget.link || qrTarget.fileUrl || '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-sky hover:text-slate-950 text-white text-xs font-extrabold transition-colors"
+                >
+                  <span>자료 열기</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               </div>
             </motion.div>
           </motion.div>

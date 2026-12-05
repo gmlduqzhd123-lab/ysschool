@@ -19,7 +19,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import ClassroomDailyPick from './ClassroomDailyPick';
 import { LearningGame } from '@/data/learningGamesData';
-import { yscodeApps } from '@/data/yscodeData';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 const ClassroomToolsModal = dynamic(() => import('./ClassroomToolsModal'), { ssr: false });
 const StudentPinModal = dynamic(() => import('./StudentPinModal'), { ssr: false });
@@ -229,18 +229,18 @@ export default function HomeQuickDesk() {
                   YScode 바이브코딩
                 </span>
                 <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 text-[10px] font-extrabold">
-                  {yscodeApps.length}종 NEW
+                  {SITE_COUNTS.yscodeApps}종 NEW
                 </span>
               </div>
               <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">
                 엽쌤 개발 웹앱 모음
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                수업·업무·여가를 아우르는 {yscodeApps.length}종 무설치 교실 웹앱
+                수업·업무·여가를 아우르는 {SITE_COUNTS.yscodeApps}종 무설치 교실 웹앱
               </p>
             </div>
             <div className="flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-4 group-hover:translate-x-1 transition-transform">
-              <span>웹앱 {yscodeApps.length}종 보기</span>
+              <span>웹앱 {SITE_COUNTS.yscodeApps}종 보기</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </div>
           </Link>

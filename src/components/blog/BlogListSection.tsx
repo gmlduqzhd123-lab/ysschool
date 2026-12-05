@@ -16,6 +16,7 @@ import {
   Edit2,
   Trash2,
   User,
+  Star,
 } from 'lucide-react';
 import type { BlogPost } from '@/data/blogPosts';
 import {
@@ -49,6 +50,9 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
   const [selectedCategory, setSelectedCategory] = useState<string>('전체');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [bookmarksOnly, setBookmarksOnly] = useState(false);
+  const [bookmarkSlugs, setBookmarkSlugs] = useState<string[]>([]);
+  const [pendingDeletePost, setPendingDeletePost] = useState<CustomBlogPost | null>(null);
 
   // 모달 제어 상태
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -63,9 +67,36 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       refreshPosts();
+      try {
+        const saved = localStorage.getItem('ysschool-bookmark-blog');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            setBookmarkSlugs(parsed.filter((v): v is string => typeof v === 'string'));
+          }
+        }
+      } catch {
+        // 무시
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [refreshPosts]);
+
+  const toggleBookmark = (slug: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setBookmarkSlugs((prev) => {
+      const next = prev.includes(slug)
+        ? prev.filter((s) => s !== slug)
+        : [...prev, slug];
+      try {
+        localStorage.setItem('ysschool-bookmark-blog', JSON.stringify(next));
+      } catch {
+        // 무시
+      }
+      return next;
+    });
+  };
 
   // 카테고리 목록 추출
   const categories = useMemo(() => {
@@ -76,6 +107,8 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
   // 필터링된 게시글
   const filteredPosts = useMemo(() => {
     return allPosts.filter((post) => {
+      const key = post.slug || post.id;
+      if (bookmarksOnly && !bookmarkSlugs.includes(key)) return false;
       const matchCategory = selectedCategory === '전체' || post.category === selectedCategory;
       const matchSearch =
         searchQuery.trim() === '' ||
@@ -84,10 +117,10 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
         post.category?.toLowerCase().includes(searchQuery.toLowerCase());
       return matchCategory && matchSearch;
     });
-  }, [allPosts, selectedCategory, searchQuery]);
+  }, [allPosts, selectedCategory, searchQuery, bookmarksOnly, bookmarkSlugs]);
 
   // 최신 추천 글
-  const isDefaultView = selectedCategory === '전체' && !searchQuery.trim();
+  const isDefaultView = selectedCategory === '전체' && !searchQuery.trim() && !bookmarksOnly;
   const featuredPost = isDefaultView ? allPosts[0] : null;
   const regularPosts = isDefaultView ? allPosts.slice(1) : filteredPosts;
 
@@ -106,15 +139,19 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
     setIsEditModalOpen(true);
   };
 
-  // 글 삭제 버튼 클릭 (관리자 전용)
+  // 글 삭제 요청 (인라인 확인 배너 표시, 네이티브 confirm 미사용)
   const handleRequestDelete = (post: CustomBlogPost, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (!isAdmin) return;
-    if (confirm(`'${post.title}' 글을 정말 삭제하시겠습니까?`)) {
-      deleteBlogPost(post.slug || post.id);
-      refreshPosts();
-    }
+    setPendingDeletePost(post);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!isAdmin || !pendingDeletePost) return;
+    deleteBlogPost(pendingDeletePost.slug || pendingDeletePost.id);
+    setPendingDeletePost(null);
+    refreshPosts();
   };
 
   // 글 저장 완료 시 처리
@@ -199,9 +236,27 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
         </div>
       </div>
 
-      {/* 2. 카테고리 필터 칩 */}
+      {/* 2. 카테고리 필터 칩 + 북마크 필터 */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 no-scrollbar scroll-smooth">
         <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1 mr-1" />
+        <button
+          type="button"
+          onClick={() => setBookmarksOnly((prev) => !prev)}
+          aria-pressed={bookmarksOnly}
+          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer shrink-0 border ${
+            bookmarksOnly
+              ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+              : 'bg-amber-50/70 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-950/60'
+          }`}
+        >
+          <Star
+            className={`w-3.5 h-3.5 ${
+              bookmarksOnly ? 'fill-white text-white' : 'fill-amber-400 text-amber-500'
+            }`}
+          />
+          <span>북마크</span>
+          <span className="text-[11px] opacity-85">{bookmarkSlugs.length}</span>
+        </button>
         {categories.map((category) => {
           const count =
             category === '전체'
@@ -227,6 +282,34 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
           );
         })}
       </div>
+
+      {/* 관리자 인라인 삭제 확인 배너 */}
+      {isAdmin && pendingDeletePost && (
+        <div
+          role="alert"
+          className="p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <p className="text-xs sm:text-sm font-bold text-red-800 dark:text-red-200 break-keep">
+            ‘{pendingDeletePost.title}’ 글을 정말 삭제하시겠습니까?
+          </p>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleConfirmDelete}
+              className="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold cursor-pointer"
+            >
+              삭제 확인
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingDeletePost(null)}
+              className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer"
+            >
+              취소
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 3. 기본 뷰일 때: Featured Post (최신 추천 글 하이라이트) */}
       {featuredPost && (
@@ -395,29 +478,50 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
                         )}
                       </div>
 
-                      {/* 수정 / 삭제 관리 버튼 (관리자 전용, Link 외부 배치) */}
-                      {isAdmin && (
-                        <div className="relative z-10 flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
-                          <button
-                            type="button"
-                            onClick={(e) => handleRequestEdit(post, e)}
-                            className="p-1 rounded-md hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-400 hover:text-blue-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
-                            title="수정"
-                            aria-label="글 수정"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => handleRequestDelete(post, e)}
-                            className="p-1 rounded-md hover:bg-red-50 dark:hover:bg-slate-700 text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
-                            title="삭제"
-                            aria-label="글 삭제"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      )}
+                      {/* 북마크 + 관리자 수정/삭제 버튼 */}
+                      <div className="relative z-10 flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={(e) => toggleBookmark(post.slug || post.id, e)}
+                          aria-label={
+                            bookmarkSlugs.includes(post.slug || post.id)
+                              ? '북마크 해제'
+                              : '읽을 글 북마크'
+                          }
+                          aria-pressed={bookmarkSlugs.includes(post.slug || post.id)}
+                          className="p-1 rounded-md hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors cursor-pointer"
+                        >
+                          <Star
+                            className={`w-3.5 h-3.5 ${
+                              bookmarkSlugs.includes(post.slug || post.id)
+                                ? 'fill-amber-400 text-amber-500'
+                                : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'
+                            }`}
+                          />
+                        </button>
+                        {isAdmin && (
+                          <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+                            <button
+                              type="button"
+                              onClick={(e) => handleRequestEdit(post, e)}
+                              className="p-1 rounded-md hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-400 hover:text-blue-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
+                              title="수정"
+                              aria-label="글 수정"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => handleRequestDelete(post, e)}
+                              className="p-1 rounded-md hover:bg-red-50 dark:hover:bg-slate-700 text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
+                              title="삭제"
+                              aria-label="글 삭제"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     <Link href={getPostUrl(post)} className="block">

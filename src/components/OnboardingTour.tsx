@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, Sparkles, Gamepad2, Sunrise, Search, Code2, X } from 'lucide-react';
-import { yscodeApps } from '@/data/yscodeData';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 interface Step {
   title: string;
@@ -14,11 +14,11 @@ interface Step {
 const steps: Step[] = [
   {
     title: '환영합니다! 🎉',
-    description: `엽쌤스쿨은 ${yscodeApps.length}종 바이브코딩 웹앱, 100종 배움게임, 수업·연수 자료를 한곳에 모은 교육 플랫폼입니다.`,
+    description: `엽쌤스쿨은 ${SITE_COUNTS.yscodeApps}종 바이브코딩 웹앱, 100종 배움게임, 수업·연수 자료를 한곳에 모은 교육 플랫폼입니다.`,
     icon: <Sparkles className="w-6 h-6 text-amber-500" />,
   },
   {
-    title: `엽쌤 개발 웹앱 ${yscodeApps.length}종`,
+    title: `엽쌤 개발 웹앱 ${SITE_COUNTS.yscodeApps}종`,
     description: '수업용·업무용·여가용 웹앱을 설치 없이 바로 실행하고, ⭐ 즐겨찾기로 나만의 교실 도구를 모아두세요.',
     icon: <Code2 className="w-6 h-6 text-indigo-500" />,
   },

@@ -87,7 +87,24 @@ const jsonLd = {
       "@id": "https://ysschool.vercel.app/#person",
       name: "김희엽 (엽쌤)",
       alternateName: "엽쌤",
-      jobTitle: "초등학교 교사 · 에듀테크 크리에이터 · 작가",
+      jobTitle: "초등학교 교사 · AI 중점학교 주무 · 수영부 감독교사 · 에듀테크 크리에이터 · 작가",
+      affiliation: {
+        "@type": "EducationalOrganization",
+        name: "여수한려초등학교",
+      },
+      award: [
+        "2026 INAI International AI Awards Silver Prize (Best AI Art)",
+        "제6회 동북아역사재단 교양총서 독후감 공모전 성인부 장려상",
+        "2024 수업혁신사례연구대회 전국 2등급 (교육부장관표창)",
+        "제19·20회 예스24 어린이 독후감 대회 지도교사상 2년 연속 수상",
+      ],
+      knowsAbout: [
+        "AI·디지털 교육",
+        "독서인문교육",
+        "바이브코딩 웹앱 개발",
+        "발명영재교육",
+        "데이터 기반 학생선수 지도",
+      ],
       url: "https://ysschool.vercel.app",
       email: "mailto:gmlduqzhd@naver.com",
       sameAs: [

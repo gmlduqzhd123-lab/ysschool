@@ -35,6 +35,7 @@ export default function CustomBlogPostPage() {
 
   // 모달 상태
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -50,10 +51,8 @@ export default function CustomBlogPostPage() {
 
   const handleDelete = () => {
     if (!isAdmin || !post) return;
-    if (confirm('정말로 이 글을 삭제하시겠습니까?')) {
-      deleteBlogPost(post.slug || post.id);
-      router.push('/blog');
-    }
+    deleteBlogPost(post.slug || post.id);
+    router.push('/blog');
   };
 
   const handleSaved = (saved: CustomBlogPost) => {
@@ -139,15 +138,34 @@ export default function CustomBlogPostPage() {
                   <span>수정</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/50 text-xs font-bold text-red-600 dark:text-red-300 border border-red-200/60 dark:border-red-700/60 transition-colors cursor-pointer"
-                  title="삭제하기"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>삭제</span>
-                </button>
+                {confirmDelete ? (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={handleDelete}
+                      className="px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-xs font-extrabold text-white transition-colors cursor-pointer"
+                    >
+                      삭제 확인
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(false)}
+                      className="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                    >
+                      취소
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(true)}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/50 text-xs font-bold text-red-600 dark:text-red-300 border border-red-200/60 dark:border-red-700/60 transition-colors cursor-pointer"
+                    title="삭제하기"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>삭제</span>
+                  </button>
+                )}
               </>
             )}
           </div>

@@ -16,17 +16,13 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
-import { yscodeApps } from '@/data/yscodeData';
-import { teachingMaterialsData } from '@/data/teachingMaterialsData';
-import { acappellaData } from '@/data/cvData';
-import { libraryData } from '@/data/libraryData';
-import { eduToolsList } from '@/data/eduToolsData';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
-const YSCODE_COUNT = yscodeApps.length;
-const MATERIALS_COUNT = teachingMaterialsData.length;
-const ACAPPELLA_COUNT = acappellaData.length;
-const LIBRARY_COUNT = libraryData.length;
-const EDUTOOLS_COUNT = eduToolsList.length;
+const YSCODE_COUNT = SITE_COUNTS.yscodeApps;
+const MATERIALS_COUNT = SITE_COUNTS.teachingMaterials;
+const ACAPPELLA_COUNT = SITE_COUNTS.acappellaVideos;
+const LIBRARY_COUNT = SITE_COUNTS.libraryKnowhow;
+const EDUTOOLS_COUNT = SITE_COUNTS.eduTools;
 
 interface Message {
   role: 'bot' | 'user';

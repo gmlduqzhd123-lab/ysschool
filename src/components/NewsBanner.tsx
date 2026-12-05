@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Sparkles, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { yscodeApps } from '@/data/yscodeData';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 interface NewsItem {
   id: string;
@@ -16,10 +16,10 @@ interface NewsItem {
 }
 
 const NEWS_ITEMS: NewsItem[] = [
-  { id: 'news-yscode', text: `엽쌤 개발 웹앱 ${yscodeApps.length}종 전면 업데이트 · 신규 웹앱 바로 보기`, href: '/showcase#yscode', date: '2026-12', badge: 'NEW' },
-  { id: 'news-1', text: '아침 맞이 교실 데스크 – 전자칠판 전용 무광고 풀스크린', href: '/morning', date: '2026-10', badge: 'NEW' },
-  { id: 'news-2', text: '100종 배움게임 PIN 시스템 업데이트', href: '/showcase#learning-games', date: '2026-10', badge: 'UPDATE' },
-  { id: 'news-3', text: '엽쌤 제작 수업 자료 나눔 오픈', href: '/materials', date: '2026-10', badge: 'NEW' },
+  { id: 'news-awards', text: '2026 INAI 국제 AI 어워즈 은상 · 동북아역사재단 독후감 공모전 장려상 수상', href: '/portfolio#hall-of-fame', date: '2026-12', badge: 'AWARD' },
+  { id: 'news-library', text: `에듀테크 나눔 서재 업그레이드 · 프롬프트 복사 ${SITE_COUNTS.libraryKnowhow}종 & 도구함 ${SITE_COUNTS.eduTools}종`, href: '/library', date: '2026-12', badge: 'NEW' },
+  { id: 'news-swim', text: '2026 여수한려초 수영부 전국대회 계영 신기록 · STEP 지도 연구 & 언론 보도', href: '/portfolio#cv-swimming', date: '2026-12', badge: 'PRESS' },
+  { id: 'news-yscode', text: `엽쌤 개발 웹앱 ${SITE_COUNTS.yscodeApps}종 & 100종 배움게임 · AI 프롬프트 놀이터 6단계`, href: '/showcase', date: '2026-12', badge: 'UPDATE' },
 ];
 
 const DISMISS_KEY = 'ysschool-news-dismissed';

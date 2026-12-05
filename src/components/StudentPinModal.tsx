@@ -241,16 +241,17 @@ export default function StudentPinModal({
     });
   };
 
-  // 명예의 전당 리셋
+  // 명예의 전당 리셋 (2단계 인라인 확인)
+  const [confirmResetLeaderboard, setConfirmResetLeaderboard] = useState(false);
+
   const handleResetLeaderboard = () => {
     if (!matchedGame) return;
-    if (confirm('해당 게임의 학급 랭킹을 초기화하시겠습니까?')) {
-      setLeaderboard([]);
-      try {
-        localStorage.removeItem(`ys_leaderboard_${matchedGame.pin}`);
-      } catch {
-        // ignore
-      }
+    setLeaderboard([]);
+    setConfirmResetLeaderboard(false);
+    try {
+      localStorage.removeItem(`ys_leaderboard_${matchedGame.pin}`);
+    } catch {
+      // ignore
     }
   };
 
@@ -555,14 +556,33 @@ export default function StudentPinModal({
                         </p>
                       </div>
                       {leaderboard.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={handleResetLeaderboard}
-                          className="flex items-center gap-1 text-xs text-rose-500 hover:text-rose-700 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>초기화</span>
-                        </button>
+                        confirmResetLeaderboard ? (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={handleResetLeaderboard}
+                              className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer"
+                            >
+                              초기화 확인
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmResetLeaderboard(false)}
+                              className="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-xs font-bold cursor-pointer"
+                            >
+                              취소
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmResetLeaderboard(true)}
+                            className="flex items-center gap-1 text-xs text-rose-500 hover:text-rose-700 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>초기화</span>
+                          </button>
+                        )
                       )}
                     </div>
 

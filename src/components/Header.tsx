@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { navLinks, NavItem } from '../data/dummyData';
+import { navLinks, NavItem } from '@/data/siteMeta';
 import {
   BookOpen,
   ChevronDown,

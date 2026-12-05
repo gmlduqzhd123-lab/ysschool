@@ -5,7 +5,7 @@ import { ArrowRight, Sparkles, Music, BookOpen } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { yscodeApps } from '@/data/yscodeData';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 function useTimeTheme() {
   const [mounted, setMounted] = useState(false);
@@ -92,7 +92,7 @@ export default function HeroSection() {
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">출간 도서</p>
               </Link>
               <Link href="/showcase#yscode" className="group">
-                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight group-hover:text-indigo-600 dark:group-hover:text-brand-sky transition-colors">{yscodeApps.length}<span className="text-indigo-500 text-lg font-bold">종</span></p>
+                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight group-hover:text-indigo-600 dark:group-hover:text-brand-sky transition-colors">{SITE_COUNTS.yscodeApps}<span className="text-indigo-500 text-lg font-bold">종</span></p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">개발 웹앱</p>
               </Link>
             </div>
