@@ -39,12 +39,21 @@ export default function PressRoomSection() {
                 >
                   <div className="relative w-full aspect-[16/10] bg-slate-200 dark:bg-slate-700 rounded-xl lg:rounded-2xl border-[8px] lg:border-[12px] border-slate-800 dark:border-slate-900 shadow-2xl overflow-hidden">
                     {/* Mockup Screen */}
-                    <div className="absolute inset-0 bg-slate-900 overflow-hidden">
+                    <div
+                      className={`absolute inset-0 overflow-hidden ${
+                        app.imageFit === 'contain' ? 'bg-white' : 'bg-slate-900'
+                      }`}
+                    >
                       <Image
                         src={app.image}
                         alt={app.title}
                         fill
-                        className="object-cover object-top hover:scale-[1.02] transition-transform duration-1000 ease-in-out"
+                        sizes="(max-width: 1024px) 92vw, 48vw"
+                        className={`${
+                          app.imageFit === 'contain'
+                            ? 'object-contain p-4'
+                            : 'object-cover object-top'
+                        } hover:scale-[1.02] transition-transform duration-1000 ease-in-out`}
                       />
                     </div>
                   </div>
@@ -59,14 +68,29 @@ export default function PressRoomSection() {
                   transition={{ duration: 0.45, delay: Math.min(index, 5) * 0.05 + 0.05 }}
                   className="w-full lg:w-1/2 flex flex-col justify-center"
                 >
-                  <h4 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
+                  {(app.source || app.date) && (
+                    <div className="flex items-center gap-2 mb-3 flex-wrap">
+                      {app.source && (
+                        <span className="px-3 py-1 rounded-full bg-brand-sky/10 text-brand-navy dark:text-brand-sky text-xs font-extrabold border border-brand-sky/25">
+                          {app.source}
+                        </span>
+                      )}
+                      {app.date && (
+                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                          {app.date}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <h4 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-4 leading-snug break-keep">
                     {app.title}
                   </h4>
-                  <p className="text-lg text-slate-600 dark:text-slate-300 mb-8 leading-relaxed whitespace-pre-line break-keep">
+                  <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 mb-6 leading-relaxed whitespace-pre-line break-keep">
                     {app.description}
                   </p>
                   
-                  <div className="flex flex-wrap gap-2 mb-8">
+                  <div className="flex flex-wrap gap-2 mb-7">
                     {app.techStack.map((tech) => (
                       <span key={tech} className="px-4 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200 text-sm font-semibold rounded-full border border-slate-200 dark:border-slate-600 shadow-sm">
                         {tech}
@@ -74,15 +98,30 @@ export default function PressRoomSection() {
                     ))}
                   </div>
                   
-                  <a
-                    href={app.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-brand-navy hover:bg-brand-sky text-white rounded-full font-semibold transition-colors duration-300 shadow-md hover:shadow-lg w-max"
-                  >
-                    기사 원문 보기
-                    <ExternalLink className="w-5 h-5" />
-                  </a>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <a
+                      href={app.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-6 py-3 bg-brand-navy hover:bg-brand-sky text-white rounded-full font-semibold transition-colors duration-300 shadow-md hover:shadow-lg w-max"
+                    >
+                      기사 원문 보기
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+
+                    {app.relatedLinks?.map((rel) => (
+                      <a
+                        key={rel.url}
+                        href={rel.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-full text-xs sm:text-sm font-bold transition-colors shadow-xs"
+                      >
+                        <span>{rel.label}</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    ))}
+                  </div>
                 </motion.div>
                 
               </div>

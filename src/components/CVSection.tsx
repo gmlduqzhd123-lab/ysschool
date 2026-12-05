@@ -25,6 +25,7 @@ import {
   Activity,
   ExternalLink,
   TrendingDown,
+  Newspaper,
 } from 'lucide-react';
 
 export default function CVSection() {
@@ -592,6 +593,55 @@ export default function CVSection() {
                         ))}
                       </div>
                     </div>
+                  </div>
+                </div>
+
+                {/* 2026 여수한려초 수영부 관련 언론 보도 */}
+                <div className="bg-white/85 dark:bg-slate-800/85 backdrop-blur-xl rounded-3xl p-7 sm:p-8 shadow-lg border border-white/50 dark:border-white/10">
+                  <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-sky-100 dark:bg-sky-900/30 rounded-lg text-sky-600 dark:text-sky-400">
+                        <Newspaper size={22} />
+                      </div>
+                      <div>
+                        <h4 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                          2026 여수한려초 수영부 언론 보도
+                        </h4>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          전국대회 입상·신기록·후원 관련 실제 보도 기사 원문 모음
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300">
+                      총 {swimmingTeamData.pressArticles.length}건
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {swimmingTeamData.pressArticles.map((art) => (
+                      <a
+                        key={art.url}
+                        href={art.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex items-start justify-between gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-sky-400 dark:hover:border-sky-500 hover:shadow-md transition-all"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                            <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300">
+                              {art.source}
+                            </span>
+                            <span className="text-[11px] font-semibold text-slate-400">
+                              {art.date}
+                            </span>
+                          </div>
+                          <p className="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-sky-700 dark:group-hover:text-sky-300 leading-snug break-keep transition-colors">
+                            {art.title}
+                          </p>
+                        </div>
+                        <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-sky-500 shrink-0 mt-1 transition-colors" />
+                      </a>
+                    ))}
                   </div>
                 </div>
               </motion.div>

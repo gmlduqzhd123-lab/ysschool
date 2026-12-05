@@ -301,7 +301,61 @@ export const mediaData = [
   },
 ];
 
-export const pressData = [
+export interface PressItem {
+  id: number;
+  title: string;
+  description: string;
+  image: string;
+  imageFit?: 'cover' | 'contain';
+  date?: string;
+  source?: string;
+  techStack: string[];
+  link: string;
+  relatedLinks?: { label: string; url: string }[];
+}
+
+export const pressData: PressItem[] = [
+  {
+    id: 9,
+    title: '여수한려초 수영부, 제11회 광양만배 유소년 전국수영대회 여자초등부 준우승',
+    description:
+      '2026년 11월 6일부터 8일까지 광양수영장에서 열린 제11회 광양만배 유소년 전국수영대회(전국 210개 팀·900여 명 참가)에서 여수한려초등학교 수영부가 여자초등부 단체 준우승(종합 2위)의 쾌거를 거두며 전국 무대 경쟁력을 입증했습니다.',
+    image: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&q=80&w=1200',
+    date: '2026. 11.',
+    source: '여수타임즈',
+    techStack: ['여수한려초 수영부', '광양만배', '여자초등부 준우승'],
+    link: 'http://www.yeosutimes.com/news/29728',
+  },
+  {
+    id: 8,
+    title: '여수한려초 수영부, 제75회 회장배 전국수영대회 여자초등부 종합 3위 · 계영 대회신기록',
+    description:
+      '2026년 9월 제주실내수영장에서 열린 제75회 회장배 전국수영대회에서 여수한려초 수영부가 금메달 3개·은메달 1개로 여자초등부 종합 3위에 올랐습니다. 6학년 임지율 선수가 3관왕을 차지했고, 임소은·임지율·김루아·신지유 선수가 여자초등부 계영 400m에서 4분 18초 37의 대회신기록을 경신했습니다.',
+    image: 'https://images.unsplash.com/photo-1519315901367-f34ff9154487?auto=format&fit=crop&q=80&w=1200',
+    date: '2026. 09. 11.',
+    source: '호남교육신문',
+    techStack: ['여수한려초 수영부', '회장배 전국수영대회', '계영 대회신기록', '종합 3위'],
+    link: 'https://www.ihopenews.com/news/articleView.html?idxno=256422',
+    relatedLinks: [
+      { label: '전남광주교육통', url: 'https://www.jngjedu.kr/news/articleView.html?idxno=121008' },
+      { label: '더코리아', url: 'https://www.thekorea.kr/551615' },
+    ],
+  },
+  {
+    id: 7,
+    title: '글로벌 피부 보호 브랜드 ‘글러브인어보틀’, 여수한려초 수영부 공식 후원',
+    description:
+      '매일 장시간 수영장 염소 소독수에 노출되는 유소년 수영부 학생 선수들의 피부 보호와 건강한 훈련 환경 조성을 위해 글로벌 로션 브랜드 글러브인어보틀(Gloves In A Bottle)이 여수한려초 수영부 공식 후원에 나선 소식이 보도되었습니다.',
+    image: '/images/new_media/media__1778425795314.jpg',
+    imageFit: 'contain',
+    date: '2026. 06. 02.',
+    source: '월드컬처뉴스',
+    techStack: ['여수한려초 수영부', '공식 후원', '유소년 스포츠'],
+    link: 'https://www.worldculture.news/news/articleView.html?idxno=12967',
+    relatedLinks: [
+      { label: '전국소년체전 출전 보도 (전남일보)', url: 'https://www.jnilbo.com/news/articleView.html?idxno=90000036454' },
+    ],
+  },
   {
     id: 1,
     title: '예스24 어린이 독후감 대회 우수 지도교사',

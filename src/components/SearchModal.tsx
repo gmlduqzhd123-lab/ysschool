@@ -63,7 +63,7 @@ async function loadDynamicSearchItems(): Promise<SearchItem[]> {
     { learningGamesData },
     { acappellaData, researchAchievements, schoolResearch, swimmingTeamData },
     { blogPosts },
-    { publicationsData, awardsData },
+    { publicationsData, awardsData, pressData },
     { libraryData },
     { eduToolsList, categoryLabels, pricingLabels, studentLoginLabels },
   ] = await Promise.all([
@@ -167,6 +167,19 @@ async function loadDynamicSearchItems(): Promise<SearchItem[]> {
       description: `${book.author} · ${book.price}`,
       externalUrl: book.link,
       tags: [book.category, '저서', '도서', '출판', '책'].filter(Boolean) as string[],
+    });
+  });
+
+  // 언론 보도 기사 인덱싱
+  pressData.forEach((press) => {
+    items.push({
+      title: `[언론 보도] ${press.title}`,
+      category: '아카이브',
+      href: '/portfolio#press-room',
+      description: press.source ? `${press.source}${press.date ? ` (${press.date})` : ''} · ${press.description}` : press.description,
+      date: press.date,
+      externalUrl: press.link,
+      tags: ['언론 보도', '기사', '뉴스', ...press.techStack],
     });
   });
 

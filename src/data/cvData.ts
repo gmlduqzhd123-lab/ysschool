@@ -192,6 +192,38 @@ export const swimmingTeamData = {
       { event: "자유형 100m", delta: "1.92초 단축" },
     ],
   },
+  pressArticles: [
+    {
+      source: "여수타임즈",
+      date: "2026. 11.",
+      title: "광양시, 제11회 광양만배 유소년 전국수영대회 성료 — 여수한려초 여자초등부 준우승",
+      url: "http://www.yeosutimes.com/news/29728",
+    },
+    {
+      source: "호남교육신문",
+      date: "2026. 09. 11.",
+      title: "여수한려초 수영부, 전국 무대서 종합 3위…임지율 3관왕 · 계영 대회신기록",
+      url: "https://www.ihopenews.com/news/articleView.html?idxno=256422",
+    },
+    {
+      source: "전남광주교육통",
+      date: "2026. 09. 11.",
+      title: "여수한려초, 제75회 회장배 전국수영대회 여자초등부 종합 3위 쾌거",
+      url: "https://www.jngjedu.kr/news/articleView.html?idxno=121008",
+    },
+    {
+      source: "월드컬처뉴스",
+      date: "2026. 06. 02.",
+      title: "수영장 물 견디는 '글러브인어보틀', 학부모 입소문에 화답…여수한려초 수영부 후원 나서",
+      url: "https://www.worldculture.news/news/articleView.html?idxno=12967",
+    },
+    {
+      source: "전남일보",
+      date: "2026. 05. 20.",
+      title: "전남, 제55회 전국소년체전 38개 종목 출전 — 여수한려초 수영 기대주 활약",
+      url: "https://www.jnilbo.com/news/articleView.html?idxno=90000036454",
+    },
+  ],
 };
 
 export interface AcappellaVideo {
