@@ -74,7 +74,7 @@ export default function HeroSection() {
             
             <div className="flex flex-col sm:flex-row gap-3.5 mb-10">
               <Link
-                href="/showcase"
+                href="/showcase#learning-games"
                 className="inline-flex justify-center items-center gap-2 px-7 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-extrabold text-sm shadow-md hover:shadow-xl transition-all duration-200 active:scale-95"
               >
                 {t('100종 배움게임', '100 Learning Games')}
@@ -94,14 +94,14 @@ export default function HeroSection() {
                 <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">112<span className="text-emerald-500 text-lg font-bold">회</span></p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">{t('강연 및 공연', 'Lectures & Shows')}</p>
               </div>
-              <div>
-                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">14<span className="text-blue-500 text-lg font-bold">권</span></p>
+              <Link href="/portfolio#publications" className="group">
+                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight group-hover:text-blue-600 dark:group-hover:text-brand-sky transition-colors">14<span className="text-blue-500 text-lg font-bold">권</span></p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">{t('출간 도서', 'Published Books')}</p>
-              </div>
-              <div>
-                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{yscodeApps.length}<span className="text-indigo-500 text-lg font-bold">종</span></p>
+              </Link>
+              <Link href="/showcase#yscode" className="group">
+                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight group-hover:text-indigo-600 dark:group-hover:text-brand-sky transition-colors">{yscodeApps.length}<span className="text-indigo-500 text-lg font-bold">종</span></p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">{t('개발 웹앱', 'Web Apps Built')}</p>
-              </div>
+              </Link>
             </div>
 
 

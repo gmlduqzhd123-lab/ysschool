@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { awardsData } from '../data/dummyData';
 import Image from 'next/image';
@@ -10,14 +10,22 @@ import ClickDiscoverWrapper from './wrappers/ClickDiscoverWrapper';
 export default function HallOfFameSection() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!selectedImage) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedImage(null);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [selectedImage]);
+
   return (
     <section id="hall-of-fame" className="py-24 bg-white dark:bg-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
           className="text-center mb-16"
         >
           <h2 className="text-sm font-bold text-brand-orange uppercase tracking-wider mb-2">Hall of Fame</h2>
@@ -35,10 +43,9 @@ export default function HallOfFameSection() {
             const card = (
               <motion.div
                 key={award.id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.35, delay: Math.min(index, 7) * 0.04 }}
                 className="break-inside-avoid relative group shadow-md hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 cursor-pointer mb-8"
                 onClick={() => setSelectedImage(award.image)}
               >
@@ -60,10 +67,10 @@ export default function HallOfFameSection() {
                   </div>
                 </div>
                 
-                {/* Overlay Text Information */}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 rounded-md">
-                  <span className="text-amber-400 font-semibold text-sm mb-1 tracking-wider">{award.date}</span>
-                  <h4 className="text-white font-bold text-lg leading-snug drop-shadow-md">{award.title}</h4>
+                {/* Overlay Text Information (모바일/터치 환경 상시 표시, 데스크톱 호버 시 강조) */}
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/35 to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5 sm:p-6 rounded-md">
+                  <span className="text-amber-400 font-semibold text-xs sm:text-sm mb-1 tracking-wider">{award.date}</span>
+                  <h4 className="text-white font-bold text-base sm:text-lg leading-snug drop-shadow-md">{award.title}</h4>
                 </div>
               </motion.div>
             );
@@ -92,8 +99,10 @@ export default function HallOfFameSection() {
             className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
           >
             <button
+              type="button"
               onClick={() => setSelectedImage(null)}
-              className="absolute top-6 right-6 p-3 bg-black/50 hover:bg-black/80 rounded-full text-white transition-all z-[110]"
+              aria-label="상장 크게 보기 닫기"
+              className="absolute top-6 right-6 p-3 bg-black/50 hover:bg-black/80 rounded-full text-white transition-all z-[110] cursor-pointer"
             >
               <X className="w-8 h-8" />
             </button>

@@ -10,10 +10,9 @@ export default function PublicationsSection() {
     <section id="publications" className="py-24 bg-slate-50 dark:bg-slate-900 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
           className="text-center mb-16"
         >
           <h2 className="text-sm font-bold text-brand-orange uppercase tracking-wider mb-2">Publications</h2>
@@ -29,10 +28,9 @@ export default function PublicationsSection() {
           {publicationsData.map((book, index) => (
             <motion.div
               key={book.id}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: (index % 4) * 0.1 }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: Math.min(index, 7) * 0.04 }}
               className="group flex flex-col items-center bg-white/70 dark:bg-slate-800/60 p-6 rounded-3xl border border-slate-200/70 dark:border-slate-700/60 shadow-sm hover:shadow-xl transition-all duration-300"
             >
               {book.category && (

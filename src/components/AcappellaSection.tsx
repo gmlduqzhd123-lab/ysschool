@@ -5,29 +5,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { acappellaData } from '../data/cvData';
 import { Music, Play, Film, Zap, ExternalLink, Calendar, MapPin } from 'lucide-react';
 import Image from 'next/image';
+import YouTubeLightboxModal, {
+  extractYouTubeVideoId,
+  type YouTubeLightboxVideo,
+} from './YouTubeLightboxModal';
 
 type VideoFilter = 'all' | 'shorts' | 'stage';
 
-function extractYouTubeId(url: string): string {
-  try {
-    const parsed = new URL(url);
-    if (parsed.hostname.includes('youtu.be')) {
-      return parsed.pathname.replace(/^\//, '').split('/')[0] || '';
-    }
-    if (parsed.pathname.startsWith('/shorts/')) {
-      return parsed.pathname.replace('/shorts/', '').split('/')[0] || '';
-    }
-    if (parsed.pathname.startsWith('/embed/')) {
-      return parsed.pathname.replace('/embed/', '').split('/')[0] || '';
-    }
-    return parsed.searchParams.get('v') || '';
-  } catch {
-    return '';
-  }
-}
-
 export default function AcappellaSection() {
   const [filter, setFilter] = useState<VideoFilter>('all');
+  const [activeVideo, setActiveVideo] = useState<YouTubeLightboxVideo | null>(null);
 
   const counts = useMemo(
     () => ({
@@ -127,7 +114,7 @@ export default function AcappellaSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           <AnimatePresence mode="popLayout">
             {filteredVideos.map((video, index) => {
-              const videoId = extractYouTubeId(video.url);
+              const videoId = extractYouTubeVideoId(video.url);
               const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
               const isShorts = video.type === 'shorts';
 
@@ -141,11 +128,19 @@ export default function AcappellaSection() {
                   transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.03 }}
                   className="group relative flex flex-col rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/60"
                 >
-                  <a
-                    href={video.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block relative aspect-video overflow-hidden w-full bg-slate-900"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveVideo({
+                        videoId,
+                        title: video.title,
+                        url: video.url,
+                        subtitle: video.venue,
+                        isShorts,
+                      })
+                    }
+                    aria-label={`${video.title} 바로 재생`}
+                    className="block relative aspect-video overflow-hidden w-full bg-slate-900 text-left cursor-pointer"
                   >
                     <Image
                       src={thumbnailUrl}
@@ -164,9 +159,7 @@ export default function AcappellaSection() {
                     <div className="absolute top-3 left-3 flex items-center gap-1.5">
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold backdrop-blur-md shadow-sm ${
-                          isShorts
-                            ? 'bg-rose-600/90 text-white'
-                            : 'bg-indigo-600/90 text-white'
+                          isShorts ? 'bg-rose-600/90 text-white' : 'bg-indigo-600/90 text-white'
                         }`}
                       >
                         {isShorts ? (
@@ -194,18 +187,48 @@ export default function AcappellaSection() {
                         <span>{video.date}</span>
                       </span>
                     )}
-                  </a>
+                  </button>
 
-                  <div className="p-5 flex-1 flex flex-col justify-between gap-2">
-                    <h4 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                      {video.title}
-                    </h4>
-                    {video.venue && (
-                      <p className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-                        <MapPin className="w-3.5 h-3.5 shrink-0 text-indigo-400" />
-                        <span className="truncate">{video.venue}</span>
-                      </p>
-                    )}
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveVideo({
+                          videoId,
+                          title: video.title,
+                          url: video.url,
+                          subtitle: video.venue,
+                          isShorts,
+                        })
+                      }
+                      className="text-left cursor-pointer"
+                    >
+                      <h4 className="font-bold text-base sm:text-lg text-slate-900 dark:text-white line-clamp-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                        {video.title}
+                      </h4>
+                    </button>
+
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      {video.venue ? (
+                        <p className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 min-w-0">
+                          <MapPin className="w-3.5 h-3.5 shrink-0 text-indigo-400" />
+                          <span className="truncate">{video.venue}</span>
+                        </p>
+                      ) : (
+                        <span />
+                      )}
+                      <a
+                        href={video.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="YouTube 새 창으로 열기"
+                        aria-label={`${video.title} YouTube 새 창으로 열기`}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 hover:text-rose-500 transition-colors shrink-0"
+                      >
+                        <span>YouTube</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
                   </div>
                 </motion.div>
               );
@@ -213,6 +236,9 @@ export default function AcappellaSection() {
           </AnimatePresence>
         </div>
       </div>
+
+      {/* In-Page YouTube Lightbox */}
+      <YouTubeLightboxModal video={activeVideo} onClose={() => setActiveVideo(null)} />
     </section>
   );
 }

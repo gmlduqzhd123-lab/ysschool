@@ -26,7 +26,7 @@ type GallerySub = 'suno' | 'canva' | 'notebook' | 'padlet';
 export default function ShowcasePage() {
   const [activeTab, setActiveTab] = useState<Tab>('yscode');
   const [appsSubTab, setAppsSubTab] = useState<AppsSubTab>('games');
-  const [gallerySub, setGallerySub] = useState<GallerySub>('suno');
+  const [gallerySub, setGallerySub] = useState<GallerySub>('padlet');
   const [iframeModal, setIframeModal] = useState<{ url: string; title: string } | null>(null);
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
   const [expandedNotebook, setExpandedNotebook] = useState<number | null>(null);
@@ -324,28 +324,41 @@ export default function ShowcasePage() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.4 }}
             >
-              {/* Gallery Sub-Tabs */}
-              <div className="flex gap-3 mb-10 flex-wrap">
-                {([
-                  { key: 'suno' as GallerySub, label: '🎵 Suno AI 음악', icon: Music },
-                  { key: 'canva' as GallerySub, label: '🎨 Canva 시각 자료', icon: ImageIcon },
-                  { key: 'notebook' as GallerySub, label: '📝 NotebookLM', icon: FileText },
-                  { key: 'padlet' as GallerySub, label: '📌 패들렛 아카이빙', icon: LayoutGrid },
-                ]).map((sub) => (
-                  <button
-                    key={sub.key}
-                    onClick={() => setGallerySub(sub.key)}
-                    aria-pressed={gallerySub === sub.key}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 cursor-pointer ${
-                      gallerySub === sub.key
-                        ? 'bg-brand-orange text-white shadow-md shadow-brand-orange/30'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                    }`}
-                  >
-                    <sub.icon className="w-4 h-4" />
-                    {sub.label}
-                  </button>
-                ))}
+              {/* Gallery Sub-Tabs (콘텐츠가 있는 탭 우선 표시, 빈 탭은 준비 예정 안내로 정리) */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-8">
+                <div className="flex gap-2.5 flex-wrap">
+                  {(
+                    [
+                      { key: 'padlet' as GallerySub, label: '📌 패들렛 아카이빙', icon: LayoutGrid, count: padletData.length },
+                      { key: 'suno' as GallerySub, label: '🎵 Suno AI 음악', icon: Music, count: sunoData.length },
+                      { key: 'canva' as GallerySub, label: '🎨 Canva 시각 자료', icon: ImageIcon, count: canvaData.length },
+                      { key: 'notebook' as GallerySub, label: '📝 NotebookLM', icon: FileText, count: notebookData.length },
+                    ]
+                      .filter((sub) => sub.count > 0)
+                  ).map((sub) => (
+                    <button
+                      key={sub.key}
+                      type="button"
+                      onClick={() => setGallerySub(sub.key)}
+                      aria-pressed={gallerySub === sub.key}
+                      className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 cursor-pointer ${
+                        gallerySub === sub.key
+                          ? 'bg-brand-orange text-white shadow-md shadow-brand-orange/30'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      <sub.icon className="w-4 h-4" />
+                      <span>{sub.label}</span>
+                      <span className="text-xs px-1.5 py-0.5 rounded-full bg-white/20">{sub.count}</span>
+                    </button>
+                  ))}
+                </div>
+                {(sunoData.length === 0 || canvaData.length === 0 || notebookData.length === 0) && (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-full w-fit">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Suno AI · Canva · NotebookLM 갤러리는 순차 공개 예정입니다</span>
+                  </span>
+                )}
               </div>
 
               <AnimatePresence mode="wait">

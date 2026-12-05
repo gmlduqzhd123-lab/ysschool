@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'image.yes24.com' },
       { protocol: 'https', hostname: 'img.youtube.com' },
       { protocol: 'https', hostname: 'file.bookk.co.kr' },
+      { protocol: 'https', hostname: 'gmlduqzhd123-lab.github.io' },
     ],
   },
 };

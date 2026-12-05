@@ -241,7 +241,7 @@ export default function ChatBot() {
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
             whileHover={{ scale: 1.1 }}
             onClick={handleEnable}
-            className="fixed bottom-[4.25rem] left-3 sm:bottom-8 sm:left-8 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-200/90 dark:bg-slate-700/90 backdrop-blur-md text-slate-500 dark:text-slate-400 shadow-md flex items-center justify-center cursor-pointer hover:bg-slate-300 dark:hover:bg-slate-600 hover:text-brand-navy dark:hover:text-brand-sky transition-all group"
+            className="fixed bottom-[4.25rem] left-3 sm:bottom-6 sm:left-6 z-40 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-200/90 dark:bg-slate-700/90 backdrop-blur-md text-slate-500 dark:text-slate-400 shadow-md flex items-center justify-center cursor-pointer hover:bg-slate-300 dark:hover:bg-slate-600 hover:text-brand-navy dark:hover:text-brand-sky transition-all group"
             aria-label="채팅봇 다시 켜기"
             title="채팅봇 켜기"
           >
@@ -263,7 +263,7 @@ export default function ChatBot() {
             whileHover={{ scale: 1.08 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-[4.25rem] left-3 sm:bottom-8 sm:left-8 z-40 w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-3.5 rounded-full bg-gradient-to-r from-brand-navy via-indigo-600 to-sky-500 text-white shadow-lg shadow-blue-900/25 flex items-center justify-center sm:gap-2.5 cursor-pointer hover:shadow-sky-500/40 transition-all border border-white/25"
+            className="fixed bottom-[4.25rem] left-3 sm:bottom-6 sm:left-6 z-40 w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full bg-gradient-to-r from-brand-navy via-indigo-600 to-sky-500 text-white shadow-lg shadow-blue-900/25 flex items-center justify-center sm:gap-2.5 cursor-pointer hover:shadow-sky-500/40 transition-all border border-white/25"
             aria-label="엽쌤 AI 안내봇 열기"
           >
             <div className="relative flex items-center justify-center">
@@ -285,7 +285,7 @@ export default function ChatBot() {
             initial={{ opacity: 0, y: 20, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.92 }}
-            className="fixed bottom-[4.25rem] left-3 right-3 sm:bottom-8 sm:left-8 sm:right-auto z-50 sm:w-[390px] h-[520px] sm:h-[580px] max-h-[calc(100dvh-5.5rem)] sm:max-h-[85dvh] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 flex flex-col overflow-hidden backdrop-blur-xl"
+            className="fixed bottom-[4.25rem] left-3 right-3 sm:bottom-6 sm:left-6 sm:right-auto z-50 sm:w-[390px] h-[520px] sm:h-[580px] max-h-[calc(100dvh-5.5rem)] sm:max-h-[85dvh] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 flex flex-col overflow-hidden backdrop-blur-xl"
             role="dialog"
             aria-label="엽쌤 AI 안내봇"
           >

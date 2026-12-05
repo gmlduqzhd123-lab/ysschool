@@ -30,6 +30,7 @@ import InstallAppButton from './InstallAppButton';
 import QrButton from './QrButton';
 import BgmToggle from './BgmToggle';
 import TeacherShareModal from './TeacherShareModal';
+import AccessibilityControls from './AccessibilityControls';
 
 // ========== 메뉴 아이콘 렌더링 ==========
 function RenderNavIcon({ iconName }: { iconName?: string }) {
@@ -501,6 +502,7 @@ export default function Header() {
             </button>
             <BgmToggle />
             <LanguageToggle />
+            <AccessibilityControls />
             <ThemeToggle />
           </nav>
 
@@ -553,6 +555,7 @@ export default function Header() {
               <LanguageToggle />
             </div>
             <BgmToggle />
+            <AccessibilityControls compact />
             <ThemeToggle />
             <button
               type="button"

@@ -17,6 +17,67 @@ export interface YsCodeApp {
 
 export const yscodeCategoryOrder: YsCodeCategory[] = ['수업용', '업무용', '여가용', '기타'];
 
+const YSCODE_COVER_BASE = 'https://gmlduqzhd123-lab.github.io/YScode/';
+const YSCODE_COVER_VERSION = '20261009b';
+
+const yscodeCoverFiles: Record<string, string> = {
+  'old-game': 'covers/old-game.jpg',
+  cooking: 'covers/cooking.jpg',
+  'ysk-food': 'covers/ysk-food.jpg?v=20261019',
+  acapella: 'covers/acapella.jpg',
+  'asian-game': 'covers/asian-game.jpg',
+  physical: 'covers/physical.jpg',
+  history: 'covers/history.jpg',
+  'math-survival': 'covers/math-survival.jpg?v=20261026',
+  'fire-safety': 'covers/fire-safety.jpg',
+  translation: 'covers/translation.jpg',
+  halloween: 'covers/halloween.jpg',
+  'heart-connecting': 'covers/heart-connecting.jpg',
+  'escape-class': 'covers/escape-class.jpg',
+  thinking: 'covers/thinking.jpg',
+  'vibe-for-u': 'covers/vibe-for-u.jpg',
+  'ys-reading': 'covers/ys-reading.jpg',
+  runrun: 'covers/runrun.jpg',
+  bingo: 'covers/bingo.jpg',
+  'code-cart': 'covers/code-cart.jpg',
+  'math-marvel': 'covers/math-marvel.jpg',
+  'everything-class': 'covers/everything-class.jpg',
+  'for-teacher': 'covers/for-teacher.jpg',
+  'teacher-test': 'covers/teacher-test.jpg',
+  nicehelperys: 'covers/nicehelperys.jpg',
+  padlet: 'covers/padlet.jpg',
+  hwp: 'covers/hwp.jpg',
+  'making-film': 'covers/making-film.jpg',
+  hallyoswim: 'covers/hallyoswim.jpg',
+  'lesson-plan': 'covers/lesson-plan.jpg',
+  'class-acave': 'covers/class-acave.jpg',
+  ys2027: 'covers/ys2027.jpg',
+  'change-file': 'covers/change-file.jpg',
+  'easy-nice': 'covers/easy-nice.jpg',
+  up: 'covers/up.jpg',
+  'teacher-game': 'covers/teacher-game.jpg',
+  destiny: 'covers/destiny.jpg?v=20261019',
+  'hand-free-game': 'covers/hand-free-game.jpg',
+  worms: 'covers/worms.jpg?v=20261025',
+  'odyssey-run': 'covers/odyssey-run.jpg',
+  'life-photo': 'covers/life-photo.jpg',
+  'last-broad': 'covers/last-broad.jpg',
+  acaraca: 'covers/acaraca.jpg',
+  'acapella-maker': 'covers/acascore-ai.jpg',
+  ysschool: 'covers/ysschool.jpg',
+  volleyball: 'covers/volleyball.jpg',
+  'my-home': 'covers/my-home.jpg',
+  'yd-school': 'covers/yd-school.jpg',
+};
+
+export function getYsCodeCoverUrl(id: string): string | undefined {
+  const file = yscodeCoverFiles[id];
+  if (!file) return undefined;
+  return file.includes('?')
+    ? `${YSCODE_COVER_BASE}${file}`
+    : `${YSCODE_COVER_BASE}${file}?v=${YSCODE_COVER_VERSION}`;
+}
+
 export const yscodeCategoryMeta: Record<YsCodeCategory, { en: string; desc: string }> = {
   수업용: {
     en: 'Classroom',

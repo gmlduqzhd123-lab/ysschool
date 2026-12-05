@@ -8,7 +8,12 @@ export default function SplashScreen() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    // 세션 내 1회만 표시하되, 콘텐츠 접근을 오래 막지 않도록 짧게 유지합니다.
+    // 일반 웹 브라우저 진입 시에는 즉시 콘텐츠를 표시하고, PWA 앱(standalone) 실행 시에만 1회 스플래시를 표시합니다.
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (!isStandalone) return;
+
     const shown = sessionStorage.getItem('ysschool-splash-shown');
     if (shown) return;
 
@@ -19,7 +24,7 @@ export default function SplashScreen() {
     if (prefersReducedMotion) return;
 
     requestAnimationFrame(() => setShow(true));
-    const timer = setTimeout(() => setShow(false), 700);
+    const timer = setTimeout(() => setShow(false), 600);
     return () => clearTimeout(timer);
   }, []);
 

@@ -49,10 +49,10 @@ export default function ClassroomFloatingHUD() {
 
   return (
     <>
-      {/* 화면 우하단 고정 플로팅 수업 HUD 런처 (ScrollToTopButton 위쪽) */}
+      {/* 화면 우하단 고정 플로팅 수업 HUD 런처 */}
       <div
         id="classroom-hud-container"
-        className="fixed bottom-[7.5rem] right-3 sm:bottom-24 sm:right-6 md:right-8 z-40 flex flex-col items-end gap-2 pointer-events-auto"
+        className="fixed bottom-[4.25rem] right-3 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-2 pointer-events-auto"
       >
         <AnimatePresence>
           {showQuickBar && (

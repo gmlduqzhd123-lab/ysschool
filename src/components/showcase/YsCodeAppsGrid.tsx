@@ -18,12 +18,16 @@ import {
   Hash,
   Flame,
   RotateCcw,
+  LayoutGrid,
+  Image as ImageIcon,
 } from 'lucide-react';
+import Image from 'next/image';
 import confetti from 'canvas-confetti';
 import {
   yscodeApps,
   yscodeCategoryMeta,
   yscodeCategoryOrder,
+  getYsCodeCoverUrl,
   YsCodeApp,
   YsCodeCategory,
 } from '@/data/yscodeData';
@@ -33,6 +37,7 @@ interface YsCodeAppsGridProps {
 }
 
 type CategoryFilter = '전체' | '🆕 신규' | '⭐ 즐겨찾기' | YsCodeCategory;
+type ViewMode = 'cover' | 'compact';
 
 export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('전체');
@@ -40,8 +45,10 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [favorites, setFavorites] = useState<string[]>([]);
   const [expandedTipId, setExpandedTipId] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>('cover');
+  const [failedCovers, setFailedCovers] = useState<Record<string, boolean>>({});
 
-  // 로컬스토리지에서 즐겨찾기 복원
+  // 로컬스토리지에서 즐겨찾기 및 뷰 모드 복원
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
@@ -52,12 +59,25 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
             setFavorites(parsed);
           }
         }
+        const savedView = localStorage.getItem('ys_apps_view_mode');
+        if (savedView === 'cover' || savedView === 'compact') {
+          setViewMode(savedView);
+        }
       } catch {
         // ignore
       }
     });
     return () => cancelAnimationFrame(frame);
   }, []);
+
+  const handleViewModeChange = (mode: ViewMode) => {
+    setViewMode(mode);
+    try {
+      localStorage.setItem('ys_apps_view_mode', mode);
+    } catch {
+      // ignore
+    }
+  };
 
   // 즐겨찾기 토글 함수
   const toggleFavorite = (appId: string, e?: React.MouseEvent) => {
@@ -244,6 +264,8 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
   const renderAppCard = (app: YsCodeApp, index: number) => {
     const isFavorite = favorites.includes(app.id);
     const isTipExpanded = expandedTipId === app.id;
+    const coverUrl = getYsCodeCoverUrl(app.id);
+    const showCover = viewMode === 'cover' && Boolean(coverUrl) && !failedCovers[app.id];
 
     return (
       <motion.div
@@ -253,143 +275,220 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96 }}
         transition={{ duration: 0.25, delay: Math.min(index, 8) * 0.02 }}
-        className="group relative flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+        className={`group relative flex flex-col justify-between rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden ${
+          showCover ? '' : 'p-6'
+        }`}
       >
-        <div className="space-y-4">
-          {/* Top: Icon + Badges + Favorite Button */}
-          <div className="flex items-center justify-between gap-2">
-            <div
-              className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shadow-sm border border-slate-100 dark:border-slate-800 group-hover:scale-105 transition-transform shrink-0"
-              style={{
-                backgroundColor: `${app.accent}15`,
-              }}
-            >
-              <span>{app.icon}</span>
-            </div>
+        {/* Cover Thumbnail Banner (썸네일 보기 모드) */}
+        {showCover && coverUrl && (
+          <a
+            href={app.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative block aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-800"
+          >
+            <Image
+              src={coverUrl}
+              alt={`${app.name} 미리보기`}
+              fill
+              unoptimized
+              loading={index < 3 ? 'eager' : 'lazy'}
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              onError={() =>
+                setFailedCovers((prev) => ({
+                  ...prev,
+                  [app.id]: true,
+                }))
+              }
+              className="object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15" />
 
-            <div className="flex items-center flex-wrap justify-end gap-1.5">
-              {app.featured && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                  <Sparkles className="w-3 h-3 fill-current" />
-                  추천
-                </span>
-              )}
-              {app.isNew && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                  NEW
-                </span>
-              )}
+            {/* Overlay Badges */}
+            <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
               <span
-                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${getCategoryBadge(
+                className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border backdrop-blur-md shadow-sm ${getCategoryBadge(
                   app.category
                 )}`}
               >
                 {app.category}
               </span>
-
-              {/* ⭐ 즐겨찾기 토글 버튼 */}
-              <button
-                type="button"
-                onClick={(e) => toggleFavorite(app.id, e)}
-                title={isFavorite ? '즐겨찾기 해제' : '자주 쓰는 도구로 등록'}
-                aria-label={isFavorite ? `${app.name} 즐겨찾기 해제` : `${app.name} 즐겨찾기 등록`}
-                className={`p-2 rounded-xl transition-all cursor-pointer ${
-                  isFavorite
-                    ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-500 shadow-sm scale-105'
-                    : 'text-slate-300 dark:text-slate-600 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
-              >
-                <Star
-                  className={`w-4 h-4 transition-transform ${
-                    isFavorite ? 'fill-amber-400 text-amber-400' : ''
-                  }`}
-                />
-              </button>
+              {app.featured && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 shadow-sm">
+                  <Sparkles className="w-3 h-3 fill-current" />
+                  추천
+                </span>
+              )}
+              {app.isNew && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500 text-white shadow-sm">
+                  NEW
+                </span>
+              )}
             </div>
-          </div>
 
-          {/* Title & Desc */}
-          <div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-sky transition-colors flex items-center gap-1.5">
-              <span>{app.name}</span>
-            </h3>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
-              {app.desc}
-            </p>
-          </div>
-
-          {/* Tags */}
-          {app.tags && app.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {app.tags.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setSelectedTag(selectedTag === tag ? 'all' : tag)}
-                  className={`text-[11px] px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                    selectedTag === tag
-                      ? 'bg-brand-sky text-slate-900 font-bold'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-brand-sky/20 hover:text-brand-sky'
-                  }`}
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* 💡 엽쌤의 교실 꿀팁 카드 */}
-          {app.tip && (
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={() => setExpandedTipId(isTipExpanded ? null : app.id)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
-              >
-                <Lightbulb className="w-3.5 h-3.5" />
-                <span>{isTipExpanded ? '활용 팁 닫기' : '💡 엽쌤의 교실 활용 팁'}</span>
-              </button>
-
-              <AnimatePresence>
-                {isTipExpanded && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="mt-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
-                      {app.tip}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
-        </div>
-
-        {/* Bottom Action Buttons */}
-        <div className="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
-          <a
-            href={app.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-sky text-white font-bold text-xs sm:text-sm transition-all shadow-sm hover:shadow-md cursor-pointer"
-          >
-            <span>웹앱 실행하기</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-          {onPreview && !app.disablePreview && (
+            {/* Overlay Favorite Button */}
             <button
               type="button"
-              onClick={() => onPreview({ url: app.url, title: app.name })}
-              title="화면에서 미리보기"
-              aria-label={`${app.name} 화면에서 미리보기`}
-              className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              onClick={(e) => toggleFavorite(app.id, e)}
+              title={isFavorite ? '즐겨찾기 해제' : '자주 쓰는 도구로 등록'}
+              aria-label={isFavorite ? `${app.name} 즐겨찾기 해제` : `${app.name} 즐겨찾기 등록`}
+              className={`absolute top-3 right-3 p-2 rounded-xl backdrop-blur-md transition-all cursor-pointer ${
+                isFavorite
+                  ? 'bg-amber-400 text-slate-950 shadow-md scale-105'
+                  : 'bg-black/45 text-white hover:bg-black/65 hover:text-amber-300'
+              }`}
             >
-              <Maximize2 className="w-4 h-4" />
+              <Star className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} />
             </button>
-          )}
+
+            <span
+              className="absolute bottom-2.5 left-3 w-9 h-9 rounded-xl flex items-center justify-center text-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-md border border-white/60 dark:border-slate-700"
+              aria-hidden="true"
+            >
+              {app.icon}
+            </span>
+          </a>
+        )}
+
+        <div className={`space-y-4 flex-1 flex flex-col justify-between ${showCover ? 'p-5' : ''}`}>
+          <div className="space-y-3.5">
+            {/* Compact Top Row (컴팩트 보기 모드 또는 커버 폴백 시) */}
+            {!showCover && (
+              <div className="flex items-center justify-between gap-2">
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shadow-sm border border-slate-100 dark:border-slate-800 group-hover:scale-105 transition-transform shrink-0"
+                  style={{
+                    backgroundColor: `${app.accent}15`,
+                  }}
+                >
+                  <span>{app.icon}</span>
+                </div>
+
+                <div className="flex items-center flex-wrap justify-end gap-1.5">
+                  {app.featured && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                      <Sparkles className="w-3 h-3 fill-current" />
+                      추천
+                    </span>
+                  )}
+                  {app.isNew && (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                      NEW
+                    </span>
+                  )}
+                  <span
+                    className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${getCategoryBadge(
+                      app.category
+                    )}`}
+                  >
+                    {app.category}
+                  </span>
+
+                  {/* ⭐ 즐겨찾기 토글 버튼 */}
+                  <button
+                    type="button"
+                    onClick={(e) => toggleFavorite(app.id, e)}
+                    title={isFavorite ? '즐겨찾기 해제' : '자주 쓰는 도구로 등록'}
+                    aria-label={isFavorite ? `${app.name} 즐겨찾기 해제` : `${app.name} 즐겨찾기 등록`}
+                    className={`p-2 rounded-xl transition-all cursor-pointer ${
+                      isFavorite
+                        ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-500 shadow-sm scale-105'
+                        : 'text-slate-300 dark:text-slate-600 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <Star
+                      className={`w-4 h-4 transition-transform ${
+                        isFavorite ? 'fill-amber-400 text-amber-400' : ''
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Title & Desc */}
+            <div>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-sky transition-colors flex items-center gap-1.5">
+                <span>{app.name}</span>
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
+                {app.desc}
+              </p>
+            </div>
+
+            {/* Tags */}
+            {app.tags && app.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {app.tags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setSelectedTag(selectedTag === tag ? 'all' : tag)}
+                    className={`text-[11px] px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+                      selectedTag === tag
+                        ? 'bg-brand-sky text-slate-900 font-bold'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-brand-sky/20 hover:text-brand-sky'
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* 💡 엽쌤의 교실 꿀팁 카드 */}
+            {app.tip && (
+              <div className="pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => setExpandedTipId(isTipExpanded ? null : app.id)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+                >
+                  <Lightbulb className="w-3.5 h-3.5" />
+                  <span>{isTipExpanded ? '활용 팁 닫기' : '💡 엽쌤의 교실 활용 팁'}</span>
+                </button>
+
+                <AnimatePresence>
+                  {isTipExpanded && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                        {app.tip}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Action Buttons */}
+          <div className="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
+            <a
+              href={app.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-sky text-white font-bold text-xs sm:text-sm transition-all shadow-sm hover:shadow-md cursor-pointer"
+            >
+              <span>웹앱 실행하기</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            {onPreview && !app.disablePreview && (
+              <button
+                type="button"
+                onClick={() => onPreview({ url: app.url, title: app.name })}
+                title="화면에서 미리보기"
+                aria-label={`${app.name} 화면에서 미리보기`}
+                className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              >
+                <Maximize2 className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
       </motion.div>
     );
@@ -465,26 +564,63 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
             ))}
           </div>
 
-          {/* Search Input */}
-          <div className="relative w-full lg:w-72 shrink-0">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="앱 이름, 태그, 팁 검색..."
-              aria-label="웹앱 검색"
-              className="w-full pl-10 pr-14 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky transition-all"
-            />
-            {searchQuery && (
+          {/* Search Input & View Mode Toggle */}
+          <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
+            <div className="relative flex-1 lg:w-64">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="앱 이름, 태그, 팁 검색..."
+                aria-label="웹앱 검색"
+                className="w-full pl-10 pr-14 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky transition-all"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  지우기
+                </button>
+              )}
+            </div>
+
+            <div
+              role="group"
+              aria-label="보기 방식 전환"
+              className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0"
+            >
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                onClick={() => handleViewModeChange('cover')}
+                aria-pressed={viewMode === 'cover'}
+                title="썸네일 갤러리 보기"
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  viewMode === 'cover'
+                    ? 'bg-white dark:bg-slate-700 text-brand-navy dark:text-brand-sky shadow-sm'
+                    : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'
+                }`}
               >
-                지우기
+                <ImageIcon className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">썸네일</span>
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => handleViewModeChange('compact')}
+                aria-pressed={viewMode === 'compact'}
+                title="컴팩트 아이콘 보기"
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  viewMode === 'compact'
+                    ? 'bg-white dark:bg-slate-700 text-brand-navy dark:text-brand-sky shadow-sm'
+                    : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">컴팩트</span>
+              </button>
+            </div>
           </div>
         </div>
 

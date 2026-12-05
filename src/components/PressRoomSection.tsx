@@ -10,11 +10,10 @@ export default function PressRoomSection() {
     <section id="press-room" className="py-24 bg-white dark:bg-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-20"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="text-center mb-16"
         >
           <h2 className="text-sm font-bold text-brand-orange uppercase tracking-wider mb-2">Press & News</h2>
           <h3 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">
@@ -25,18 +24,17 @@ export default function PressRoomSection() {
           </p>
         </motion.div>
 
-        <div className="space-y-32">
+        <div className="space-y-16 lg:space-y-24">
           {pressData.map((app, index) => {
             const isEven = index % 2 === 0;
             return (
-              <div key={app.id} className={`flex flex-col ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-12 lg:gap-20 items-center p-8 rounded-3xl hover:-translate-y-2 hover:shadow-xl transition-all duration-300 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700`}>
+              <div key={app.id} className={`flex flex-col ${isEven ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-10 lg:gap-16 items-center p-6 sm:p-8 rounded-3xl hover:-translate-y-1 hover:shadow-xl transition-all duration-300 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700`}>
                 
                 {/* Mockup Display */}
                 <motion.div
-                  initial={{ opacity: 0, x: isEven ? -50 : 50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.7 }}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: Math.min(index, 5) * 0.05 }}
                   className="w-full lg:w-1/2 relative"
                 >
                   <div className="relative w-full aspect-[16/10] bg-slate-200 dark:bg-slate-700 rounded-xl lg:rounded-2xl border-[8px] lg:border-[12px] border-slate-800 dark:border-slate-900 shadow-2xl overflow-hidden">
@@ -56,10 +54,9 @@ export default function PressRoomSection() {
 
                 {/* App Info */}
                 <motion.div
-                  initial={{ opacity: 0, x: isEven ? 50 : -50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.7 }}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: Math.min(index, 5) * 0.05 + 0.05 }}
                   className="w-full lg:w-1/2 flex flex-col justify-center"
                 >
                   <h4 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
