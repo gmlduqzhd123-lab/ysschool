@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, BookOpen, CalendarDays, Layers3 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import PageBreadcrumb from '@/components/PageBreadcrumb';
 
 const title = '2026. 학생 성장을 위한 수업-평가-기록';
 const sourceUrl = 'https://padlet.com/gmlduqzhd12/2026-g1lklclbxwve0dgg';
@@ -11,6 +12,12 @@ const description = '개념기반 탐구학습과 PBL, AI 활용 국어·독서 
 export const metadata: Metadata = {
   title,
   description,
+  openGraph: {
+    title: `${title} | 엽쌤스쿨`,
+    description,
+    url: 'https://ysschool.vercel.app/training/student-growth-2026',
+    type: 'article',
+  },
   alternates: { canonical: '/training/student-growth-2026' },
 };
 
@@ -97,6 +104,14 @@ export default function StudentGrowthTrainingPage() {
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
       <Header />
       <main id="main-content" className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
+        <PageBreadcrumb
+          items={[
+            { label: '홈', href: '/' },
+            { label: '연수 강의안·자료실', href: '/training' },
+            { label: title },
+          ]}
+          className="mb-3"
+        />
         <Link href="/training" className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-600 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 dark:text-slate-300 dark:hover:text-brand-sky">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> 연수 자료실로 돌아가기
         </Link>

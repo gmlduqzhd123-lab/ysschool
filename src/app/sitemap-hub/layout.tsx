@@ -1,8 +1,18 @@
 import type { Metadata } from 'next';
+import { SITE_COUNTS } from '@/data/siteMeta';
+
+const title = '사이트맵 허브';
+const description = `엽쌤스쿨의 모든 콘텐츠를 한눈에 탐색하세요. ${SITE_COUNTS.learningGames}종 배움게임, ${SITE_COUNTS.yscodeApps}종 개발 웹앱, 수업 자료 ${SITE_COUNTS.teachingMaterials}종, 연수 강의안 ${SITE_COUNTS.trainingMaterials}종, 블로그 ${SITE_COUNTS.blogPosts}편을 시각적으로 안내합니다.`;
 
 export const metadata: Metadata = {
-  title: '사이트맵 허브',
-  description: '엽쌤스쿨의 모든 콘텐츠를 시각적으로 탐색하세요. 100종 배움게임, 47종 개발 웹앱, 수업 자료, 연수 강의안, 블로그 등 전체 사이트 구조를 한눈에 확인할 수 있습니다.',
+  title,
+  description,
+  openGraph: {
+    title: `${title} | 엽쌤스쿨`,
+    description,
+    url: 'https://ysschool.vercel.app/sitemap-hub',
+    type: 'website',
+  },
   alternates: {
     canonical: '/sitemap-hub',
   },

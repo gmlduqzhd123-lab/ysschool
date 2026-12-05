@@ -24,7 +24,7 @@ import {
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import ClassroomDailyPick from './ClassroomDailyPick';
-import { LearningGame } from '@/data/learningGamesData';
+import type { LearningGame } from '@/data/learningGamesData';
 import { SITE_COUNTS } from '@/data/siteMeta';
 
 const ClassroomToolsModal = dynamic(() => import('./ClassroomToolsModal'), { ssr: false });

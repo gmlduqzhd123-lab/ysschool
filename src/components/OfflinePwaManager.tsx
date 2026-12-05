@@ -43,16 +43,19 @@ export default function OfflinePwaManager() {
       setDismissed(false);
     };
 
-    // 초기 상태 체크
+    // 초기 오프라인 상태 체크 (React 19 effect lint 준수)
+    let frameId: number | null = null;
     if (typeof window !== 'undefined' && !navigator.onLine) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsOffline(true);
+      frameId = requestAnimationFrame(() => setIsOffline(true));
     }
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
     return () => {
+      if (frameId !== null) {
+        cancelAnimationFrame(frameId);
+      }
       if (boundLoadListener) {
         window.removeEventListener('load', registerSw);
       }

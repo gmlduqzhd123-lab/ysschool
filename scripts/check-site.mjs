@@ -123,6 +123,22 @@ if (countMismatches.length === 0) {
   fail('SITE_COUNTS 동기화', `불일치: ${countMismatches.join(', ')}`);
 }
 
+// 1-B. Verify YScode category sub-counts in SITE_COUNTS
+const ysSrc = fs.readFileSync(path.join(ROOT, 'src/data/yscodeData.ts'), 'utf8');
+const actualClassroom = (ysSrc.match(/category:\s*'수업용'/g) || []).length;
+const actualWork = (ysSrc.match(/category:\s*'업무용'/g) || []).length;
+if (
+  siteCounts.yscodeClassroomApps === actualClassroom &&
+  siteCounts.yscodeWorkApps === actualWork
+) {
+  pass('YScode 세부 분류 수치', `수업용 ${actualClassroom}종 · 업무용 ${actualWork}종 일치`);
+} else {
+  fail(
+    'YScode 세부 분류 수치',
+    `불일치: classroom(${siteCounts.yscodeClassroomApps} vs ${actualClassroom}), work(${siteCounts.yscodeWorkApps} vs ${actualWork})`,
+  );
+}
+
 // 2. Verify zero native alert/confirm/prompt calls in src/
 const allTsFiles = walkFiles(SRC_DIR, ['.ts', '.tsx']);
 const nativeDialogHits = [];

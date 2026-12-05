@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Calendar, Clock, BookOpen } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import PageBreadcrumb from '@/components/PageBreadcrumb';
 import { blogPosts } from '@/data/blogPosts';
 import BlogShareButton from './BlogShareButton';
 
@@ -78,8 +79,21 @@ export default function BlogArticleLayout({
         id="main-content"
         className="flex-grow pt-28 sm:pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto w-full"
       >
-        {/* 상단 내비게이션 & 링크 공유 바 */}
-        <div className="flex items-center justify-between gap-3 mb-8 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+        {/* 시각 브레드크럼 & BreadcrumbList JSON-LD */}
+        <PageBreadcrumb
+          items={[
+            { label: '홈', href: '/' },
+            { label: '교육 이야기·블로그', href: '/blog' },
+            { label: title },
+          ]}
+          className="mb-4"
+        />
+
+        {/* 상단 내비게이션 & 링크 공유·인쇄 바 */}
+        <div
+          data-print-hide
+          className="flex flex-wrap items-center justify-between gap-3 mb-8 pb-4 border-b border-slate-200/80 dark:border-slate-800"
+        >
           <Link
             href="/blog"
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-sky-400 transition-colors"

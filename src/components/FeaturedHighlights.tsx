@@ -14,12 +14,11 @@ import {
   Code2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { yscodeApps } from '@/data/yscodeData';
 import { SITE_COUNTS } from '@/data/siteMeta';
 
 export default function FeaturedHighlights() {
-  const classroomCount = yscodeApps.filter((a) => a.category === '수업용').length;
-  const workCount = yscodeApps.filter((a) => a.category === '업무용').length;
+  const classroomCount = SITE_COUNTS.yscodeClassroomApps;
+  const workCount = SITE_COUNTS.yscodeWorkApps;
 
   return (
     <section className="py-20 sm:py-28 bg-slate-50/60 dark:bg-slate-950/60 relative overflow-hidden">
@@ -43,7 +42,7 @@ export default function FeaturedHighlights() {
             경계를 넘어서는 교육 생태계
           </h2>
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-300 break-keep leading-relaxed">
-            {yscodeApps.length}종 바이브코딩 개발 웹앱부터 {SITE_COUNTS.learningGames}종 배움게임, {SITE_COUNTS.teachingMaterials}종 수업 자료, {SITE_COUNTS.trainingMaterials}종 연수 자료, {SITE_COUNTS.publications}권 출간 도서까지 한눈에 만나보세요.
+            {SITE_COUNTS.yscodeApps}종 바이브코딩 개발 웹앱부터 {SITE_COUNTS.learningGames}종 배움게임, {SITE_COUNTS.teachingMaterials}종 수업 자료, {SITE_COUNTS.trainingMaterials}종 연수 자료, {SITE_COUNTS.publications}권 출간 도서까지 한눈에 만나보세요.
           </p>
         </motion.div>
 
@@ -68,7 +67,7 @@ export default function FeaturedHighlights() {
                       YScode Vibe Coding
                     </span>
                     <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                      엽쌤 개발 웹앱 모음 ({yscodeApps.length}종)
+                      엽쌤 개발 웹앱 모음 ({SITE_COUNTS.yscodeApps}종)
                     </h3>
                   </div>
                 </div>
@@ -108,7 +107,7 @@ export default function FeaturedHighlights() {
                 href="/showcase#yscode"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all group-hover:gap-3"
               >
-                <span>개발 웹앱 {yscodeApps.length}종 열기</span>
+                <span>개발 웹앱 {SITE_COUNTS.yscodeApps}종 열기</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

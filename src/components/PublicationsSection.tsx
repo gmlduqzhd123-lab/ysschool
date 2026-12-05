@@ -57,7 +57,7 @@ export default function PublicationsSection() {
                     src={book.cover}
                     alt={book.title}
                     fill
-                    unoptimized={true}
+                    sizes="176px"
                     className="object-cover rounded-r-lg"
                   />
                   {/* Book spine effect */}

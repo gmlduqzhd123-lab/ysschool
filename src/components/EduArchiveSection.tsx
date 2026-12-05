@@ -41,7 +41,7 @@ export default function EduArchiveSection() {
                     src={resource.thumbnail}
                     alt={resource.title}
                     fill
-                    unoptimized={true}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover w-full group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-brand-navy/0 group-hover:bg-brand-navy/20 transition-colors duration-300" />

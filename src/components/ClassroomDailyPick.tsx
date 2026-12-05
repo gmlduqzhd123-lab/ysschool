@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Play,
   Lightbulb,
@@ -13,8 +13,8 @@ import {
   Compass,
   Sparkles,
 } from 'lucide-react';
-import { learningGamesData, LearningGame } from '@/data/learningGamesData';
-import { yscodeApps } from '@/data/yscodeData';
+import type { LearningGame } from '@/data/learningGamesData';
+import type { YsCodeApp } from '@/data/yscodeData';
 
 // 31가지 매일 바뀌는 아침 교실 생각거리 (Question of the Day)
 const DAILY_QUESTIONS = [
@@ -57,54 +57,61 @@ interface ClassroomDailyPickProps {
 
 export default function ClassroomDailyPick({ onOpenPinModal }: ClassroomDailyPickProps) {
   const [recentGames, setRecentGames] = useState<LearningGame[]>([]);
+  const [todayGame, setTodayGame] = useState<LearningGame | null>(null);
+  const [todayApp, setTodayApp] = useState<YsCodeApp | null>(null);
+  const [todayQuestion, setTodayQuestion] = useState('');
   const [copiedQuestion, setCopiedQuestion] = useState(false);
 
-  // 날짜 기반 결정론적 추천 (매일 자동 변경)
-  // 첫 화면은 미리 만들어 둔(빌드한 날의) HTML이라, 날짜는 브라우저에서 화면이 뜬 뒤에 정한다.
-  // (렌더 중에 new Date()를 쓰면 빌드한 날과 오늘의 추천이 달라 React 하이드레이션 오류 #418이 난다)
-  const [today, setToday] = useState<Date | null>(null);
+  // 대용량 게임·웹앱 카탈로그(약 100KB)는 홈 초기 번들에서 분리해 클라이언트 마운트 후 온디맨드 로드
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setToday(new Date());
-  }, []);
-
-  const { todayGame, todayApp, todayQuestion } = useMemo(() => {
-    if (!today) return { todayGame: null, todayApp: null, todayQuestion: '' };
+    let cancelled = false;
+    const now = new Date();
     const dayOfYear = Math.floor(
-      (today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / 1000 / 60 / 60 / 24
+      (now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 1000 / 60 / 60 / 24,
     );
+    const question = DAILY_QUESTIONS[now.getDate() % DAILY_QUESTIONS.length];
 
-    const game =
-      learningGamesData.length > 0
-        ? learningGamesData[Math.abs(dayOfYear * 7 + today.getDate()) % learningGamesData.length]
-        : null;
+    const frame = requestAnimationFrame(() => {
+      if (!cancelled) setTodayQuestion(question);
+    });
 
-    const app =
-      yscodeApps.length > 0
-        ? yscodeApps[Math.abs(dayOfYear * 3 + today.getDate()) % yscodeApps.length]
-        : null;
+    Promise.all([import('@/data/learningGamesData'), import('@/data/yscodeData')])
+      .then(([{ learningGamesData }, { yscodeApps }]) => {
+        if (cancelled) return;
+        const game =
+          learningGamesData.length > 0
+            ? learningGamesData[Math.abs(dayOfYear * 7 + now.getDate()) % learningGamesData.length]
+            : null;
+        const app =
+          yscodeApps.length > 0
+            ? yscodeApps[Math.abs(dayOfYear * 3 + now.getDate()) % yscodeApps.length]
+            : null;
 
-    const q = DAILY_QUESTIONS[today.getDate() % DAILY_QUESTIONS.length];
+        setTodayGame(game);
+        setTodayApp(app);
 
-    return { todayGame: game, todayApp: app, todayQuestion: q };
-  }, [today]);
+        try {
+          const savedRecent = localStorage.getItem('ys_recent_games');
+          if (savedRecent) {
+            const parsed: string[] = JSON.parse(savedRecent);
+            const games = parsed
+              .map((pin) => learningGamesData.find((g) => g.pin === pin))
+              .filter((g): g is LearningGame => Boolean(g))
+              .slice(0, 3);
+            setRecentGames(games);
+          }
+        } catch {
+          // ignore
+        }
+      })
+      .catch(() => {
+        // ignore
+      });
 
-  // 최근 플레이한 게임 불러오기
-  useEffect(() => {
-    try {
-      const savedRecent = localStorage.getItem('ys_recent_games');
-      if (savedRecent) {
-        const parsed: string[] = JSON.parse(savedRecent);
-        const games = parsed
-          .map((pin) => learningGamesData.find((g) => g.pin === pin))
-          .filter((g): g is LearningGame => Boolean(g))
-          .slice(0, 3);
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setRecentGames(games);
-      }
-    } catch {
-      // ignore
-    }
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   const handleCopyQuestion = async () => {
@@ -128,12 +135,7 @@ export default function ClassroomDailyPick({ onOpenPinModal }: ClassroomDailyPic
       const playedIds: string[] = savedPlayed ? JSON.parse(savedPlayed) : [];
       const updatedPlayed = [game.id, ...playedIds.filter((id) => id !== game.id)].slice(0, 20);
       localStorage.setItem('ysschool-played-games', JSON.stringify(updatedPlayed));
-      setRecentGames(
-        updated
-          .map((pin) => learningGamesData.find((g) => g.pin === pin))
-          .filter((g): g is LearningGame => Boolean(g))
-          .slice(0, 3)
-      );
+      setRecentGames((prev) => [game, ...prev.filter((g) => g.pin !== game.pin)].slice(0, 3));
     } catch {
       // ignore
     }

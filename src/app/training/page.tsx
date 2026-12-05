@@ -15,7 +15,7 @@ import Footer from '@/components/Footer';
 import ModalPortal from '@/components/ModalPortal';
 import AdminGateButton from '@/components/AdminGateButton';
 import { useAdmin } from '@/components/AdminContext';
-import { trainingData, type TrainingMaterial } from '@/data/trainingData';
+import type { TrainingMaterial } from '@/data/trainingData';
 import { formatDisplayTitle, formatDisplayDesc, cleanHtmlText } from '@/lib/formatResourceText';
 
 type DisplayMaterial = TrainingMaterial & { source?: 'shared' | 'local' | 'default' };
@@ -229,10 +229,10 @@ export default function TrainingPage() {
   const [errorMsg, setErrorMsg] = useState('');
 
 
-  const readLocalMaterials = useCallback((): DisplayMaterial[] => {
+  const readLocalMaterials = useCallback((baseDataset: TrainingMaterial[]): DisplayMaterial[] => {
     const stored = typeof window !== 'undefined' ? localStorage.getItem('ysschool_training_materials') : null;
     const deletedIds = typeof window !== 'undefined' ? readJsonArray<number>('ysschool_training_deleted_ids') : [];
-    const base = trainingData
+    const base = baseDataset
       .filter((item) => !deletedIds.includes(item.id))
       .map((item) => ({
         ...item,
@@ -281,7 +281,8 @@ export default function TrainingPage() {
     let cancelled = false;
 
     const loadMaterials = async () => {
-      const localItems = readLocalMaterials();
+      const { trainingData } = await import('@/data/trainingData');
+      const localItems = readLocalMaterials(trainingData);
 
       try {
         const response = await fetch('/api/training', { cache: 'no-store' });

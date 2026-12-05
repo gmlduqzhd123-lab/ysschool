@@ -31,6 +31,11 @@ export const metadata: Metadata = {
   },
   description:
     "교육, 개발, 그리고 집필까지. 끝없이 도전하는 에듀테크 크리에이터 엽쌤의 모든 것.",
+  alternates: {
+    types: {
+      "application/rss+xml": "/rss.xml",
+    },
+  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

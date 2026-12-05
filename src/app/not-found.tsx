@@ -9,8 +9,12 @@ export const metadata: Metadata = {
 };
 
 const shortcuts = [
+  { href: '/showcase#yscode', label: '개발 웹앱 47종' },
+  { href: '/showcase#learning-games', label: '100종 배움게임' },
+  { href: '/morning', label: '아침 교실 데스크' },
+  { href: '/library', label: '에듀테크 나눔 서재' },
+  { href: '/materials', label: '수업 자료실' },
   { href: '/training', label: '연수 강의안·자료실' },
-  { href: '/showcase', label: '100종 배움게임' },
   { href: '/portfolio', label: '프로필 & 발자취' },
   { href: '/blog', label: '교육 이야기·블로그' },
 ];

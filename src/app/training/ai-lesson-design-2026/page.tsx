@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import PageBreadcrumb from '@/components/PageBreadcrumb';
 
 const title = '2026. AI 활용 수업 설계 역량강화(기본) 직무연수';
 const sourceUrl = 'https://padlet.com/gmlduqzhd12/2026-ai-2-_-_-oo03v5bufuah2kf5';
@@ -14,6 +15,12 @@ const description = '수업에 바로 쓰는 디지털 도구 레시피! Padlet,
 export const metadata: Metadata = {
   title,
   description,
+  openGraph: {
+    title: `${title} | 엽쌤스쿨`,
+    description,
+    url: 'https://ysschool.vercel.app/training/ai-lesson-design-2026',
+    type: 'article',
+  },
   alternates: { canonical: '/training/ai-lesson-design-2026' },
 };
 
@@ -200,6 +207,14 @@ export default function AiLessonDesignTrainingPage() {
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
       <Header />
       <main id="main-content" className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
+        <PageBreadcrumb
+          items={[
+            { label: '홈', href: '/' },
+            { label: '연수 강의안·자료실', href: '/training' },
+            { label: title },
+          ]}
+          className="mb-3"
+        />
         <Link
           href="/training"
           className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-600 hover:text-brand-navy dark:text-slate-300 dark:hover:text-brand-sky"

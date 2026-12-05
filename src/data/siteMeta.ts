@@ -5,6 +5,8 @@
 
 export const SITE_COUNTS = {
   yscodeApps: 47,
+  yscodeClassroomApps: 19,
+  yscodeWorkApps: 12,
   learningGames: 100,
   teachingMaterials: 59,
   trainingMaterials: 943,
