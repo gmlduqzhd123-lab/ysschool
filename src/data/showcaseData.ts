@@ -1,4 +1,6 @@
 // ========== 미니 웹앱 데이터 ==========
+export type MiniAppUsageTag = '교과 학습' | '교실 놀이' | '쉬는 시간';
+
 export interface MiniApp {
   id: number;
   title: string;
@@ -6,6 +8,8 @@ export interface MiniApp {
   thumbnail: string;
   techStack: string[];
   appUrl: string; // public/apps/ 내 HTML 파일 경로
+  usageTag: MiniAppUsageTag;
+  classroomTip: string;
 }
 
 export const miniAppsData: MiniApp[] = [
@@ -16,6 +20,8 @@ export const miniAppsData: MiniApp[] = [
     thumbnail: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&q=80&w=600',
     techStack: ['HTML', 'CSS', 'JavaScript'],
     appUrl: '/apps/random-menu.html?v=20260929-audit1',
+    usageTag: '교실 놀이',
+    classroomTip: '교직원 점심 메뉴 정하기나 학급 간식·보상 룰렛 활동에 바로 써보세요.',
   },
   {
     id: 2,
@@ -24,14 +30,18 @@ export const miniAppsData: MiniApp[] = [
     thumbnail: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&q=80&w=600',
     techStack: ['HTML', 'CSS', 'JavaScript'],
     appUrl: '/apps/random-excuse.html?v=20260929-audit1',
+    usageTag: '쉬는 시간',
+    classroomTip: '국어 상상 글쓰기 도입(재미있는 변명 이어 쓰기) 아이스브레이킹으로 활용해보세요.',
   },
   {
     id: 3,
-    title: '교육용 테트리스 🧱',
-    description: '학생들과 함께 즐기는 교육용 테트리스! 논리적 사고력과 공간 지각 능력을 키워보세요.',
+    title: '교육용 테트리스 (클래식) 🧱',
+    description: '학생들과 함께 즐기는 교육용 테트리스 오리지널 에디션! 논리적 사고력과 공간 지각 능력을 키워보세요.',
     thumbnail: 'https://images.unsplash.com/photo-1640955014216-75201056c829?auto=format&fit=crop&q=80&w=600',
     techStack: ['HTML', 'CSS', 'JavaScript'],
     appUrl: '/apps/tetris.html?v=20260929-audit1',
+    usageTag: '교과 학습',
+    classroomTip: '도형 회전·공간 감각 워밍업용 클래식 버전입니다 (퀴즈 강화판은 100종 게임 PIN 002).',
   },
   {
     id: 4,
@@ -40,14 +50,18 @@ export const miniAppsData: MiniApp[] = [
     thumbnail: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&q=80&w=600',
     techStack: ['HTML', 'CSS', 'JavaScript'],
     appUrl: '/apps/grip-test.html?v=20260929-audit1',
+    usageTag: '교실 놀이',
+    classroomTip: '체육 실내 활동이나 반 대항 10초 순발력 챌린지 기록 측정에 인기 만점입니다.',
   },
   {
     id: 5,
-    title: '매쓰 서바이벌 🌍',
+    title: '매쓰 서바이벌 (오리지널) 🌍',
     description: '수학 문제를 풀며 몬스터를 물리치는 서바이벌 게임! 맵·무기·아이템을 선택하고 성장하세요.',
     thumbnail: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&q=80&w=600',
     techStack: ['HTML', 'CSS', 'Canvas', 'JavaScript'],
     appUrl: '/apps/math-survival.html?v=20260929-audit1',
+    usageTag: '교과 학습',
+    classroomTip: '사칙연산 반복 훈련용 오리지널 버전입니다 (3분 수업용 단원판은 100종 게임 PIN 001).',
   },
 ];
 

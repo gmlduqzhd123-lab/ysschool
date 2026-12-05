@@ -168,10 +168,10 @@ export default function ShowcasePage() {
       <div id="showcase-tabs" className="sticky top-16 lg:top-[4.5rem] z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 py-2.5 sm:py-4">
           {([
-            { key: 'yscode' as Tab, label: `💻 엽쌤 개발 웹앱 (${yscodeApps.length}종)`, shortLabel: '💻 엽쌤 웹앱', icon: Code2 },
-            { key: 'playground' as Tab, label: '🤖 AI 프롬프트 놀이터', shortLabel: '🤖 AI 놀이터', icon: Bot },
-            { key: 'apps' as Tab, label: '🚀 교실 미니 웹앱 & 100종 게임', shortLabel: '🚀 미니앱·게임', icon: Sparkles },
-            { key: 'gallery' as Tab, label: '🎨 에듀테크 갤러리', shortLabel: '🎨 갤러리', icon: Rocket },
+            { key: 'yscode' as Tab, label: `엽쌤 개발 웹앱 (${yscodeApps.length}종)`, shortLabel: '엽쌤 웹앱', icon: Code2 },
+            { key: 'playground' as Tab, label: 'AI 프롬프트 놀이터', shortLabel: 'AI 놀이터', icon: Bot },
+            { key: 'apps' as Tab, label: '교실 미니 웹앱 & 100종 게임', shortLabel: '미니앱·게임', icon: Gamepad2 },
+            { key: 'gallery' as Tab, label: '에듀테크 갤러리', shortLabel: '갤러리', icon: Rocket },
           ]).map((tab) => (
             <button
               key={tab.key}
@@ -285,8 +285,8 @@ export default function ShowcasePage() {
                   }`}
                 >
                   <Sparkles className="w-4 h-4 text-amber-500" />
-                  <span>교실 도구 웹앱 (5종)</span>
-                  <span className="px-2 py-0.5 rounded-full text-xs bg-amber-500/20 text-amber-700 dark:text-amber-300 font-extrabold">5종</span>
+                  <span>교실 도구 &amp; 미니 웹앱</span>
+                  <span className="px-2 py-0.5 rounded-full text-xs bg-amber-500/20 text-amber-700 dark:text-amber-300 font-extrabold">HUD + 5종</span>
                 </button>
               </div>
 
