@@ -52,8 +52,9 @@ test('없는 주소는 404 안내 페이지를 보여준다', async ({ page }) =
 });
 
 test('통합 검색 모달: Ctrl+K로 열리고 포커스가 갇히며 ESC로 닫힌 뒤 포커스가 돌아온다', async ({ page }) => {
-  await page.goto('/blog', { waitUntil: 'domcontentloaded' });
+  await page.goto('/blog', { waitUntil: 'load' });
   const trigger = page.getByRole('button', { name: '통합 검색 열기' }).first();
+  await expect(trigger).toBeVisible();
   await trigger.focus();
   await page.keyboard.press('Control+k');
 
@@ -80,7 +81,7 @@ test('통합 검색 모달: Ctrl+K로 열리고 포커스가 갇히며 ESC로 �
 });
 
 test('QR 버튼: 서브페이지에서 현재 페이지 QR이 생성된다', async ({ page }) => {
-  await page.goto('/library', { waitUntil: 'domcontentloaded' });
+  await page.goto('/library', { waitUntil: 'load' });
   await page.getByRole('button', { name: '교실 도구 및 화면 설정 열기' }).click();
   await page.getByRole('button', { name: 'QR 코드로 접속' }).first().click();
 
@@ -92,6 +93,39 @@ test('QR 버튼: 서브페이지에서 현재 페이지 QR이 생성된다', asy
 
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+});
+
+test('포트폴리오 수상 내역: 12건의 상장이 정렬 렌더링되고 확대 모달이 동작한다', async ({ page }) => {
+  await page.goto('/portfolio#hall-of-fame', { waitUntil: 'load' });
+  const section = page.locator('#hall-of-fame');
+  await expect(section).toBeVisible();
+
+  const cards = section.locator('button[aria-label*="크게 보기"]');
+  await expect(cards).toHaveCount(12);
+
+  await cards.first().click();
+  const dialog = page.getByRole('dialog', { name: /INAI International AI Awards/ });
+  await expect(dialog).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('포트폴리오 교육 자료실: 맞춤 제작 6종 WebP 썸네일이 모두 정상 로드된다', async ({ page }) => {
+  await page.goto('/portfolio#edu-archive', { waitUntil: 'load' });
+  const section = page.locator('#edu-archive');
+  await expect(section).toBeVisible();
+
+  const imgs = section.locator('img');
+  await expect(imgs).toHaveCount(6);
+  for (let i = 0; i < 6; i++) {
+    const img = imgs.nth(i);
+    await img.scrollIntoViewIfNeeded();
+    await expect(img).toBeVisible();
+    await expect
+      .poll(async () => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true);
+  }
 });
 
 test('공유 미리보기: 서브페이지에 페이지별 og:image가 있다', async ({ page, request }) => {

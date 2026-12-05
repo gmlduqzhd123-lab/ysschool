@@ -14,7 +14,7 @@ export const SITE_COUNTS = {
   eduTools: 27,
   publications: 14,
   acappellaVideos: 22,
-  awards: 13,
+  awards: 12,
   blogPosts: 24,
   lecturesAndStages: 112,
   acappellaStages: 85,

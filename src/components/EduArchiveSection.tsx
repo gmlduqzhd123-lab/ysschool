@@ -36,7 +36,7 @@ export default function EduArchiveSection() {
                 transition={{ duration: 0.4, delay: Math.min(index, 5) * 0.05 }}
                 className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group border border-slate-100 dark:border-slate-800 flex flex-col h-full"
               >
-                <div className="relative aspect-video w-full overflow-hidden">
+                <div className="relative aspect-video w-full overflow-hidden bg-slate-100 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-800">
                   <Image
                     src={resource.thumbnail}
                     alt={resource.title}
@@ -44,7 +44,12 @@ export default function EduArchiveSection() {
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover w-full group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-brand-navy/0 group-hover:bg-brand-navy/20 transition-colors duration-300" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-300" />
+                  {resource.badge && (
+                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[11px] font-bold tracking-tight backdrop-blur-md border border-white/15 shadow-sm">
+                      {resource.badge}
+                    </span>
+                  )}
                 </div>
 
                 <div className="p-6 flex flex-col flex-grow">
