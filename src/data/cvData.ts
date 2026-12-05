@@ -95,50 +95,207 @@ export const lecturesAndConsulting = [
   "2022 개정 교육과정 학습자 주도성 수업 연수(전남초등국어교육학회)"
 ];
 
-export const acappellaData = [
+export interface AcappellaVideo {
+  id: number;
+  title: string;
+  url: string;
+  type: 'stage' | 'shorts';
+  date?: string;
+  venue?: string;
+  isNew?: boolean;
+}
+
+export const acappellaData: AcappellaVideo[] = [
+  // ========== 신규 추가: @acaraca_a 아카라카 쇼츠 라이브 (13편, 최신순) ==========
+  {
+    id: 10,
+    title: '보헤미안 랩소디 (Bohemian Rhapsody) 라이브',
+    url: 'https://www.youtube.com/shorts/EctWNXjwmSY',
+    type: 'shorts',
+    date: '2026.10',
+    venue: '전남초등교원음악제 · 장흥문화예술회관',
+    isNew: true,
+  },
+  {
+    id: 11,
+    title: '올드팝 메들리 라이브',
+    url: 'https://www.youtube.com/shorts/0N0Tj6OOAIs',
+    type: 'shorts',
+    date: '2026.10',
+    venue: '여수 문화의 달',
+    isNew: true,
+  },
+  {
+    id: 12,
+    title: '그대 내 품에 라이브',
+    url: 'https://www.youtube.com/shorts/VZoTRL7IysM',
+    type: 'shorts',
+    date: '2026.10',
+    venue: '여수 문화의 달',
+    isNew: true,
+  },
+  {
+    id: 13,
+    title: '보헤미안 랩소디 라이브',
+    url: 'https://www.youtube.com/shorts/YTY9ieiZ_6o',
+    type: 'shorts',
+    date: '2026.10',
+    venue: '여수 문화의 달',
+    isNew: true,
+  },
+  {
+    id: 14,
+    title: '러브송 메들리 라이브',
+    url: 'https://www.youtube.com/shorts/rNzRnqN0DKo',
+    type: 'shorts',
+    date: '2026.10',
+    venue: '여수 문화의 달',
+    isNew: true,
+  },
+  {
+    id: 15,
+    title: '보헤미안 랩소디 (Bohemian Rhapsody) 하이라이트',
+    url: 'https://www.youtube.com/shorts/fZyHXECeye4',
+    type: 'shorts',
+    date: '2026.10',
+    venue: '아카라카 아카펠라 라이브',
+    isNew: true,
+  },
+  {
+    id: 16,
+    title: '뽀롱뽀롱 뽀로로 (노는 게 제일 좋아) 라이브',
+    url: 'https://www.youtube.com/shorts/29RLIESjNS8',
+    type: 'shorts',
+    date: '2025.11',
+    venue: '아카라카 무대 공연',
+    isNew: true,
+  },
+  {
+    id: 17,
+    title: '단발머리 (조용필) 라이브',
+    url: 'https://www.youtube.com/shorts/EavZk7RcPeo',
+    type: 'shorts',
+    date: '2025.11',
+    venue: '아카라카 무대 공연',
+    isNew: true,
+  },
+  {
+    id: 18,
+    title: '꼬마버스 타요 (얼른 타요) 라이브',
+    url: 'https://www.youtube.com/shorts/Ui_nSqKE-VQ',
+    type: 'shorts',
+    date: '2025.11',
+    venue: '아카라카 무대 공연',
+    isNew: true,
+  },
+  {
+    id: 19,
+    title: '그대 내 품에 (유재하) 아카펠라',
+    url: 'https://www.youtube.com/shorts/EW8Gnos_Nic',
+    type: 'shorts',
+    date: '2025.07',
+    venue: '아카라카 아카펠라 라이브',
+    isNew: true,
+  },
+  {
+    id: 20,
+    title: 'Speechless (알라딘 OST) 아카펠라',
+    url: 'https://www.youtube.com/shorts/VnFYANEALqs',
+    type: 'shorts',
+    date: '2025.07',
+    venue: '아카라카 아카펠라 라이브',
+    isNew: true,
+  },
+  {
+    id: 21,
+    title: 'L-O-V-E 즉흥 아카펠라 라이브',
+    url: 'https://www.youtube.com/shorts/Mn4AFtDtcvo',
+    type: 'shorts',
+    date: '2024.12',
+    venue: '전남초등아카펠라교육연구회 · 여수',
+    isNew: true,
+  },
+  {
+    id: 22,
+    title: '아카라카 여수 즉흥 하모니 라이브',
+    url: 'https://www.youtube.com/shorts/FuLn4EISEuY',
+    type: 'shorts',
+    date: '2024.12',
+    venue: '전남초등아카펠라교육연구회 · 여수',
+    isNew: true,
+  },
+
+  // ========== 기존 무대 공연 풀영상 (9편) ==========
   {
     id: 1,
     title: '2024 한국아카펠라교육연구회 페스티벌',
-    url: 'https://youtu.be/YuiAVXZRvCk'
+    url: 'https://youtu.be/YuiAVXZRvCk',
+    type: 'stage',
+    date: '2024',
+    venue: '한국아카펠라교육연구회',
   },
   {
     id: 2,
     title: '2024 수석교사 수업 나눔 한마당',
-    url: 'https://youtu.be/W3RCAtpL6nc'
+    url: 'https://youtu.be/W3RCAtpL6nc',
+    type: 'stage',
+    date: '2024',
+    venue: '수석교사 수업 나눔 한마당',
   },
   {
     id: 3,
     title: '2024 순천 교장단 회의 식전 공연',
-    url: 'https://www.youtube.com/watch?v=KmMNL_u6IRY'
+    url: 'https://www.youtube.com/watch?v=KmMNL_u6IRY',
+    type: 'stage',
+    date: '2024',
+    venue: '순천 교장단 회의',
   },
   {
     id: 4,
     title: '2024 대한민국글로컬박람회 축하 공연',
-    url: 'https://www.youtube.com/watch?v=mMn49UhsGXg'
+    url: 'https://www.youtube.com/watch?v=mMn49UhsGXg',
+    type: 'stage',
+    date: '2024',
+    venue: '대한민국글로컬미래교육박람회',
   },
   {
     id: 5,
     title: '제 17회 전남초등교원음악제',
-    url: 'https://www.youtube.com/watch?v=nK5NRK15LXE'
+    url: 'https://www.youtube.com/watch?v=nK5NRK15LXE',
+    type: 'stage',
+    date: '2024',
+    venue: '전남초등교원음악제',
   },
   {
     id: 6,
     title: '제 16회 전남초등교원음악제',
-    url: 'https://www.youtube.com/watch?v=VQ8EAzcwLBo'
+    url: 'https://www.youtube.com/watch?v=VQ8EAzcwLBo',
+    type: 'stage',
+    date: '2023',
+    venue: '전남초등교원음악제',
   },
   {
     id: 7,
     title: '2024 여수전문적학습공동체 나눔의 날 식전 공연',
-    url: 'https://www.youtube.com/watch?v=HtwkKurwMzg'
+    url: 'https://www.youtube.com/watch?v=HtwkKurwMzg',
+    type: 'stage',
+    date: '2024',
+    venue: '여수전문적학습공동체',
   },
   {
     id: 8,
     title: '2024 순천전문적학습공동체 나눔의 날 식전 공연',
-    url: 'https://www.youtube.com/watch?v=RlX5ErspczU'
+    url: 'https://www.youtube.com/watch?v=RlX5ErspczU',
+    type: 'stage',
+    date: '2024',
+    venue: '순천전문적학습공동체',
   },
   {
     id: 9,
     title: '제1회 전남초등아카펠라교육페스티벌',
-    url: 'https://www.youtube.com/watch?v=s7vIY_Rr3hI'
-  }
+    url: 'https://www.youtube.com/watch?v=s7vIY_Rr3hI',
+    type: 'stage',
+    date: '2024',
+    venue: '전남초등아카펠라교육페스티벌',
+  },
 ];

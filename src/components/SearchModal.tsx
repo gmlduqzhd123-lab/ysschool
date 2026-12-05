@@ -16,12 +16,14 @@ import {
   Code2,
   Gamepad2,
   FileText,
+  Music,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { yscodeApps } from '@/data/yscodeData';
 import { trainingData } from '@/data/trainingData';
 import { teachingMaterialsData } from '@/data/teachingMaterialsData';
 import { learningGamesData } from '@/data/learningGamesData';
+import { acappellaData } from '@/data/cvData';
 
 export interface SearchItem {
   title: string;
@@ -108,6 +110,19 @@ export default function SearchModal() {
         date: train.date,
         externalUrl: train.link || train.fileUrl,
         fileType: train.fileType,
+      });
+    });
+
+    // 아카펠라 공연·쇼츠 영상 인덱싱
+    acappellaData.forEach((video) => {
+      items.push({
+        title: video.title,
+        category: '아카이브',
+        href: '/portfolio#acappella',
+        description: `${video.type === 'shorts' ? '아카라카 Shorts' : '아카라카 공연 풀영상'}${video.venue ? ` · ${video.venue}` : ''}`,
+        date: video.date,
+        externalUrl: video.url,
+        tags: ['아카펠라', '아카라카', video.type === 'shorts' ? '쇼츠' : '공연'],
       });
     });
 
@@ -282,6 +297,7 @@ export default function SearchModal() {
     '웹앱': { bg: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300', icon: <Code2 className="w-3.5 h-3.5" /> },
     '배움게임': { bg: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300', icon: <Gamepad2 className="w-3.5 h-3.5" /> },
     '섹션': { bg: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300', icon: <Sparkles className="w-3.5 h-3.5" /> },
+    '아카이브': { bg: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300', icon: <Music className="w-3.5 h-3.5" /> },
   };
 
   const categories = ['전체', '연수자료', '수업자료', '웹앱', '배움게임', '섹션'];

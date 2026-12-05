@@ -131,6 +131,14 @@ export const eduResourcesData = [
     link: 'https://youtube.com/@acappellaakaraka',
   },
   {
+    id: 5,
+    title: '아카라카 쇼츠 라이브 (@acaraca_a)',
+    description: '전남초등교원음악제, 여수 문화의 달 등 아카라카의 생생한 아카펠라 라이브 쇼츠 영상을 만나보세요.',
+    thumbnail: 'https://img.youtube.com/vi/EctWNXjwmSY/hqdefault.jpg',
+    tags: ['#아카펠라', '#아카라카', '#쇼츠라이브'],
+    link: 'https://www.youtube.com/@acaraca_a',
+  },
+  {
     id: 3,
     title: '엽쌤스쿨 (유튜브 채널)',
     description: '수업 노하우, 에듀테크 활용법, 교육 관련 브이로그 등 엽쌤의 다채로운 영상 콘텐츠가 업로드됩니다.',
