@@ -16,15 +16,18 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import Link from 'next/link';
-import ClassroomToolsModal from './ClassroomToolsModal';
-import StudentPinModal from './StudentPinModal';
+import dynamic from 'next/dynamic';
 import ClassroomDailyPick from './ClassroomDailyPick';
-import TeacherShareModal from './TeacherShareModal';
 import { LearningGame } from '@/data/learningGamesData';
 import { yscodeApps } from '@/data/yscodeData';
 
+const ClassroomToolsModal = dynamic(() => import('./ClassroomToolsModal'), { ssr: false });
+const StudentPinModal = dynamic(() => import('./StudentPinModal'), { ssr: false });
+const TeacherShareModal = dynamic(() => import('./TeacherShareModal'), { ssr: false });
+
 export default function HomeQuickDesk() {
   const [isToolsModalOpen, setIsToolsModalOpen] = useState(false);
+  const [hasLoadedTools, setHasLoadedTools] = useState(false);
   const [toolsDefaultTab, setToolsDefaultTab] = useState<'timer' | 'picker' | 'scoreboard' | 'canvas'>('timer');
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
@@ -33,6 +36,7 @@ export default function HomeQuickDesk() {
 
   const handleOpenTools = (tab: 'timer' | 'picker' | 'scoreboard' | 'canvas') => {
     setToolsDefaultTab(tab);
+    setHasLoadedTools(true);
     setIsToolsModalOpen(true);
   };
 
@@ -358,28 +362,34 @@ export default function HomeQuickDesk() {
       </motion.div>
 
       {/* Classroom Tools Modal */}
-      <ClassroomToolsModal
-        isOpen={isToolsModalOpen}
-        onClose={() => setIsToolsModalOpen(false)}
-        defaultTab={toolsDefaultTab}
-      />
+      {hasLoadedTools && (
+        <ClassroomToolsModal
+          isOpen={isToolsModalOpen}
+          onClose={() => setIsToolsModalOpen(false)}
+          defaultTab={toolsDefaultTab}
+        />
+      )}
 
       {/* Student PIN Modal */}
-      <StudentPinModal
-        isOpen={isPinModalOpen}
-        onClose={() => {
-          setIsPinModalOpen(false);
-          setSelectedGame(null);
-        }}
-        initialPin={homePinInput}
-        initialGame={selectedGame}
-      />
+      {isPinModalOpen && (
+        <StudentPinModal
+          isOpen={isPinModalOpen}
+          onClose={() => {
+            setIsPinModalOpen(false);
+            setSelectedGame(null);
+          }}
+          initialPin={homePinInput}
+          initialGame={selectedGame}
+        />
+      )}
 
       {/* Teacher Share & Desktop Shortcut Guide Modal */}
-      <TeacherShareModal
-        isOpen={isShareModalOpen}
-        onClose={() => setIsShareModalOpen(false)}
-      />
+      {isShareModalOpen && (
+        <TeacherShareModal
+          isOpen={isShareModalOpen}
+          onClose={() => setIsShareModalOpen(false)}
+        />
+      )}
     </section>
   );
 }

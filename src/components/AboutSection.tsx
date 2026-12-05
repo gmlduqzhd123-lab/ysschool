@@ -2,7 +2,14 @@
 
 import { motion } from 'framer-motion';
 import { skillsData } from '../data/dummyData';
-import * as Icons from 'lucide-react';
+import { GraduationCap, Laptop, PenTool } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+
+const SKILL_ICON_MAP: Record<string, LucideIcon> = {
+  GraduationCap,
+  Laptop,
+  PenTool,
+};
 
 const philosophyTags = [
   '#독서인문교육',
@@ -44,7 +51,7 @@ export default function AboutSection() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {skillsData.map((skill, index) => {
-            const Icon = Icons[skill.icon as keyof typeof Icons] as React.ElementType;
+            const Icon = SKILL_ICON_MAP[skill.icon] || GraduationCap;
             return (
               <motion.div
                 key={index}

@@ -24,12 +24,14 @@ import {
   Share2,
 } from 'lucide-react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import ThemeToggle from './ThemeToggle';
 import InstallAppButton from './InstallAppButton';
 import QrButton from './QrButton';
 import BgmToggle from './BgmToggle';
-import TeacherShareModal from './TeacherShareModal';
 import AccessibilityControls from './AccessibilityControls';
+
+const TeacherShareModal = dynamic(() => import('./TeacherShareModal'), { ssr: false });
 
 // ========== 메뉴 아이콘 렌더링 ==========
 function RenderNavIcon({ iconName }: { iconName?: string }) {
@@ -660,10 +662,12 @@ export default function Header() {
       )}
 
       {/* Teacher Share & Desktop Shortcut Guide Modal */}
-      <TeacherShareModal
-        isOpen={isShareModalOpen}
-        onClose={() => setIsShareModalOpen(false)}
-      />
+      {isShareModalOpen && (
+        <TeacherShareModal
+          isOpen={isShareModalOpen}
+          onClose={() => setIsShareModalOpen(false)}
+        />
+      )}
     </header>
   );
 }

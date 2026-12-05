@@ -21,13 +21,6 @@ import {
   Book,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { yscodeApps } from '@/data/yscodeData';
-import { trainingData } from '@/data/trainingData';
-import { teachingMaterialsData } from '@/data/teachingMaterialsData';
-import { learningGamesData } from '@/data/learningGamesData';
-import { acappellaData } from '@/data/cvData';
-import { blogPosts } from '@/data/blogPosts';
-import { publicationsData } from '@/data/dummyData';
 
 export interface SearchItem {
   title: string;
@@ -48,7 +41,7 @@ const staticSearchItems: SearchItem[] = [
   { title: '연락 및 강의 의뢰 (Contact)', category: '섹션', href: '/#contact', description: '연수 강사 섭외 및 협업 문의' },
   // 주요 서브 페이지
   { title: '아침 맞이 3초 교실 데스크', category: '섹션', href: '/morning', description: '전자칠판 전용 풀스크린 아침활동 시계·타이머·알림판·무광고 BGM' },
-  { title: '엽쌤 개발 웹앱 모음 (YScode)', category: '섹션', href: '/showcase#yscode', description: `교직·수업·여가를 아우르는 ${yscodeApps.length}종 바이브코딩 웹앱` },
+  { title: '엽쌤 개발 웹앱 모음 (YScode)', category: '섹션', href: '/showcase#yscode', description: '교직·수업·여가를 아우르는 바이브코딩 개발 웹앱 컬렉션' },
   { title: '배움게임월드 교육과정 허브', category: '섹션', href: '/showcase#learning-games', description: '100종 초등 교과 연계 HTML 미니게임' },
   { title: '교실 추천 에듀테크 도구함', category: '섹션', href: '/library#tools', description: '자작자작, 투닝, 캔바 등 추천 도구 큐레이션' },
   { title: 'AI 프롬프트 놀이터', category: '섹션', href: '/playground', description: '학생·교사용 생성형 AI 실습 게임' },
@@ -57,106 +50,156 @@ const staticSearchItems: SearchItem[] = [
   { title: '전체 사이트맵 허브', category: '섹션', href: '/sitemap-hub', description: '엽쌤스쿨의 모든 메뉴·웹앱·자료·도구를 한눈에 탐색' },
 ];
 
+let cachedDynamicItems: SearchItem[] | null = null;
+
+async function loadDynamicSearchItems(): Promise<SearchItem[]> {
+  if (cachedDynamicItems) return cachedDynamicItems;
+
+  const [
+    { yscodeApps },
+    { trainingData },
+    { teachingMaterialsData },
+    { learningGamesData },
+    { acappellaData },
+    { blogPosts },
+    { publicationsData },
+  ] = await Promise.all([
+    import('@/data/yscodeData'),
+    import('@/data/trainingData'),
+    import('@/data/teachingMaterialsData'),
+    import('@/data/learningGamesData'),
+    import('@/data/cvData'),
+    import('@/data/blogPosts'),
+    import('@/data/dummyData'),
+  ]);
+
+  const items: SearchItem[] = staticSearchItems.map((item) =>
+    item.href === '/showcase#yscode'
+      ? { ...item, description: `교직·수업·여가를 아우르는 ${yscodeApps.length}종 바이브코딩 웹앱` }
+      : item
+  );
+
+  // YScode 전체 웹앱 인덱싱
+  yscodeApps.forEach((app) => {
+    items.push({
+      title: app.name,
+      category: '웹앱',
+      href: '/showcase#yscode',
+      description: app.desc,
+      externalUrl: app.url,
+      tags: app.tags,
+    });
+  });
+
+  // 100종 배움게임 인덱싱
+  learningGamesData.forEach((game) => {
+    items.push({
+      title: `[PIN ${game.pin}] ${game.title}`,
+      category: '배움게임',
+      href: '/showcase#learning-games',
+      description: `${game.gradeLabel} ${game.subject} · ${game.description}`,
+      externalUrl: game.url,
+      tags: [game.subject, game.gradeLabel, game.curriculumTopic],
+    });
+  });
+
+  // 59종 수업 지도안/자료 인덱싱
+  teachingMaterialsData.forEach((mat) => {
+    items.push({
+      title: mat.title,
+      category: '수업자료',
+      href: `/materials#${mat.id}`,
+      description: mat.description,
+      tags: [mat.subject, mat.grade, mat.badge].filter(Boolean) as string[],
+      fileType: mat.fileType,
+    });
+  });
+
+  // 940여 개 연수 자료 인덱싱
+  trainingData.forEach((train) => {
+    items.push({
+      title: train.title,
+      category: '연수자료',
+      href: `/training#${train.id}`,
+      description: train.description,
+      date: train.date,
+      externalUrl: train.link || train.fileUrl,
+      fileType: train.fileType,
+    });
+  });
+
+  // 아카펠라 공연·쇼츠 영상 인덱싱
+  acappellaData.forEach((video) => {
+    items.push({
+      title: video.title,
+      category: '아카이브',
+      href: '/portfolio#acappella',
+      description: `${video.type === 'shorts' ? '아카라카 Shorts' : '아카라카 공연 풀영상'}${video.venue ? ` · ${video.venue}` : ''}`,
+      date: video.date,
+      externalUrl: video.url,
+      tags: ['아카펠라', '아카라카', video.type === 'shorts' ? '쇼츠' : '공연'],
+    });
+  });
+
+  // 교육 이야기·블로그 글 24편 인덱싱
+  blogPosts.forEach((post) => {
+    items.push({
+      title: post.title,
+      category: '블로그',
+      href: `/blog/${post.slug}`,
+      description: post.description,
+      date: post.date,
+      tags: [post.category, '블로그', '칼럼'],
+    });
+  });
+
+  // 출간 도서 14권 인덱싱
+  publicationsData.forEach((book) => {
+    items.push({
+      title: book.title,
+      category: '저서',
+      href: '/portfolio#publications',
+      description: `${book.author} · ${book.price}`,
+      externalUrl: book.link,
+      tags: [book.category, '저서', '도서', '출판', '책'].filter(Boolean) as string[],
+    });
+  });
+
+  cachedDynamicItems = items;
+  return items;
+}
+
 export default function SearchModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('전체');
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [allIndexedItems, setAllIndexedItems] = useState<SearchItem[]>(
+    () => cachedDynamicItems || staticSearchItems
+  );
+  const [hasDynamicIndex, setHasDynamicIndex] = useState(() => Boolean(cachedDynamicItems));
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const isIndexLoading = isOpen && !hasDynamicIndex;
 
-  // 1. 전체 데이터 통합 인덱싱 (초기 1회 useMemo 캐싱)
-  const allIndexedItems = useMemo<SearchItem[]>(() => {
-    const items: SearchItem[] = [...staticSearchItems];
-
-    // YScode 전체 웹앱 인덱싱
-    yscodeApps.forEach((app) => {
-      items.push({
-        title: app.name,
-        category: '웹앱',
-        href: `/showcase#yscode`,
-        description: app.desc,
-        externalUrl: app.url,
-        tags: app.tags,
+  // 모달이 처음 열릴 때만 대용량 검색 인덱스(연수자료 944종 등)를 동적 로딩
+  useEffect(() => {
+    if (!isOpen || hasDynamicIndex) return;
+    let cancelled = false;
+    loadDynamicSearchItems()
+      .then((items) => {
+        if (!cancelled) {
+          setAllIndexedItems(items);
+          setHasDynamicIndex(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setHasDynamicIndex(true);
       });
-    });
-
-    // 100종 배움게임 인덱싱
-    learningGamesData.forEach((game) => {
-      items.push({
-        title: `[PIN ${game.pin}] ${game.title}`,
-        category: '배움게임',
-        href: `/showcase#learning-games`,
-        description: `${game.gradeLabel} ${game.subject} · ${game.description}`,
-        externalUrl: game.url,
-        tags: [game.subject, game.gradeLabel, game.curriculumTopic],
-      });
-    });
-
-    // 59종 수업 지도안/자료 인덱싱
-    teachingMaterialsData.forEach((mat) => {
-      items.push({
-        title: mat.title,
-        category: '수업자료',
-        href: `/materials#${mat.id}`,
-        description: mat.description,
-        tags: [mat.subject, mat.grade, mat.badge].filter(Boolean) as string[],
-        fileType: mat.fileType,
-      });
-    });
-
-    // 940여 개 연수 자료 인덱싱 (상위 핵심 메타데이터)
-    trainingData.forEach((train) => {
-      items.push({
-        title: train.title,
-        category: '연수자료',
-        href: `/training#${train.id}`,
-        description: train.description,
-        date: train.date,
-        externalUrl: train.link || train.fileUrl,
-        fileType: train.fileType,
-      });
-    });
-
-    // 아카펠라 공연·쇼츠 영상 인덱싱
-    acappellaData.forEach((video) => {
-      items.push({
-        title: video.title,
-        category: '아카이브',
-        href: '/portfolio#acappella',
-        description: `${video.type === 'shorts' ? '아카라카 Shorts' : '아카라카 공연 풀영상'}${video.venue ? ` · ${video.venue}` : ''}`,
-        date: video.date,
-        externalUrl: video.url,
-        tags: ['아카펠라', '아카라카', video.type === 'shorts' ? '쇼츠' : '공연'],
-      });
-    });
-
-    // 교육 이야기·블로그 글 24편 인덱싱
-    blogPosts.forEach((post) => {
-      items.push({
-        title: post.title,
-        category: '블로그',
-        href: `/blog/${post.slug}`,
-        description: post.description,
-        date: post.date,
-        tags: [post.category, '블로그', '칼럼'],
-      });
-    });
-
-    // 출간 도서 14권 인덱싱
-    publicationsData.forEach((book) => {
-      items.push({
-        title: book.title,
-        category: '저서',
-        href: '/portfolio#publications',
-        description: `${book.author} · ${book.price}`,
-        externalUrl: book.link,
-        tags: [book.category, '저서', '도서', '출판', '책'].filter(Boolean) as string[],
-      });
-    });
-
-    return items;
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, hasDynamicIndex]);
 
   // Cmd+K / Ctrl+K shortcut & custom event
   useEffect(() => {
@@ -411,7 +454,7 @@ export default function SearchModal() {
                 </button>
               ))}
               <span className="ml-auto text-[11px] text-slate-400 shrink-0 font-medium">
-                {filteredItems.length}건 검색됨
+                {isIndexLoading ? '인덱스 불러오는 중...' : `${filteredItems.length}건 검색됨`}
               </span>
             </div>
 

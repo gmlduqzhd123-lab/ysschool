@@ -125,7 +125,10 @@ export async function GET(request: NextRequest) {
         SCHUL_NM: query,
       });
       const neisUrl = `https://open.neis.go.kr/hub/schoolInfo?${neisParams.toString()}`;
-      const res = await fetch(neisUrl, { next: { revalidate: 86400 } }); // 24시간 캐싱
+      const res = await fetch(neisUrl, {
+        next: { revalidate: 86400 },
+        signal: AbortSignal.timeout(8000),
+      }); // 24시간 캐싱 + 8초 타임아웃
       if (!res.ok) {
         return NextResponse.json({ error: '나이스 API 통신 오류' }, { status: 502 });
       }
@@ -196,7 +199,10 @@ export async function GET(request: NextRequest) {
     });
     const neisMealUrl = `https://open.neis.go.kr/hub/mealServiceDietInfo?${mealParams.toString()}`;
 
-    const res = await fetch(neisMealUrl, { next: { revalidate: 3600 } }); // 1시간 캐싱
+    const res = await fetch(neisMealUrl, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(8000),
+    }); // 1시간 캐싱 + 8초 타임아웃
     if (!res.ok) {
       return NextResponse.json({ error: '나이스 API 통신 오류' }, { status: 502 });
     }
@@ -250,6 +256,12 @@ export async function GET(request: NextRequest) {
       activeMeal,
     });
   } catch (error) {
+    if (error instanceof DOMException && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
+      return NextResponse.json(
+        { error: '나이스(NEIS) 서버 응답이 지연되고 있습니다. 잠시 후 다시 시도해주세요.' },
+        { status: 504 }
+      );
+    }
     console.error('School meal API error:', error);
     return NextResponse.json(
       { error: '식단 정보를 가져오는 중 서버 오류가 발생했습니다.' },

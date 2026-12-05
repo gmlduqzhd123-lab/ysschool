@@ -6,6 +6,7 @@ import ScrollProgressBar from "@/components/ScrollProgressBar";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 import ScrollToTopOnMount from "@/components/ScrollToTopOnMount";
 import { BgmProvider } from "@/components/BgmContext";
+import MotionProvider from "@/components/MotionProvider";
 import SplashScreen from "@/components/SplashScreen";
 import SearchModal from "@/components/SearchModal";
 import ChatBot from "@/components/ChatBot";
@@ -132,22 +133,24 @@ export default function RootLayout({
         >
           본문 바로가기
         </a>
-        <BgmProvider>
-          <AdminProvider>
-            <NewsBanner />
-            <OfflinePwaManager />
-            <SplashScreen />
-            <OnboardingTour />
-            <ScrollToTopOnMount />
-            <ScrollProgressBar />
-            <SearchModal />
-            {children}
-            <ClassroomFloatingHUD />
-            <ScrollToTopButton />
-            <MobileBottomNav />
-            <ChatBot />
-          </AdminProvider>
-        </BgmProvider>
+        <MotionProvider>
+          <BgmProvider>
+            <AdminProvider>
+              <NewsBanner />
+              <OfflinePwaManager />
+              <SplashScreen />
+              <OnboardingTour />
+              <ScrollToTopOnMount />
+              <ScrollProgressBar />
+              <SearchModal />
+              {children}
+              <ClassroomFloatingHUD />
+              <ScrollToTopButton />
+              <MobileBottomNav />
+              <ChatBot />
+            </AdminProvider>
+          </BgmProvider>
+        </MotionProvider>
       </body>
     </html>
   );

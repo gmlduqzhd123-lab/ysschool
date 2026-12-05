@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Utensils,
@@ -154,22 +154,27 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
 
   // 식단 글씨 크기 상태 (기본 '크게' = 1)
   const [mealFontSizeLevel, setMealFontSizeLevel] = useState<number>(1);
+  const mealAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
         const savedSchool = localStorage.getItem('ysschool_morning_school');
+        const migrated = localStorage.getItem('ysschool_morning_school_migrated_v2');
         if (savedSchool) {
           const parsed = JSON.parse(savedSchool);
           if (parsed.officeCode && parsed.schoolCode) {
-            // 이전 기본 샘플이었던 여수북초(8512030)인 경우 새로운 기본값 여수한려초등학교로 자동 전환
-            if (parsed.schoolCode === '8512030') {
+            // 과거 기본값이었던 여수북초(8512030)는 최초 1회만 여수한려초로 마이그레이션하고, 이후 사용자가 직접 선택한 여수북초는 그대로 유지
+            if (!migrated && parsed.schoolCode === '8512030') {
               setSelectedSchool(QUICK_SAMPLE_SCHOOLS[0]);
               localStorage.setItem('ysschool_morning_school', JSON.stringify(QUICK_SAMPLE_SCHOOLS[0]));
             } else {
               setSelectedSchool(parsed);
             }
           }
+        }
+        if (!migrated) {
+          localStorage.setItem('ysschool_morning_school_migrated_v2', '1');
         }
         const savedSize = localStorage.getItem('ysschool_morning_meal_fontsize');
         if (savedSize) {
@@ -203,16 +208,22 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
   const [searchResults, setSearchResults] = useState<SchoolSearchResult[]>([]);
   const [searchError, setSearchError] = useState<string | null>(null);
 
-  // 학교 변경 시 식단 데이터 조회
+  // 학교 변경 시 식단 데이터 조회 (이전 요청 취소로 Race Condition 방지)
   const fetchMealData = useCallback(async (school: SchoolProfile) => {
+    mealAbortRef.current?.abort();
+    const controller = new AbortController();
+    mealAbortRef.current = controller;
+
     setIsLoadingMeal(true);
     setMealErrorMessage(null);
     try {
       const res = await fetch(
-        `/api/school-meal?officeCode=${school.officeCode}&schoolCode=${school.schoolCode}`
+        `/api/school-meal?officeCode=${encodeURIComponent(school.officeCode)}&schoolCode=${encodeURIComponent(school.schoolCode)}`,
+        { signal: controller.signal }
       );
       if (!res.ok) throw new Error('식단 정보를 가져오지 못했습니다.');
       const data = await res.json();
+      if (controller.signal.aborted) return;
 
       if (!data.hasMeal || !data.meals || data.meals.length === 0) {
         setMeals([]);
@@ -226,11 +237,14 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
         setActiveMealIndex(activeIdx >= 0 ? activeIdx : 0);
       }
     } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
       const msg = err instanceof Error ? err.message : '네트워크 오류가 발생했습니다.';
       setMealErrorMessage(msg);
       setMeals([]);
     } finally {
-      setIsLoadingMeal(false);
+      if (!controller.signal.aborted) {
+        setIsLoadingMeal(false);
+      }
     }
   }, []);
 
@@ -239,7 +253,10 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
       const timer = setTimeout(() => {
         fetchMealData(selectedSchool);
       }, 0);
-      return () => clearTimeout(timer);
+      return () => {
+        clearTimeout(timer);
+        mealAbortRef.current?.abort();
+      };
     }
   }, [selectedSchool, fetchMealData]);
 
@@ -248,6 +265,7 @@ export default function MorningSchoolMealCard({ themeStyles }: MorningSchoolMeal
     setSelectedSchool(school);
     try {
       localStorage.setItem('ysschool_morning_school', JSON.stringify(school));
+      localStorage.setItem('ysschool_morning_school_migrated_v2', '1');
     } catch {
       // 저장 실패 무시
     }

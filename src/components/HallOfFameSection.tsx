@@ -61,7 +61,7 @@ export default function HallOfFameSection() {
                       src={award.image}
                       alt={award.title}
                       fill
-                      unoptimized={true}
+                      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
                       className="object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out p-3 sm:p-4"
                     />
                   </div>
@@ -118,7 +118,7 @@ export default function HallOfFameSection() {
                 alt="Award Full"
                 width={1200}
                 height={1600}
-                unoptimized={true}
+                sizes="(max-width: 1024px) 95vw, 900px"
                 className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl"
               />
             </motion.div>

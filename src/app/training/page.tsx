@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   ExternalLink, Download, Search,
   Sparkles, Filter, Calendar, Tag, Plus, X, Upload, Link2, Image as ImageIcon, Trash2,
-  ArrowRight, ChevronDown, Lock, LayoutGrid, List, RotateCcw, Compass,
+  ArrowRight, ChevronDown, LayoutGrid, List, RotateCcw, Compass,
   SlidersHorizontal
 } from 'lucide-react';
 import Link from 'next/link';
@@ -20,7 +20,6 @@ import { formatDisplayTitle, formatDisplayDesc, cleanHtmlText } from '@/lib/form
 type DisplayMaterial = TrainingMaterial & { source?: 'shared' | 'local' | 'default' };
 
 const categories = ['전체', '에듀테크', 'AI활용', '독서인문', '기타'] as const;
-const DELETE_PASSWORD = '1234';
 
 const roadmapSeasons = [
   {
@@ -125,10 +124,8 @@ export default function TrainingPage() {
     } catch {}
   };
 
-  // Delete modal state
+  // Delete modal state (관리자 인증 세션 기반)
   const [deleteModalId, setDeleteModalId] = useState<number | null>(null);
-  const [deletePassword, setDeletePassword] = useState('');
-  const [deletePasswordError, setDeletePasswordError] = useState('');
 
   // ESC 키로 열린 모달 닫기
   useEffect(() => {
@@ -136,8 +133,6 @@ export default function TrainingPage() {
       if (e.key === 'Escape') {
         if (deleteModalId !== null) {
           setDeleteModalId(null);
-          setDeletePassword('');
-          setDeletePasswordError('');
         } else if (isModalOpen) {
           setIsModalOpen(false);
         }
@@ -1296,15 +1291,11 @@ export default function TrainingPage() {
                                     <span className="hidden sm:inline">다운</span>
                                   </a>
                                 )}
-                                {/* 호버 시에만 나타나는 아주 작은 삭제 버튼 */}
-                                {(item.source !== 'shared' || isAdmin) && (
+                                {/* 관리자 로그인 시에만 표시되는 삭제 버튼 */}
+                                {isAdmin && (
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      setDeleteModalId(item.id);
-                                      setDeletePassword('');
-                                      setDeletePasswordError('');
-                                    }}
+                                    onClick={() => setDeleteModalId(item.id)}
                                     className="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
                                     title="자료 삭제"
                                     aria-label="자료 삭제"
@@ -1331,14 +1322,11 @@ export default function TrainingPage() {
                       transition={{ delay: i * 0.03, duration: 0.25 }}
                       className="group relative bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-2 transition-all duration-300 border border-slate-100 dark:border-slate-700 flex flex-col justify-between"
                     >
-                      {/* 우측 상단 호버 시에만 나타나는 아주 작은 삭제 버튼 */}
-                      {(item.source !== 'shared' || isAdmin) && (
+                      {/* 우측 상단 관리자 전용 삭제 버튼 */}
+                      {isAdmin && (
                         <button
-                          onClick={() => {
-                            setDeleteModalId(item.id);
-                            setDeletePassword('');
-                            setDeletePasswordError('');
-                          }}
+                          type="button"
+                          onClick={() => setDeleteModalId(item.id)}
                           className="absolute top-3 right-3 z-10 w-7 h-7 flex items-center justify-center rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs border border-slate-200/70 dark:border-slate-700 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 dark:hover:text-rose-400 shadow-xs opacity-0 group-hover:opacity-100 transition-all duration-200 cursor-pointer"
                           title="자료 삭제"
                           aria-label="자료 삭제"
@@ -1661,9 +1649,9 @@ export default function TrainingPage() {
         )}
       </AnimatePresence>
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Confirmation Modal (관리자 인증 통합) */}
       <AnimatePresence>
-        {deleteModalId !== null && (
+        {deleteModalId !== null && isAdmin && (
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -1672,11 +1660,7 @@ export default function TrainingPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
-            onClick={() => {
-              setDeleteModalId(null);
-              setDeletePassword('');
-              setDeletePasswordError('');
-            }}
+            onClick={() => setDeleteModalId(null)}
           >
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
@@ -1693,12 +1677,8 @@ export default function TrainingPage() {
                 <button
                   type="button"
                   aria-label="닫기"
-                  onClick={() => {
-                    setDeleteModalId(null);
-                    setDeletePassword('');
-                    setDeletePasswordError('');
-                  }}
-                  className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+                  onClick={() => setDeleteModalId(null)}
+                  className="p-1 rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1708,7 +1688,7 @@ export default function TrainingPage() {
               {(() => {
                 const target = materials.find((item) => item.id === deleteModalId);
                 return (
-                  <div className="mb-4 p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40">
+                  <div className="mb-6 p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40">
                     <p className="text-xs font-bold text-rose-900 dark:text-rose-200 line-clamp-1 mb-1">
                       {target?.title ? formatDisplayTitle(target.title) : '선택한 자료'}
                     </p>
@@ -1721,63 +1701,25 @@ export default function TrainingPage() {
                 );
               })()}
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (deletePassword !== DELETE_PASSWORD) {
-                    setDeletePasswordError('비밀번호가 올바르지 않습니다.');
-                    return;
-                  }
-                  handleDeleteMaterial(deleteModalId);
-                  setDeleteModalId(null);
-                  setDeletePassword('');
-                  setDeletePasswordError('');
-                }}
-              >
-                <div className="mb-5">
-                  <label htmlFor="delete-password-input" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 text-rose-500" />
-                    관리자 비밀번호 확인
-                  </label>
-                  <input
-                    id="delete-password-input"
-                    type="password"
-                    autoFocus
-                    placeholder="비밀번호 입력"
-                    value={deletePassword}
-                    onChange={(e) => {
-                      setDeletePassword(e.target.value);
-                      if (deletePasswordError) setDeletePasswordError('');
-                    }}
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all"
-                  />
-                  {deletePasswordError && (
-                    <p className="mt-1.5 text-xs font-bold text-rose-500">
-                      {deletePasswordError}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex gap-2 justify-end">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDeleteModalId(null);
-                      setDeletePassword('');
-                      setDeletePasswordError('');
-                    }}
-                    className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors cursor-pointer"
-                  >
-                    취소
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition-colors cursor-pointer shadow-md shadow-rose-600/30"
-                  >
-                    삭제 확인
-                  </button>
-                </div>
-              </form>
+              <div className="flex gap-2 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setDeleteModalId(null)}
+                  className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors cursor-pointer"
+                >
+                  취소
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleDeleteMaterial(deleteModalId);
+                    setDeleteModalId(null);
+                  }}
+                  className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition-colors cursor-pointer shadow-md shadow-rose-600/30"
+                >
+                  삭제 확인
+                </button>
+              </div>
             </motion.div>
           </motion.div>
         )}

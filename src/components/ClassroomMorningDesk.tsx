@@ -30,6 +30,7 @@ import {
 import MorningSchoolMealCard from './MorningSchoolMealCard';
 import TeacherShareModal from './TeacherShareModal';
 import { useBgm } from './BgmContext';
+import { playChimeSound } from '@/lib/webAudioEffects';
 
 type DeskTheme = 'chalkboard' | 'slate' | 'whiteboard';
 
@@ -61,33 +62,6 @@ const TEMPLATES = [
     content: `☀️ 1. 바른 자세로 단정하게 앉아 심호흡 3번 하기\n💡 2. 오늘의 생각거리: 오늘 하루 친구에게 전하고 싶은 따뜻한 칭찬 나누기\n📖 3. 1교시 교과서와 필기도구 책상 위에 미리 꺼내기\n🤝 4. 짝꿍과 함께 오늘 하루 멋지게 보낼 응원 하이파이브!`,
   },
 ];
-
-// 차임벨 소리 (타이머 종료 시)
-function playCompletionChime() {
-  try {
-    const AudioContextClass =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextClass) return;
-    const ctx = new AudioContextClass();
-    const now = ctx.currentTime;
-    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
-      gain.gain.setValueAtTime(0, now + idx * 0.12);
-      gain.gain.linearRampToValueAtTime(0.35, now + idx * 0.12 + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.9);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + idx * 0.12);
-      osc.stop(now + idx * 0.12 + 1.0);
-    });
-  } catch {
-    // 오디오 미지원 시 무시
-  }
-}
 
 export default function ClassroomMorningDesk() {
   // 테마 상태
@@ -196,28 +170,33 @@ export default function ClassroomMorningDesk() {
   };
 
   useEffect(() => {
-    if (isTimerRunning && timeRemaining > 0) {
-      timerRef.current = setInterval(() => {
-        setTimeRemaining((prev) => {
-          if (prev <= 1) {
-            clearInterval(timerRef.current!);
-            setIsTimerRunning(false);
-            playCompletionChime();
-            confetti({
-              particleCount: 80,
-              spread: 70,
-              origin: { y: 0.6 },
-            });
-            return 0;
+    if (!isTimerRunning) return;
+    timerRef.current = setInterval(() => {
+      setTimeRemaining((prev) => {
+        if (prev <= 1) {
+          if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
           }
-          return prev - 1;
-        });
-      }, 1000);
-    }
+          setIsTimerRunning(false);
+          playChimeSound(0.35);
+          confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 },
+          });
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
     return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
     };
-  }, [isTimerRunning, timeRemaining]);
+  }, [isTimerRunning]);
 
   // 앰비언트 BGM 상태 (전역 MP3 BGM과 동시 재생 방지)
   const { pauseBgm: pauseGlobalBgm } = useBgm();
@@ -258,15 +237,32 @@ export default function ClassroomMorningDesk() {
   const [maxStudentNum, setMaxStudentNum] = useState(25);
   const [pickedNumber, setPickedNumber] = useState<number | null>(null);
   const [isPicking, setIsPicking] = useState(false);
+  const pickerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pickerIntervalRef.current) {
+        clearInterval(pickerIntervalRef.current);
+        pickerIntervalRef.current = null;
+      }
+    };
+  }, []);
 
   const pickRandomStudent = () => {
+    if (pickerIntervalRef.current) {
+      clearInterval(pickerIntervalRef.current);
+      pickerIntervalRef.current = null;
+    }
     setIsPicking(true);
     let count = 0;
-    const interval = setInterval(() => {
+    pickerIntervalRef.current = setInterval(() => {
       setPickedNumber(Math.floor(Math.random() * maxStudentNum) + 1);
       count++;
       if (count > 15) {
-        clearInterval(interval);
+        if (pickerIntervalRef.current) {
+          clearInterval(pickerIntervalRef.current);
+          pickerIntervalRef.current = null;
+        }
         const finalNum = Math.floor(Math.random() * maxStudentNum) + 1;
         setPickedNumber(finalNum);
         setIsPicking(false);

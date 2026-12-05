@@ -4,14 +4,17 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Monitor, Timer, Dices, Trophy, PenTool, Sunrise, Share2 } from 'lucide-react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import ClassroomToolsModal from './ClassroomToolsModal';
-import TeacherShareModal from './TeacherShareModal';
+
+const ClassroomToolsModal = dynamic(() => import('./ClassroomToolsModal'), { ssr: false });
+const TeacherShareModal = dynamic(() => import('./TeacherShareModal'), { ssr: false });
 
 export default function ClassroomFloatingHUD() {
   const pathname = usePathname();
   const isMorningDesk = pathname?.startsWith('/morning');
   const [isOpen, setIsOpen] = useState(false);
+  const [hasLoadedTools, setHasLoadedTools] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [defaultTab, setDefaultTab] = useState<'timer' | 'picker' | 'scoreboard' | 'canvas'>('timer');
   const [isHovered, setIsHovered] = useState(false);
@@ -25,6 +28,7 @@ export default function ClassroomFloatingHUD() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && (e.key === 'c' || e.key === 'C')) {
         e.preventDefault();
+        setHasLoadedTools(true);
         setIsOpen((prev) => !prev);
       }
     };
@@ -33,6 +37,7 @@ export default function ClassroomFloatingHUD() {
       if (custom.detail?.tab) {
         setDefaultTab(custom.detail.tab);
       }
+      setHasLoadedTools(true);
       setIsOpen(true);
       setIsMenuOpen(false);
     };
@@ -59,6 +64,7 @@ export default function ClassroomFloatingHUD() {
 
   const openWithTab = (tab: 'timer' | 'picker' | 'scoreboard' | 'canvas') => {
     setDefaultTab(tab);
+    setHasLoadedTools(true);
     setIsOpen(true);
     setIsMenuOpen(false);
   };
@@ -171,18 +177,22 @@ export default function ClassroomFloatingHUD() {
         </motion.button>
       </div>
 
-      {/* 스마트 수업 도구 모달 */}
-      <ClassroomToolsModal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        defaultTab={defaultTab}
-      />
+      {/* 스마트 수업 도구 모달 (최초 실행 시 동적 청크 로딩) */}
+      {hasLoadedTools && (
+        <ClassroomToolsModal
+          isOpen={isOpen}
+          onClose={() => setIsOpen(false)}
+          defaultTab={defaultTab}
+        />
+      )}
 
       {/* 교사 공유 & 바탕화면 바로가기 모달 */}
-      <TeacherShareModal
-        isOpen={isShareOpen}
-        onClose={() => setIsShareOpen(false)}
-      />
+      {isShareOpen && (
+        <TeacherShareModal
+          isOpen={isShareOpen}
+          onClose={() => setIsShareOpen(false)}
+        />
+      )}
     </>
   );
 }

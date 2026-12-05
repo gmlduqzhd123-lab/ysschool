@@ -21,6 +21,7 @@ export async function supabaseRest<T>(
   const response = await fetch(`${config.url}/rest/v1/${path}`, {
     ...init,
     cache: 'no-store',
+    signal: init.signal ?? AbortSignal.timeout(8000),
     headers: {
       apikey: config.key,
       ...(!isModernSecretKey ? { Authorization: `Bearer ${config.key}` } : {}),
@@ -59,6 +60,7 @@ export async function uploadTrainingFile(file: File, contentType: string) {
     `${config.url}/storage/v1/object/training-files/${encodeURI(objectPath)}`,
     {
       method: 'POST',
+      signal: AbortSignal.timeout(15000),
       headers: {
         apikey: config.key,
         ...(!isModernSecretKey ? { Authorization: `Bearer ${config.key}` } : {}),

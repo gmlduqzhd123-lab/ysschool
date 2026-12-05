@@ -24,6 +24,7 @@ import {
   Download,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { playChimeSound, playTickSound } from '@/lib/webAudioEffects';
 
 interface StrokePoint {
   x: number;
@@ -43,58 +44,6 @@ interface ClassroomToolsModalProps {
   defaultTab?: 'timer' | 'picker' | 'scoreboard' | 'canvas';
 }
 
-// Web Audio API를 활용한 무설치 차임벨 사운드
-function playChimeSound() {
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const now = ctx.currentTime;
-
-    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6 (화사한 완료 팡파르)
-    notes.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
-
-      gain.gain.setValueAtTime(0, now + idx * 0.12);
-      gain.gain.linearRampToValueAtTime(0.3, now + idx * 0.12 + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.8);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(now + idx * 0.12);
-      osc.stop(now + idx * 0.12 + 0.9);
-    });
-  } catch {
-    // 오디오 컨텍스트 미지원 시 무시
-  }
-}
-
-// 틱톡 탭 사운드
-function playTickSound() {
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(800, ctx.currentTime);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.05);
-  } catch {
-    // 무시
-  }
-}
-
 export default function ClassroomToolsModal({
   isOpen,
   onClose,
@@ -103,6 +52,7 @@ export default function ClassroomToolsModal({
   const [activeTab, setActiveTab] = useState<'timer' | 'picker' | 'scoreboard' | 'canvas'>(defaultTab);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const modalContainerRef = useRef<HTMLDivElement>(null);
+  const spinIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // ===== 타이머 상태 =====
   const [totalSeconds, setTotalSeconds] = useState(180); // 기본 3분
@@ -188,12 +138,26 @@ export default function ClassroomToolsModal({
     return () => clearInterval(interval);
   }, [isTimerRunning, isSoundEnabled]);
 
+  // 뽑기 인터벌 언마운트 시 정리
+  useEffect(() => {
+    return () => {
+      if (spinIntervalRef.current) {
+        clearInterval(spinIntervalRef.current);
+        spinIntervalRef.current = null;
+      }
+    };
+  }, []);
+
+  const playTickIfEnabled = () => {
+    if (isSoundEnabled) playTickSound();
+  };
+
   // 타이머 설정 헬퍼
   const setTimerPreset = (secs: number) => {
     setIsTimerRunning(false);
     setTotalSeconds(secs);
     setRemainingSeconds(secs);
-    playTickSound();
+    playTickIfEnabled();
   };
 
   const adjustTimer = (deltaSecs: number) => {
@@ -202,13 +166,13 @@ export default function ClassroomToolsModal({
       setTotalSeconds((tot) => Math.max(tot, next));
       return next;
     });
-    playTickSound();
+    playTickIfEnabled();
   };
 
   const resetTimer = () => {
     setIsTimerRunning(false);
     setRemainingSeconds(totalSeconds);
-    playTickSound();
+    playTickIfEnabled();
   };
 
   const toggleTimer = () => {
@@ -216,7 +180,7 @@ export default function ClassroomToolsModal({
       setRemainingSeconds(totalSeconds);
     }
     setIsTimerRunning((prev) => !prev);
-    playTickSound();
+    playTickIfEnabled();
   };
 
   // 풀스크린 토글
@@ -268,22 +232,31 @@ export default function ClassroomToolsModal({
       }
     }
 
+    if (spinIntervalRef.current) {
+      clearInterval(spinIntervalRef.current);
+      spinIntervalRef.current = null;
+    }
+
     setIsSpinning(true);
     let counter = 0;
     const maxTicks = 18;
-    const spinInterval = setInterval(() => {
+    const soundEnabledAtStart = isSoundEnabled;
+    spinIntervalRef.current = setInterval(() => {
       counter++;
       const tempPick = pool[Math.floor(Math.random() * pool.length)];
       setPickedResult(tempPick);
-      playTickSound();
+      if (soundEnabledAtStart) playTickSound();
 
       if (counter >= maxTicks) {
-        clearInterval(spinInterval);
+        if (spinIntervalRef.current) {
+          clearInterval(spinIntervalRef.current);
+          spinIntervalRef.current = null;
+        }
         const finalPick = pool[Math.floor(Math.random() * pool.length)];
         setPickedResult(finalPick);
         setPickedHistory((prev) => [finalPick, ...prev]);
         setIsSpinning(false);
-        if (isSoundEnabled) playChimeSound();
+        if (soundEnabledAtStart) playChimeSound();
         confetti({
           particleCount: 40,
           spread: 50,
@@ -301,7 +274,7 @@ export default function ClassroomToolsModal({
       next[index] = Math.max(0, (next[index] || 0) + delta);
       return next;
     });
-    playTickSound();
+    playTickIfEnabled();
   };
 
   const resetScores = () => {
