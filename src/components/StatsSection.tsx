@@ -2,7 +2,6 @@
 
 import { motion, useInView } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { useLanguage } from './LanguageContext';
 import { yscodeApps } from '@/data/yscodeData';
 
 function Counter({ from = 0, to, duration = 2, suffix = '' }: { from?: number, to: number, duration?: number, suffix?: string }) {
@@ -33,7 +32,6 @@ function Counter({ from = 0, to, duration = 2, suffix = '' }: { from?: number, t
 }
 
 export default function StatsSection() {
-  const { t } = useLanguage();
   const [visitCount, setVisitCount] = useState(0);
 
   useEffect(() => {
@@ -54,11 +52,11 @@ export default function StatsSection() {
   }, []);
 
   const stats = [
-    { label: t('수업 자료', 'Teaching Materials'), value: 100, suffix: t('개+', '+'), delay: 0.1 },
-    { label: t('공연 횟수', 'Performances'), value: 30, suffix: t('회+', '+'), delay: 0.2 },
-    { label: t('개발한 웹/앱', 'Web/Apps Built'), value: yscodeApps.length, suffix: t('개+', '+'), delay: 0.3 },
-    { label: t('지도한 학생', 'Students Mentored'), value: 300, suffix: t('명+', '+'), delay: 0.4 },
-    { label: t('강의 및 컨설팅', 'Lectures & Consulting'), value: 80, suffix: t('회+', '+'), delay: 0.5 },
+    { label: '수업 자료', value: 100, suffix: '개+', delay: 0.1 },
+    { label: '공연 횟수', value: 30, suffix: '회+', delay: 0.2 },
+    { label: '개발한 웹/앱', value: yscodeApps.length, suffix: '개+', delay: 0.3 },
+    { label: '지도한 학생', value: 300, suffix: '명+', delay: 0.4 },
+    { label: '강의 및 컨설팅', value: 80, suffix: '회+', delay: 0.5 },
   ];
 
   return (
@@ -131,8 +129,8 @@ export default function StatsSection() {
             <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm">
               <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
               <span className="text-sm text-slate-300 font-medium">
-                {t('사이트 방문', 'Site Visits')}: <span className="text-white font-bold">{visitCount.toLocaleString()}</span>
-                <span className="text-slate-500 text-xs ml-1">({t('이 브라우저', 'this browser')})</span>
+                사이트 방문: <span className="text-white font-bold">{visitCount.toLocaleString()}</span>
+                <span className="text-slate-500 text-xs ml-1">(이 브라우저)</span>
               </span>
             </div>
           </motion.div>

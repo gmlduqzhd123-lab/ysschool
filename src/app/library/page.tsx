@@ -258,7 +258,7 @@ export default function EdutechLibraryPage() {
       </motion.section>
 
       {/* Main Content Area */}
-      <main className="flex-grow max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 w-full">
+      <main id="main-content" className="flex-grow max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 w-full">
         <AnimatePresence mode="wait">
           {activeTab === 'knowhow' ? (
             /* 탭 1: AI 도구 활용 실전 노하우 (아코디언 & 검색 & 필터 목록화) */

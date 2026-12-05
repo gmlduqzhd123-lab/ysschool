@@ -17,6 +17,8 @@ import {
   Gamepad2,
   FileText,
   Music,
+  PenTool,
+  Book,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { yscodeApps } from '@/data/yscodeData';
@@ -24,10 +26,12 @@ import { trainingData } from '@/data/trainingData';
 import { teachingMaterialsData } from '@/data/teachingMaterialsData';
 import { learningGamesData } from '@/data/learningGamesData';
 import { acappellaData } from '@/data/cvData';
+import { blogPosts } from '@/data/blogPosts';
+import { publicationsData } from '@/data/dummyData';
 
 export interface SearchItem {
   title: string;
-  category: '연수자료' | '수업자료' | '웹앱' | '배움게임' | '섹션' | '아카이브' | '저서' | 'CV';
+  category: '연수자료' | '수업자료' | '웹앱' | '배움게임' | '블로그' | '저서' | '섹션' | '아카이브' | 'CV';
   href: string;
   description?: string;
   date?: string;
@@ -50,6 +54,7 @@ const staticSearchItems: SearchItem[] = [
   { title: 'AI 프롬프트 놀이터', category: '섹션', href: '/playground', description: '학생·교사용 생성형 AI 실습 게임' },
   { title: '연수 강의안·자료실 (940여 종)', category: '섹션', href: '/training', description: 'AI·디지털선도·독서인문 연수 PPT 및 자료 940여 종' },
   { title: '교육 이야기·블로그', category: '섹션', href: '/blog', description: '디지털 수업 성찰과 에듀테크 교육 칼럼' },
+  { title: '전체 사이트맵 허브', category: '섹션', href: '/sitemap-hub', description: '엽쌤스쿨의 모든 메뉴·웹앱·자료·도구를 한눈에 탐색' },
 ];
 
 export default function SearchModal() {
@@ -123,6 +128,30 @@ export default function SearchModal() {
         date: video.date,
         externalUrl: video.url,
         tags: ['아카펠라', '아카라카', video.type === 'shorts' ? '쇼츠' : '공연'],
+      });
+    });
+
+    // 교육 이야기·블로그 글 24편 인덱싱
+    blogPosts.forEach((post) => {
+      items.push({
+        title: post.title,
+        category: '블로그',
+        href: `/blog/${post.slug}`,
+        description: post.description,
+        date: post.date,
+        tags: [post.category, '블로그', '칼럼'],
+      });
+    });
+
+    // 출간 도서 14권 인덱싱
+    publicationsData.forEach((book) => {
+      items.push({
+        title: book.title,
+        category: '저서',
+        href: '/portfolio#publications',
+        description: `${book.author} · ${book.price}`,
+        externalUrl: book.link,
+        tags: [book.category, '저서', '도서', '출판', '책'].filter(Boolean) as string[],
       });
     });
 
@@ -296,11 +325,13 @@ export default function SearchModal() {
     '수업자료': { bg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300', icon: <BookOpen className="w-3.5 h-3.5" /> },
     '웹앱': { bg: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300', icon: <Code2 className="w-3.5 h-3.5" /> },
     '배움게임': { bg: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300', icon: <Gamepad2 className="w-3.5 h-3.5" /> },
+    '블로그': { bg: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300', icon: <PenTool className="w-3.5 h-3.5" /> },
+    '저서': { bg: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300', icon: <Book className="w-3.5 h-3.5" /> },
     '섹션': { bg: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300', icon: <Sparkles className="w-3.5 h-3.5" /> },
     '아카이브': { bg: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300', icon: <Music className="w-3.5 h-3.5" /> },
   };
 
-  const categories = ['전체', '연수자료', '수업자료', '웹앱', '배움게임', '섹션'];
+  const categories = ['전체', '웹앱', '배움게임', '수업자료', '연수자료', '블로그', '저서', '섹션'];
 
   return (
     <AnimatePresence>
@@ -501,7 +532,9 @@ export default function SearchModal() {
                       className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-brand-navy hover:bg-brand-sky text-white font-extrabold text-sm shadow-md transition-all cursor-pointer"
                     >
                       <span>
-                        {selectedItem.externalUrl ? '외부 링크 바로가기' : '해당 페이지로 이동'}
+                        {selectedItem.externalUrl && (selectedItem.category === '웹앱' || selectedItem.category === '배움게임')
+                          ? '외부 링크 바로가기'
+                          : '해당 페이지로 이동'}
                       </span>
                       <ExternalLink className="w-4 h-4" />
                     </button>

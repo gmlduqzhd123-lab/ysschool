@@ -572,6 +572,7 @@ export default function TrainingPage() {
 
       {/* Hero Banner */}
       <motion.section
+        id="main-content"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6 }}

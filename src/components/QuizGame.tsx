@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, ChevronRight, RotateCcw } from 'lucide-react';
-import { useLanguage } from './LanguageContext';
 
 interface QuizQuestion {
   question: string;
@@ -87,7 +86,6 @@ function getResult(score: number) {
 }
 
 export default function QuizGame() {
-  const { t } = useLanguage();
   const [gameState, setGameState] = useState<'start' | 'playing' | 'result'>('start');
   const [currentQ, setCurrentQ] = useState(0);
   const [score, setScore] = useState(0);
@@ -137,10 +135,10 @@ export default function QuizGame() {
         >
           <h2 className="text-sm font-bold text-brand-orange uppercase tracking-wider mb-2">Quiz Game</h2>
           <h3 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">
-            {t('엽쌤 퀴즈', 'YeopSsaem Quiz')}
+            엽쌤 퀴즈
           </h3>
           <p className="text-lg text-slate-600 dark:text-slate-300 break-keep">
-            {t('엽쌤스쿨에 대해 얼마나 알고 있나요? 퀴즈로 확인해보세요!', 'How well do you know YeopSsaem? Take the quiz!')}
+            엽쌤스쿨에 대해 얼마나 알고 있나요? 퀴즈로 확인해보세요!
           </p>
         </motion.div>
 

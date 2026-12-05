@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Sparkles, Music, BookOpen } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useLanguage } from './LanguageContext';
 import { useState, useEffect } from 'react';
 import { yscodeApps } from '@/data/yscodeData';
 
@@ -27,7 +26,6 @@ function useTimeTheme() {
 }
 
 export default function HeroSection() {
-  const { t } = useLanguage();
   const theme = useTimeTheme();
 
   return (
@@ -49,27 +47,22 @@ export default function HeroSection() {
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/5 dark:bg-white/10 font-bold text-xs sm:text-sm mb-6 border border-slate-200/80 dark:border-white/10 backdrop-blur-md shadow-sm">
               <Sparkles className="w-4 h-4 text-blue-600 dark:text-brand-sky" />
               <span className="font-bold text-slate-800 dark:text-slate-200">
-                {t('에듀테크 크리에이터 · 초등교사 엽쌤', 'EduTech Creator & Educator Yeop')}
+                에듀테크 크리에이터 · 초등교사 엽쌤
               </span>
             </div>
             
             <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black tracking-tight mb-6 leading-[1.12] break-keep text-slate-900 dark:text-white">
-              <span>
-                {t('경계를 넘어서는 교육,', 'Education Beyond Boundaries,')}
-              </span><br />
+              <span>경계를 넘어서는 교육,</span><br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 dark:from-sky-400 dark:via-blue-400 dark:to-indigo-300">
-                {t('엽쌤스쿨', 'YSSCHOOL')}
+                엽쌤스쿨
               </span>
               <span className="font-extrabold text-slate-900 dark:text-white">
-                {t('입니다.', '.')}
+                입니다.
               </span>
             </h1>
             
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 mb-8 leading-relaxed break-keep max-w-xl">
-              {t(
-                '교실의 한계를 뛰어넘어 에듀테크 개발, 독서인문, AI 디지털 교육, 저술 활동까지 — 학생과 교사 모두의 성장을 세상과 연결합니다.',
-                'Beyond classroom boundaries: EduTech development, reading & humanities, AI digital innovation, and publishing.'
-              )}
+              교실의 한계를 뛰어넘어 에듀테크 개발, 독서인문, AI 디지털 교육, 저술 활동까지 — 학생과 교사 모두의 성장을 세상과 연결합니다.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-3.5 mb-10">
@@ -77,14 +70,14 @@ export default function HeroSection() {
                 href="/showcase#learning-games"
                 className="inline-flex justify-center items-center gap-2 px-7 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-extrabold text-sm shadow-md hover:shadow-xl transition-all duration-200 active:scale-95"
               >
-                {t('100종 배움게임', '100 Learning Games')}
+                100종 배움게임
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/portfolio"
                 className="inline-flex justify-center items-center gap-2 px-7 py-3.5 rounded-2xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-md text-slate-700 dark:text-slate-200 font-extrabold text-sm border border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-400 shadow-sm hover:shadow-md transition-all duration-200 active:scale-95"
               >
-                {t('프로필 & 발자취', 'Profile & Footprints')}
+                프로필 &amp; 발자취
               </Link>
             </div>
 
@@ -92,15 +85,15 @@ export default function HeroSection() {
             <div className="pt-6 border-t border-slate-200/70 dark:border-slate-800/80 grid grid-cols-3 gap-4 max-w-md">
               <div>
                 <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">112<span className="text-emerald-500 text-lg font-bold">회</span></p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">{t('강연 및 공연', 'Lectures & Shows')}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">강연 및 공연</p>
               </div>
               <Link href="/portfolio#publications" className="group">
                 <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight group-hover:text-blue-600 dark:group-hover:text-brand-sky transition-colors">14<span className="text-blue-500 text-lg font-bold">권</span></p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">{t('출간 도서', 'Published Books')}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">출간 도서</p>
               </Link>
               <Link href="/showcase#yscode" className="group">
                 <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight group-hover:text-indigo-600 dark:group-hover:text-brand-sky transition-colors">{yscodeApps.length}<span className="text-indigo-500 text-lg font-bold">종</span></p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">{t('개발 웹앱', 'Web Apps Built')}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">개발 웹앱</p>
               </Link>
             </div>
 

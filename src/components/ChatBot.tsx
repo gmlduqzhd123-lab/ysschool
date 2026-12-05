@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   MessageCircle,
@@ -140,6 +141,8 @@ function findAnswer(input: string): BotAnswer {
 }
 
 export default function ChatBot() {
+  const pathname = usePathname();
+  const isMorningDesk = pathname?.startsWith('/morning');
   const [isEnabled, setIsEnabled] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
@@ -241,6 +244,8 @@ export default function ChatBot() {
     window.addEventListener('open-chatbot', handleOpenChatbot);
     return () => window.removeEventListener('open-chatbot', handleOpenChatbot);
   }, []);
+
+  if (isMorningDesk) return null;
 
   return (
     <>

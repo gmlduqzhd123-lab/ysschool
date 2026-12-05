@@ -4,10 +4,13 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Monitor, Timer, Dices, Trophy, PenTool, Sunrise, Share2 } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import ClassroomToolsModal from './ClassroomToolsModal';
 import TeacherShareModal from './TeacherShareModal';
 
 export default function ClassroomFloatingHUD() {
+  const pathname = usePathname();
+  const isMorningDesk = pathname?.startsWith('/morning');
   const [isOpen, setIsOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [defaultTab, setDefaultTab] = useState<'timer' | 'picker' | 'scoreboard' | 'canvas'>('timer');
@@ -18,6 +21,7 @@ export default function ClassroomFloatingHUD() {
 
   // Alt + C 단축키 및 외부 커스텀 이벤트로 어디서든 즉시 토글
   useEffect(() => {
+    if (isMorningDesk) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && (e.key === 'c' || e.key === 'C')) {
         e.preventDefault();
@@ -38,7 +42,7 @@ export default function ClassroomFloatingHUD() {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('open-classroom-hud', handleOpenHud);
     };
-  }, []);
+  }, [isMorningDesk]);
 
   // 외부 클릭 시 모바일 퀵메뉴 닫기
   useEffect(() => {
@@ -58,6 +62,8 @@ export default function ClassroomFloatingHUD() {
     setIsOpen(true);
     setIsMenuOpen(false);
   };
+
+  if (isMorningDesk) return null;
 
   return (
     <>

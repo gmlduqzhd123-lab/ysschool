@@ -15,6 +15,7 @@ const navItems = [
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
+  if (pathname?.startsWith('/morning')) return null;
 
   return (
     <nav

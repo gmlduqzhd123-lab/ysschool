@@ -96,7 +96,7 @@ export default function StudentGrowthTrainingPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
       <Header />
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
+      <main id="main-content" className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
         <Link href="/training" className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-600 hover:text-brand-navy focus-visible:outline-2 focus-visible:outline-offset-4 dark:text-slate-300 dark:hover:text-brand-sky">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> 연수 자료실로 돌아가기
         </Link>

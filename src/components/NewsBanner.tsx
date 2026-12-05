@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Sparkles, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { yscodeApps } from '@/data/yscodeData';
 
 interface NewsItem {
@@ -24,6 +25,8 @@ const NEWS_ITEMS: NewsItem[] = [
 const DISMISS_KEY = 'ysschool-news-dismissed';
 
 export default function NewsBanner() {
+  const pathname = usePathname();
+  const isMorningDesk = pathname?.startsWith('/morning');
   const [visible, setVisible] = useState(false);
   const [currentIdx, setCurrentIdx] = useState(0);
 
@@ -48,7 +51,7 @@ export default function NewsBanner() {
     localStorage.setItem(DISMISS_KEY, new Date().toISOString().slice(0, 10));
   };
 
-  if (!visible) return null;
+  if (!visible || isMorningDesk) return null;
 
   const item = NEWS_ITEMS[currentIdx];
 

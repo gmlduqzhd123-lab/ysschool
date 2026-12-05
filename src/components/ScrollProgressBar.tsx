@@ -1,8 +1,10 @@
 "use client";
 
 import { motion, useScroll, useSpring } from "framer-motion";
+import { usePathname } from "next/navigation";
 
 export default function ScrollProgressBar() {
+  const pathname = usePathname();
   const { scrollYProgress } = useScroll();
 
   // Smooth spring animation for the progress bar
@@ -11,6 +13,8 @@ export default function ScrollProgressBar() {
     damping: 30,
     restDelta: 0.001,
   });
+
+  if (pathname?.startsWith("/morning")) return null;
 
   return (
     <motion.div

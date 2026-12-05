@@ -29,6 +29,7 @@ import {
 } from '@/lib/webAudioAmbient';
 import MorningSchoolMealCard from './MorningSchoolMealCard';
 import TeacherShareModal from './TeacherShareModal';
+import { useBgm } from './BgmContext';
 
 type DeskTheme = 'chalkboard' | 'slate' | 'whiteboard';
 
@@ -218,7 +219,8 @@ export default function ClassroomMorningDesk() {
     };
   }, [isTimerRunning, timeRemaining]);
 
-  // 앰비언트 BGM 상태
+  // 앰비언트 BGM 상태 (전역 MP3 BGM과 동시 재생 방지)
+  const { pauseBgm: pauseGlobalBgm } = useBgm();
   const [isBgmPlaying, setIsBgmPlaying] = useState(false);
   const [bgmMode, setBgmMode] = useState<'peaceful' | 'rain' | 'bell'>('peaceful');
   const [bgmVolume, setBgmVolume] = useState(0.6);
@@ -228,6 +230,7 @@ export default function ClassroomMorningDesk() {
       stopAmbientSound();
       setIsBgmPlaying(false);
     } else {
+      pauseGlobalBgm();
       startAmbientSound(bgmMode, bgmVolume);
       setIsBgmPlaying(true);
     }

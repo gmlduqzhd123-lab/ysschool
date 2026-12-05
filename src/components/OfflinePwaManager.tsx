@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { WifiOff, Wifi, X } from 'lucide-react';
 
@@ -8,25 +8,34 @@ export default function OfflinePwaManager() {
   const [isOffline, setIsOffline] = useState(false);
   const [showOnlineToast, setShowOnlineToast] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const onlineTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    // 1. Service Worker 등록
+    // 1. Service Worker 등록 (이미 로드가 끝난 뒤 마운트되어도 즉시 등록)
+    const registerSw = () => {
+      navigator.serviceWorker
+        .register('/sw.js')
+        .catch((err) => {
+          console.warn('[SW Registration Failed]', err);
+        });
+    };
+
+    let boundLoadListener = false;
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker
-          .register('/sw.js')
-          .catch((err) => {
-            console.warn('[SW Registration Failed]', err);
-          });
-      });
+      if (document.readyState === 'complete') {
+        registerSw();
+      } else {
+        window.addEventListener('load', registerSw);
+        boundLoadListener = true;
+      }
     }
 
     // 2. 온라인/오프라인 네트워크 이벤트 리스너
     const handleOnline = () => {
       setIsOffline(false);
       setShowOnlineToast(true);
-      const timer = setTimeout(() => setShowOnlineToast(false), 3000);
-      return () => clearTimeout(timer);
+      if (onlineTimerRef.current) clearTimeout(onlineTimerRef.current);
+      onlineTimerRef.current = setTimeout(() => setShowOnlineToast(false), 3000);
     };
 
     const handleOffline = () => {
@@ -44,6 +53,12 @@ export default function OfflinePwaManager() {
     window.addEventListener('offline', handleOffline);
 
     return () => {
+      if (boundLoadListener) {
+        window.removeEventListener('load', registerSw);
+      }
+      if (onlineTimerRef.current) {
+        clearTimeout(onlineTimerRef.current);
+      }
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };

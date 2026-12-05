@@ -1,10 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp } from "lucide-react";
 
 export default function ScrollToTopButton() {
+  const pathname = usePathname();
+  const isMorningDesk = pathname?.startsWith("/morning");
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -19,6 +22,8 @@ export default function ScrollToTopButton() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  if (isMorningDesk) return null;
 
   return (
     <AnimatePresence>

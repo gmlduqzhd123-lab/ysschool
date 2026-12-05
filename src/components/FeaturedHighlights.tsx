@@ -14,12 +14,9 @@ import {
   Code2,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useLanguage } from './LanguageContext';
 import { yscodeApps } from '@/data/yscodeData';
 
 export default function FeaturedHighlights() {
-  const { t } = useLanguage();
-
   const classroomCount = yscodeApps.filter((a) => a.category === '수업용').length;
   const workCount = yscodeApps.filter((a) => a.category === '업무용').length;
 
@@ -42,13 +39,10 @@ export default function FeaturedHighlights() {
             <span>Ecosystem Bento Grid</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight mb-4">
-            {t('경계를 넘어서는 교육 생태계', 'Educational Ecosystem Beyond Boundaries')}
+            경계를 넘어서는 교육 생태계
           </h2>
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-300 break-keep leading-relaxed">
-            {t(
-              `${yscodeApps.length}종 바이브코딩 개발 웹앱부터 100종 배움게임, 59종 수업 자료, 944종 연수 자료, 14권 출간 도서까지 한눈에 만나보세요.`,
-              `Explore ${yscodeApps.length} custom web apps, 100 learning games, 59 classroom materials, 944 training resources, and 14 books.`
-            )}
+            {yscodeApps.length}종 바이브코딩 개발 웹앱부터 100종 배움게임, 59종 수업 자료, 944종 연수 자료, 14권 출간 도서까지 한눈에 만나보세요.
           </p>
         </motion.div>
 

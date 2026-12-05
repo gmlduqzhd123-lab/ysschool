@@ -5,7 +5,7 @@ import { blogPosts } from '@/data/blogPosts';
 import BlogListSection from '@/components/blog/BlogListSection';
 
 export const metadata: Metadata = {
-  title: '교육 이야기·블로그 | 엽쌤스쿨',
+  title: '교육 이야기·블로그',
   description: '교육과 기술이 만나는 지점에서, 더 나은 교실을 위한 고민과 개발 기록을 나눕니다.',
   openGraph: {
     title: '교육 이야기·블로그 | 엽쌤스쿨',
@@ -22,7 +22,7 @@ export default function BlogIndex() {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex-grow pt-28 sm:pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">
+      <main id="main-content" className="flex-grow pt-28 sm:pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">
         {/* 상단 타이틀 섹션 */}
         <div className="mb-8 sm:mb-10 text-center sm:text-left">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 dark:bg-orange-400/10 text-orange-600 dark:text-orange-400 text-xs font-black uppercase tracking-wider mb-3">

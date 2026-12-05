@@ -11,7 +11,7 @@ import {
   deleteBlogPost,
   type CustomBlogPost,
 } from '@/lib/blogStorage';
-import PasswordConfirmModal from '@/components/blog/PasswordConfirmModal';
+import { useAdmin } from '@/components/AdminContext';
 import PostEditModal from '@/components/blog/PostEditModal';
 import {
   ArrowLeft,
@@ -27,14 +27,13 @@ import {
 export default function CustomBlogPostPage() {
   const params = useParams();
   const router = useRouter();
+  const { isAdmin } = useAdmin();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
 
   const [post, setPost] = useState<CustomBlogPost | null>(null);
   const [loading, setLoading] = useState(true);
 
   // 모달 상태
-  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-  const [passwordAction, setPasswordAction] = useState<'edit' | 'delete'>('edit');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -49,17 +48,11 @@ export default function CustomBlogPostPage() {
     return () => cancelAnimationFrame(frame);
   }, [id]);
 
-  // 비밀번호 인증 성공 시 핸들러
-  const handlePasswordSuccess = () => {
-    setIsPasswordModalOpen(false);
-    if (passwordAction === 'edit') {
-      setIsEditModalOpen(true);
-    } else if (passwordAction === 'delete') {
-      if (post && confirm('정말로 이 글을 삭제하시겠습니까?')) {
-        deleteBlogPost(post.slug || post.id);
-        alert('글이 성공적으로 삭제되었습니다.');
-        router.push('/blog');
-      }
+  const handleDelete = () => {
+    if (!isAdmin || !post) return;
+    if (confirm('정말로 이 글을 삭제하시겠습니까?')) {
+      deleteBlogPost(post.slug || post.id);
+      router.push('/blog');
     }
   };
 
@@ -112,8 +105,8 @@ export default function CustomBlogPostPage() {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex-grow pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto w-full">
-        {/* 상단 컨트롤 바: 뒤로가기 & 수정 & 삭제 */}
+      <main id="main-content" className="flex-grow pt-32 pb-24 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto w-full">
+        {/* 상단 컨트롤 바: 뒤로가기 & 공유 & 관리자 수정·삭제 */}
         <div className="flex items-center justify-between gap-3 mb-8 pb-4 border-b border-slate-200/80 dark:border-slate-800">
           <Link
             href="/blog"
@@ -134,31 +127,29 @@ export default function CustomBlogPostPage() {
               <span>{copied ? '복사됨' : '공유'}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setPasswordAction('edit');
-                setIsPasswordModalOpen(true);
-              }}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-xs font-bold text-blue-600 dark:text-sky-300 border border-blue-200/60 dark:border-blue-700/60 transition-colors cursor-pointer"
-              title="수정하기 (비밀번호: 1234)"
-            >
-              <Edit2 className="w-3.5 h-3.5" />
-              <span>수정</span>
-            </button>
+            {isAdmin && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(true)}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-xs font-bold text-blue-600 dark:text-sky-300 border border-blue-200/60 dark:border-blue-700/60 transition-colors cursor-pointer"
+                  title="수정하기"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                  <span>수정</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setPasswordAction('delete');
-                setIsPasswordModalOpen(true);
-              }}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/50 text-xs font-bold text-red-600 dark:text-red-300 border border-red-200/60 dark:border-red-700/60 transition-colors cursor-pointer"
-              title="삭제하기 (비밀번호: 1234)"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>삭제</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/50 text-xs font-bold text-red-600 dark:text-red-300 border border-red-200/60 dark:border-red-700/60 transition-colors cursor-pointer"
+                  title="삭제하기"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>삭제</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
 
@@ -258,40 +249,27 @@ export default function CustomBlogPostPage() {
             <span>모든 글 목록 보기</span>
           </Link>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setPasswordAction('edit');
-                setIsPasswordModalOpen(true);
-              }}
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors cursor-pointer"
-            >
-              수정 (1234)
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPasswordAction('delete');
-                setIsPasswordModalOpen(true);
-              }}
-              className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition-colors cursor-pointer"
-            >
-              삭제 (1234)
-            </button>
-          </div>
+          {isAdmin && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsEditModalOpen(true)}
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors cursor-pointer"
+              >
+                수정
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition-colors cursor-pointer"
+              >
+                삭제
+              </button>
+            </div>
+          )}
         </div>
       </main>
       <Footer />
-
-      {/* 비밀번호 확인 모달 (비밀번호: 1234) */}
-      <PasswordConfirmModal
-        isOpen={isPasswordModalOpen}
-        actionType={passwordAction}
-        postTitle={post.title}
-        onSuccess={handlePasswordSuccess}
-        onClose={() => setIsPasswordModalOpen(false)}
-      />
 
       {/* 글 수정 모달 */}
       <PostEditModal

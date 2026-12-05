@@ -58,7 +58,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
   const [volume, setVolumeState] = useState(DEFAULT_VOLUME);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // 1. 초기 볼륨 복원 및 오디오 요소 볼륨 동기화
+  // 1. 초기 볼륨 복원 및 오디오 요소 볼륨 동기화 (자동 재생 없이 클릭 시에만 재생해 초기 1.9MB 트래픽 및 교실 스피커 오출력 방지)
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const currentVol = getSavedOrInitialVolume();
@@ -68,56 +68,6 @@ export function BgmProvider({ children }: { children: ReactNode }) {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
-
-  // 2. 첫 접속 시 자동 재생 처리 (브라우저 Autoplay 보안 정책 완벽 대응)
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    // 현재 세션에서 사용자가 직접 일시정지한 적이 없다면 자동 재생
-    const isManuallyMuted = sessionStorage.getItem('ys_bgm_disabled') === 'true';
-    if (isManuallyMuted) return;
-
-    let hasStarted = false;
-
-    const tryAutoPlay = async () => {
-      if (hasStarted || !audio) return;
-      try {
-        const currentVol = getSavedOrInitialVolume();
-        audio.volume = toActualAudioVolume(currentVol);
-        await audio.play();
-        hasStarted = true;
-        setIsPlaying(true);
-        cleanupGestureListeners();
-      } catch {
-        // 브라우저 첫 사용자 제스처 대기
-      }
-    };
-
-    const handleFirstGesture = () => {
-      tryAutoPlay();
-    };
-
-    const cleanupGestureListeners = () => {
-      window.removeEventListener('pointerdown', handleFirstGesture);
-      window.removeEventListener('keydown', handleFirstGesture);
-      window.removeEventListener('touchstart', handleFirstGesture);
-      window.removeEventListener('scroll', handleFirstGesture);
-    };
-
-    // 즉시 자동 재생 시도 (정책 허용 환경 대응)
-    tryAutoPlay();
-
-    // 첫 인터랙션(화면 클릭/터치/스크롤/키입력) 시 즉시 자동 재생
-    window.addEventListener('pointerdown', handleFirstGesture, { once: true });
-    window.addEventListener('keydown', handleFirstGesture, { once: true });
-    window.addEventListener('touchstart', handleFirstGesture, { once: true });
-    window.addEventListener('scroll', handleFirstGesture, { once: true });
-
-    return () => {
-      cleanupGestureListeners();
-    };
   }, []);
 
   const setVolume = useCallback((val: number) => {
@@ -179,7 +129,7 @@ export function BgmProvider({ children }: { children: ReactNode }) {
         title: '엽쌤스쿨 배경음악',
       }}
     >
-      {/* 전역 지속 오디오 엘리먼트 (페이지 이동 시에도 끊김 없음) */}
+      {/* 전역 지속 오디오 엘리먼트 (사용자 클릭 시 온디맨드 로드·재생) */}
       <audio
         ref={(el) => {
           audioRef.current = el;
@@ -188,9 +138,8 @@ export function BgmProvider({ children }: { children: ReactNode }) {
           }
         }}
         src="/audio/bgm.mp3"
-        autoPlay
         loop
-        preload="auto"
+        preload="none"
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onEnded={() => setIsPlaying(false)}

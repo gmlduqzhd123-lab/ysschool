@@ -12,7 +12,7 @@ const sourceUrl = 'https://padlet.com/gmlduqzhd12/2026-xe2ch83qupo2ue1y';
 const description = '학교 비전 수립부터 교육공동체 설문, 시수 편제표 작성, 새학년 집중준비기간 운영까지! 2026학년도 학교교육과정 편성을 완벽하게 돕는 원스톱 실무 서식 & 교안 아카이브입니다.';
 
 export const metadata: Metadata = {
-  title: `${title} | 엽쌤스쿨`,
+  title,
   description,
   alternates: { canonical: '/training/school-curriculum-2026' },
 };
@@ -166,7 +166,7 @@ export default function SchoolCurriculumTrainingPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
       <Header />
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
+      <main id="main-content" className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
         <Link
           href="/training"
           className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-600 hover:text-brand-navy dark:text-slate-300 dark:hover:text-brand-sky"

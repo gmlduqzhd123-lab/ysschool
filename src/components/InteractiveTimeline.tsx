@@ -3,7 +3,6 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { BookOpen, Trophy, Mic, Code, GraduationCap, Lightbulb, Music, Newspaper } from 'lucide-react';
-import { useLanguage } from './LanguageContext';
 
 const milestones = [
   { year: '2017', icon: GraduationCap, title: '교직 시작', desc: '초등학교 교사로 첫 발을 내딛다', color: 'from-blue-500 to-cyan-500' },
@@ -18,7 +17,6 @@ const milestones = [
 ];
 
 export default function InteractiveTimeline() {
-  const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -39,10 +37,10 @@ export default function InteractiveTimeline() {
         >
           <h2 className="text-sm font-bold text-brand-orange uppercase tracking-wider mb-2">Journey</h2>
           <h3 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">
-            {t('교육 여정 타임라인', 'Education Journey Timeline')}
+            교육 여정 타임라인
           </h3>
           <p className="max-w-2xl mx-auto text-lg text-slate-600 dark:text-slate-300 break-keep">
-            {t('끊임없이 배우고 도전하는 엽쌤의 교육 여정을 따라가 보세요.', 'Follow YeopSsaem\'s journey of continuous learning and challenge.')}
+            끊임없이 배우고 도전하는 엽쌤의 교육 여정을 따라가 보세요.
           </p>
         </motion.div>
 

@@ -12,16 +12,14 @@ import {
   lecturesAndConsulting 
 } from '../data/cvData';
 import { Briefcase, Award, BookOpen, Presentation, Users, GraduationCap, Calendar } from 'lucide-react';
-import { useLanguage } from './LanguageContext';
 
 export default function CVSection() {
   const [activeTab, setActiveTab] = useState('career');
-  const { t } = useLanguage();
 
   const tabs = [
-    { id: 'career', label: t('주요 약력 및 표창', 'Career & Awards') },
-    { id: 'research', label: t('연구 및 공개수업', 'Research & Classes') },
-    { id: 'mentoring', label: t('학생지도 및 연수', 'Mentoring & Lectures') },
+    { id: 'career', label: '주요 약력 및 표창' },
+    { id: 'research', label: '연구 및 공개수업' },
+    { id: 'mentoring', label: '학생지도 및 연수' },
   ];
 
   // Extract year from career history item
@@ -46,18 +44,15 @@ export default function CVSection() {
         >
           <p className="text-sm font-bold text-brand-orange uppercase tracking-wider mb-2">CV & Activities</p>
           <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">
-            {t('주요 약력 및 활동', 'CV & Activities')}
+            주요 약력 및 활동
           </h2>
           <p className="max-w-2xl mx-auto text-lg text-slate-600 dark:text-slate-300 break-keep">
-            {t(
-              '아이들에게 더 넓은 세상을 보여주기 위해, 끊임없이 연구하고 실천해 온 치열한 교육의 발자취입니다.',
-              'A passionate journey of research and practice to show children a wider world.'
-            )}
+            아이들에게 더 넓은 세상을 보여주기 위해, 끊임없이 연구하고 실천해 온 치열한 교육의 발자취입니다.
           </p>
         </motion.div>
 
         {/* Category Tabs */}
-        <div role="tablist" aria-label={t('주요 약력 및 활동 카테고리', 'CV and activities categories')} className="flex flex-wrap justify-center gap-3 mb-16">
+        <div role="tablist" aria-label="주요 약력 및 활동 카테고리" className="flex flex-wrap justify-center gap-3 mb-16">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -100,7 +95,7 @@ export default function CVSection() {
                     <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400">
                       <Briefcase size={24} />
                     </div>
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{t('주요 약력', 'Career')}</h3>
+                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">주요 약력</h3>
                   </div>
                   <div className="relative ml-3 pl-6 space-y-4 mt-4 max-h-[600px] overflow-y-auto pr-4">
                     {/* Gradient timeline line */}
@@ -141,7 +136,7 @@ export default function CVSection() {
                     <div className="p-2 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg text-yellow-600 dark:text-yellow-400">
                       <Award size={24} />
                     </div>
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{t('표창 내역', 'Awards')}</h3>
+                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">표창 내역</h3>
                   </div>
                   <ul className="space-y-5 mt-8 max-h-[600px] overflow-y-auto pr-4">
                     {commendations.map((item, idx) => (
@@ -184,7 +179,7 @@ export default function CVSection() {
                     <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-600 dark:text-purple-400">
                       <BookOpen size={24} />
                     </div>
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{t('개인 연구 실적', 'Research')}</h3>
+                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">개인 연구 실적</h3>
                   </div>
                   <div className="space-y-4">
                     {researchAchievements.map((item, idx) => (
@@ -206,7 +201,7 @@ export default function CVSection() {
                     <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-600 dark:text-purple-400">
                       <BookOpen size={24} />
                     </div>
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{t('연구 학교 실적', 'School Research')}</h3>
+                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">연구 학교 실적</h3>
                   </div>
                   <div className="space-y-4">
                     {schoolResearch.map((item, idx) => (
@@ -224,7 +219,7 @@ export default function CVSection() {
                     <div className="p-2 bg-pink-100 dark:bg-pink-900/30 rounded-lg text-pink-600 dark:text-pink-400">
                       <GraduationCap size={24} />
                     </div>
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{t('공개 수업 및 교육 활동', 'Public Classes')}</h3>
+                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">공개 수업 및 교육 활동</h3>
                   </div>
                   <ul className="space-y-4">
                     {publicClasses.map((item, idx) => (
@@ -265,7 +260,7 @@ export default function CVSection() {
                     <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-600 dark:text-green-400">
                       <Users size={24} />
                     </div>
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{t('학생 지도 실적', 'Student Mentoring')}</h3>
+                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">학생 지도 실적</h3>
                   </div>
                   <ul className="space-y-4">
                     {studentMentoring.map((item, idx) => (
@@ -290,7 +285,7 @@ export default function CVSection() {
                     <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg text-orange-600 dark:text-orange-400">
                       <Presentation size={24} />
                     </div>
-                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{t('연수, 강의, 컨설팅', 'Lectures & Consulting')}</h3>
+                    <h3 className="text-2xl font-bold text-slate-900 dark:text-white">연수, 강의, 컨설팅</h3>
                   </div>
                   <ul className="space-y-4">
                     {lecturesAndConsulting.map((item, idx) => (

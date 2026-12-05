@@ -12,7 +12,7 @@ const sourceUrl = 'https://padlet.com/gmlduqzhd12/2026-ai-2-_-_-oo03v5bufuah2kf5
 const description = '수업에 바로 쓰는 디지털 도구 레시피! Padlet, Padlet TA, Canva를 활용한 2026년 전라남도교육청교육연수원 초등 2기 직무연수 통합 교안 및 실습 자료 모음입니다.';
 
 export const metadata: Metadata = {
-  title: `${title} | 엽쌤스쿨`,
+  title,
   description,
   alternates: { canonical: '/training/ai-lesson-design-2026' },
 };
@@ -199,7 +199,7 @@ export default function AiLessonDesignTrainingPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
       <Header />
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
+      <main id="main-content" className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
         <Link
           href="/training"
           className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-600 hover:text-brand-navy dark:text-slate-300 dark:hover:text-brand-sky"

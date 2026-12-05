@@ -366,7 +366,7 @@ export default function PlaygroundPage() {
       <Header />
 
       {/* Hero */}
-      <section className="relative pt-32 pb-12 sm:pt-36 sm:pb-16 overflow-hidden">
+      <section id="main-content" className="relative pt-32 pb-12 sm:pt-36 sm:pb-16 overflow-hidden">
         <div className="absolute top-0 left-1/3 w-60 h-60 bg-amber-300/20 rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-1/4 w-72 h-72 bg-sky-300/20 rounded-full blur-3xl" />
         <div className="relative max-w-4xl mx-auto px-4 text-center">

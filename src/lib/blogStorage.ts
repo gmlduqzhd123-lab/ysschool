@@ -1,7 +1,5 @@
 import type { BlogPost } from '@/data/blogPosts';
 
-export const BLOG_ADMIN_PASSWORD = '1234';
-
 export interface CustomBlogPost extends BlogPost {
   id: string;
   author?: string;
@@ -13,11 +11,6 @@ export interface CustomBlogPost extends BlogPost {
 const STORAGE_KEY_CUSTOM_POSTS = 'ysschool_custom_blog_posts';
 const STORAGE_KEY_DELETED_SLUGS = 'ysschool_deleted_blog_slugs';
 const STORAGE_KEY_EDITED_POSTS = 'ysschool_edited_blog_posts';
-
-// 비밀번호 검증 헬퍼 (기본 비밀번호: 1234)
-export function verifyBlogActionPassword(inputPassword: string): boolean {
-  return inputPassword.trim() === BLOG_ADMIN_PASSWORD;
-}
 
 // 1. 커스텀 작성 글 목록 가져오기
 export function getStoredCustomPosts(): CustomBlogPost[] {

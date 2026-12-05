@@ -23,7 +23,8 @@ import {
   deleteBlogPost,
   type CustomBlogPost,
 } from '@/lib/blogStorage';
-import PasswordConfirmModal from './PasswordConfirmModal';
+import { useAdmin } from '@/components/AdminContext';
+import AdminGateButton from '@/components/AdminGateButton';
 import PostEditModal from './PostEditModal';
 
 interface BlogListSectionProps {
@@ -41,6 +42,7 @@ const CATEGORY_COLORS: Record<string, { bg: string; text: string; border: string
 };
 
 export default function BlogListSection({ posts: initialPosts }: BlogListSectionProps) {
+  const { isAdmin } = useAdmin();
   const [allPosts, setAllPosts] = useState<CustomBlogPost[]>(() =>
     initialPosts.map((p) => ({ ...p, id: p.slug, content: p.description, isCustom: false }))
   );
@@ -51,10 +53,6 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
   // 모달 제어 상태
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [targetPostForEdit, setTargetPostForEdit] = useState<CustomBlogPost | null>(null);
-
-  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-  const [passwordActionType, setPasswordActionType] = useState<'edit' | 'delete'>('edit');
-  const [targetPostForPassword, setTargetPostForPassword] = useState<CustomBlogPost | null>(null);
 
   // 로컬스토리지에서 글 목록 병합 (새 글, 수정된 글, 삭제된 글 동기화)
   const refreshPosts = useCallback(() => {
@@ -93,44 +91,29 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
   const featuredPost = isDefaultView ? allPosts[0] : null;
   const regularPosts = isDefaultView ? allPosts.slice(1) : filteredPosts;
 
-  // 글 작성 버튼 클릭 (비밀번호 없이 누구나 작성 가능)
+  // 글 작성 버튼 클릭 (관리자 로그인 후 실행)
   const handleOpenCreateModal = () => {
     setTargetPostForEdit(null);
     setIsEditModalOpen(true);
   };
 
-  // 글 수정 버튼 클릭 (비밀번호 1234 인증 필요)
+  // 글 수정 버튼 클릭 (관리자 전용)
   const handleRequestEdit = (post: CustomBlogPost, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setTargetPostForPassword(post);
-    setPasswordActionType('edit');
-    setIsPasswordModalOpen(true);
+    if (!isAdmin) return;
+    setTargetPostForEdit(post);
+    setIsEditModalOpen(true);
   };
 
-  // 글 삭제 버튼 클릭 (비밀번호 1234 인증 필요)
+  // 글 삭제 버튼 클릭 (관리자 전용)
   const handleRequestDelete = (post: CustomBlogPost, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setTargetPostForPassword(post);
-    setPasswordActionType('delete');
-    setIsPasswordModalOpen(true);
-  };
-
-  // 비밀번호(1234) 검증 성공 시 처리
-  const handlePasswordSuccess = () => {
-    setIsPasswordModalOpen(false);
-    if (!targetPostForPassword) return;
-
-    if (passwordActionType === 'edit') {
-      setTargetPostForEdit(targetPostForPassword);
-      setIsEditModalOpen(true);
-    } else if (passwordActionType === 'delete') {
-      if (confirm(`'${targetPostForPassword.title}' 글을 정말 삭제하시겠습니까?`)) {
-        deleteBlogPost(targetPostForPassword.slug || targetPostForPassword.id);
-        refreshPosts();
-        alert('글이 성공적으로 삭제되었습니다.');
-      }
+    if (!isAdmin) return;
+    if (confirm(`'${post.title}' 글을 정말 삭제하시겠습니까?`)) {
+      deleteBlogPost(post.slug || post.id);
+      refreshPosts();
     }
   };
 
@@ -150,17 +133,19 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
 
   return (
     <div className="space-y-8">
-      {/* 1. 컨트롤 패널: 새 글 작성 버튼 & 검색창 & 뷰 모드 토글 */}
+      {/* 1. 컨트롤 패널: 검색창 & 뷰 모드 토글 & 관리자 글 작성 */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-slate-50 dark:bg-slate-800/60 p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs">
-        {/* 새 글 작성하기 버튼 */}
-        <button
-          type="button"
-          onClick={handleOpenCreateModal}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-blue-500/20 active:scale-95 transition-all cursor-pointer shrink-0"
-        >
-          <PlusCircle className="w-4 h-4" />
-          <span>새 글 작성하기</span>
-        </button>
+        {/* 관리자 글 작성 버튼 (관리자 인증 통합) */}
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={handleOpenCreateModal}
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-blue-500/20 active:scale-95 transition-all cursor-pointer shrink-0"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>새 글 작성하기</span>
+          </button>
+        )}
 
         {/* 검색 인풋 */}
         <div className="relative flex-1">
@@ -251,27 +236,29 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
               <Sparkles className="w-4 h-4 fill-current" />
               <span>최신 추천 이야기</span>
             </div>
-            {/* 수정 / 삭제 관리 버튼 */}
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={(e) => handleRequestEdit(featuredPost, e)}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
-                title="글 수정 (비밀번호: 1234)"
-              >
-                <Edit2 className="w-3 h-3" />
-                <span>수정</span>
-              </button>
-              <button
-                type="button"
-                onClick={(e) => handleRequestDelete(featuredPost, e)}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
-                title="글 삭제 (비밀번호: 1234)"
-              >
-                <Trash2 className="w-3 h-3" />
-                <span>삭제</span>
-              </button>
-            </div>
+            {/* 수정 / 삭제 관리 버튼 (관리자 전용) */}
+            {isAdmin && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={(e) => handleRequestEdit(featuredPost, e)}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
+                  title="글 수정"
+                >
+                  <Edit2 className="w-3 h-3" />
+                  <span>수정</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => handleRequestDelete(featuredPost, e)}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-red-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 transition-colors cursor-pointer"
+                  title="글 삭제"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>삭제</span>
+                </button>
+              </div>
+            )}
           </div>
 
           <Link href={getPostUrl(featuredPost)} className="block group">
@@ -340,9 +327,12 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
             </span>
           </div>
 
-          <p className="text-[11px] text-slate-400 dark:text-slate-500">
-            수정·삭제 비밀번호: <strong className="font-mono text-slate-600 dark:text-slate-300">1234</strong>
-          </p>
+          <AdminGateButton
+            label={isAdmin ? '관리자 글쓰기' : '관리자'}
+            onAuthorized={handleOpenCreateModal}
+            compact
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          />
         </div>
 
         {filteredPosts.length === 0 ? (
@@ -365,13 +355,15 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
               >
                 전체 글 보기
               </button>
-              <button
-                type="button"
-                onClick={handleOpenCreateModal}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors cursor-pointer"
-              >
-                + 새 글 작성하기
-              </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={handleOpenCreateModal}
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors cursor-pointer"
+                >
+                  + 새 글 작성하기
+                </button>
+              )}
             </div>
           </div>
         ) : viewMode === 'grid' ? (
@@ -384,44 +376,51 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
                 border: 'border-slate-200',
               };
               return (
-                <Link key={post.slug || post.id} href={getPostUrl(post)} className="block group h-full">
-                  <article className="p-5 sm:p-6 h-full flex flex-col justify-between bg-white dark:bg-slate-800/80 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-700/80 hover:border-blue-500/50 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 relative">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold border ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}
-                          >
-                            {post.category}
+                <article
+                  key={post.slug || post.id}
+                  className="group relative p-5 sm:p-6 h-full flex flex-col justify-between bg-white dark:bg-slate-800/80 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-700/80 hover:border-blue-500/50 hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold border ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}
+                        >
+                          {post.category}
+                        </span>
+                        {post.isCustom && (
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                            직접 작성
                           </span>
-                          {post.isCustom && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                              직접 작성
-                            </span>
-                          )}
-                        </div>
+                        )}
+                      </div>
 
-                        {/* 수정 / 삭제 관리 버튼 */}
-                        <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
+                      {/* 수정 / 삭제 관리 버튼 (관리자 전용, Link 외부 배치) */}
+                      {isAdmin && (
+                        <div className="relative z-10 flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
                           <button
                             type="button"
                             onClick={(e) => handleRequestEdit(post, e)}
-                            className="p-1 rounded-md hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-400 hover:text-blue-600 dark:hover:text-sky-300 transition-colors"
-                            title="수정 (비밀번호: 1234)"
+                            className="p-1 rounded-md hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-400 hover:text-blue-600 dark:hover:text-sky-300 transition-colors cursor-pointer"
+                            title="수정"
+                            aria-label="글 수정"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"
                             onClick={(e) => handleRequestDelete(post, e)}
-                            className="p-1 rounded-md hover:bg-red-50 dark:hover:bg-slate-700 text-slate-400 hover:text-red-500 transition-colors"
-                            title="삭제 (비밀번호: 1234)"
+                            className="p-1 rounded-md hover:bg-red-50 dark:hover:bg-slate-700 text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
+                            title="삭제"
+                            aria-label="글 삭제"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
-                      </div>
+                      )}
+                    </div>
 
+                    <Link href={getPostUrl(post)} className="block">
                       <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mb-2.5 group-hover:text-blue-600 dark:group-hover:text-sky-400 transition-colors line-clamp-2 tracking-tight">
                         {post.title}
                       </h2>
@@ -429,26 +428,29 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
                       <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
                         {post.description}
                       </p>
-                    </div>
+                    </Link>
+                  </div>
 
-                    <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400">
-                      <div className="flex items-center gap-2 text-[11px]">
-                        <span>{post.date}</span>
-                        <span>·</span>
-                        <span>{post.readTime}</span>
-                        {post.author && (
-                          <>
-                            <span>·</span>
-                            <span>{post.author}</span>
-                          </>
-                        )}
-                      </div>
-                      <span className="flex items-center gap-1 text-blue-600 dark:text-sky-400 font-extrabold group-hover:translate-x-1 transition-transform">
-                        읽기 <ArrowRight className="w-3.5 h-3.5" />
-                      </span>
+                  <Link
+                    href={getPostUrl(post)}
+                    className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400"
+                  >
+                    <div className="flex items-center gap-2 text-[11px]">
+                      <span>{post.date}</span>
+                      <span>·</span>
+                      <span>{post.readTime}</span>
+                      {post.author && (
+                        <>
+                          <span>·</span>
+                          <span>{post.author}</span>
+                        </>
+                      )}
                     </div>
-                  </article>
-                </Link>
+                    <span className="flex items-center gap-1 text-blue-600 dark:text-sky-400 font-extrabold group-hover:translate-x-1 transition-transform">
+                      읽기 <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </Link>
+                </article>
               );
             })}
           </div>
@@ -492,25 +494,29 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
                     <span>·</span>
                     <span>{post.readTime}</span>
 
-                    {/* 수정 / 삭제 버튼 */}
-                    <div className="flex items-center gap-1 border-l border-slate-200 dark:border-slate-700 pl-2">
-                      <button
-                        type="button"
-                        onClick={(e) => handleRequestEdit(post, e)}
-                        className="p-1 rounded-md hover:bg-blue-100 dark:hover:bg-slate-700 text-slate-400 hover:text-blue-600 transition-colors"
-                        title="수정 (비밀번호: 1234)"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => handleRequestDelete(post, e)}
-                        className="p-1 rounded-md hover:bg-red-100 dark:hover:bg-slate-700 text-slate-400 hover:text-red-500 transition-colors"
-                        title="삭제 (비밀번호: 1234)"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    {/* 수정 / 삭제 버튼 (관리자 전용) */}
+                    {isAdmin && (
+                      <div className="flex items-center gap-1 border-l border-slate-200 dark:border-slate-700 pl-2">
+                        <button
+                          type="button"
+                          onClick={(e) => handleRequestEdit(post, e)}
+                          className="p-1 rounded-md hover:bg-blue-100 dark:hover:bg-slate-700 text-slate-400 hover:text-blue-600 transition-colors cursor-pointer"
+                          title="수정"
+                          aria-label="글 수정"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => handleRequestDelete(post, e)}
+                          className="p-1 rounded-md hover:bg-red-100 dark:hover:bg-slate-700 text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
+                          title="삭제"
+                          aria-label="글 삭제"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
 
                     <Link href={getPostUrl(post)} className="p-1 hover:text-blue-600 transition-colors">
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-all" />
@@ -522,15 +528,6 @@ export default function BlogListSection({ posts: initialPosts }: BlogListSection
           </div>
         )}
       </div>
-
-      {/* 비밀번호 확인 모달 (비밀번호 1234) */}
-      <PasswordConfirmModal
-        isOpen={isPasswordModalOpen}
-        actionType={passwordActionType}
-        postTitle={targetPostForPassword?.title || ''}
-        onSuccess={handlePasswordSuccess}
-        onClose={() => setIsPasswordModalOpen(false)}
-      />
 
       {/* 글 작성/수정 모달 */}
       <PostEditModal

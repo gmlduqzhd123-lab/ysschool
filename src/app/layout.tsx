@@ -5,7 +5,6 @@ import "./globals.css";
 import ScrollProgressBar from "@/components/ScrollProgressBar";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 import ScrollToTopOnMount from "@/components/ScrollToTopOnMount";
-import { LanguageProvider } from "@/components/LanguageContext";
 import { BgmProvider } from "@/components/BgmContext";
 import SplashScreen from "@/components/SplashScreen";
 import SearchModal from "@/components/SearchModal";
@@ -32,9 +31,6 @@ export const metadata: Metadata = {
   description:
     "교육, 개발, 그리고 집필까지. 끝없이 도전하는 에듀테크 크리에이터 엽쌤의 모든 것.",
   manifest: "/manifest.json",
-  alternates: {
-    canonical: "/",
-  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -73,6 +69,39 @@ export const viewport: Viewport = {
   themeColor: "#1E3A8A",
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://ysschool.vercel.app/#website",
+      url: "https://ysschool.vercel.app",
+      name: "엽쌤스쿨",
+      description:
+        "교육, 개발, 그리고 집필까지. 끝없이 도전하는 에듀테크 크리에이터 엽쌤의 교실 웹앱·수업 자료·연수 아카이브.",
+      inLanguage: "ko-KR",
+    },
+    {
+      "@type": "Person",
+      "@id": "https://ysschool.vercel.app/#person",
+      name: "김희엽 (엽쌤)",
+      alternateName: "엽쌤",
+      jobTitle: "초등학교 교사 · 에듀테크 크리에이터 · 작가",
+      url: "https://ysschool.vercel.app",
+      email: "mailto:gmlduqzhd@naver.com",
+      sameAs: [
+        "https://www.youtube.com/@yeopssam",
+        "https://www.youtube.com/@acaraca_a",
+        "https://youtube.com/@acappellaakaraka",
+        "https://indischool.com/@user359088",
+        "https://gmlduqzhd123-lab.github.io/YScode/",
+      ],
+    },
+  ],
+};
+
+const themeInitScript = `(function(){try{localStorage.removeItem('lang');var s=localStorage.getItem('theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -81,10 +110,15 @@ export default function RootLayout({
   return (
     <html lang="ko" className="scroll-smooth overflow-x-hidden max-w-[100vw] w-full" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body
@@ -92,24 +126,28 @@ export default function RootLayout({
       >
         {/* 📲 앱 설치 도우미: 바로 설치 또는 기기별 설치 방법 안내 (InstallAppButton이 사용) */}
         <Script src="/ys-install.js" strategy="afterInteractive" />
-        <LanguageProvider>
-          <BgmProvider>
-            <AdminProvider>
-              <NewsBanner />
-              <OfflinePwaManager />
-              <SplashScreen />
-              <OnboardingTour />
-              <ScrollToTopOnMount />
-              <ScrollProgressBar />
-              <SearchModal />
-              {children}
-              <ClassroomFloatingHUD />
-              <ScrollToTopButton />
-              <MobileBottomNav />
-              <ChatBot />
-            </AdminProvider>
-          </BgmProvider>
-        </LanguageProvider>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[300] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-brand-navy focus:text-white focus:font-bold focus:text-sm focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-sky"
+        >
+          본문 바로가기
+        </a>
+        <BgmProvider>
+          <AdminProvider>
+            <NewsBanner />
+            <OfflinePwaManager />
+            <SplashScreen />
+            <OnboardingTour />
+            <ScrollToTopOnMount />
+            <ScrollProgressBar />
+            <SearchModal />
+            {children}
+            <ClassroomFloatingHUD />
+            <ScrollToTopButton />
+            <MobileBottomNav />
+            <ChatBot />
+          </AdminProvider>
+        </BgmProvider>
       </body>
     </html>
   );
