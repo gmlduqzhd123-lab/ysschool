@@ -108,7 +108,7 @@ async function loadDynamicSearchItems(): Promise<SearchItem[]> {
     items.push({
       title: mat.title,
       category: '수업자료',
-      href: `/materials#${mat.id}`,
+      href: `/materials?q=${encodeURIComponent(mat.title)}`,
       description: mat.description,
       tags: [mat.subject, mat.grade, mat.badge].filter(Boolean) as string[],
       fileType: mat.fileType,
@@ -120,7 +120,7 @@ async function loadDynamicSearchItems(): Promise<SearchItem[]> {
     items.push({
       title: train.title,
       category: '연수자료',
-      href: `/training#${train.id}`,
+      href: `/training?q=${encodeURIComponent(train.title)}`,
       description: train.description,
       date: train.date,
       externalUrl: train.link || train.fileUrl,

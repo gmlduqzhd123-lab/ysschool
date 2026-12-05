@@ -412,6 +412,7 @@ export default function PromptPlaygroundSection({
               <Link
                 href="/playground"
                 target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-slate-900 font-extrabold text-sm hover:bg-amber-50 transition-all shadow-lg active:scale-95 cursor-pointer"
               >
                 <Maximize2 className="w-4 h-4 text-orange-600" />
@@ -463,6 +464,15 @@ export default function PromptPlaygroundSection({
                   <RotateCcw className="w-4 h-4" />
                   <span>처음부터 다시 도전하기</span>
                 </button>
+                {!showHeroHeader && (
+                  <Link
+                    href="/showcase"
+                    className="flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm sm:text-base px-6 py-3 rounded-2xl transition-colors"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>에듀테크 쇼케이스 보러가기</span>
+                  </Link>
+                )}
               </div>
             </motion.div>
           ) : (

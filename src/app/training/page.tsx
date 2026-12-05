@@ -77,13 +77,25 @@ function readJsonArray<T>(key: string): T[] {
 }
 
 
-// Follows ?category= on every client navigation (e.g. header dropdown links while already on /training).
-function CategoryFromUrl({ onChange }: { onChange: (category: string) => void }) {
+// Follows ?category= and ?q= on every client navigation (e.g. header dropdown or SearchModal deep links).
+function UrlParamsSync({
+  onCategory,
+  onQuery,
+}: {
+  onCategory: (category: string) => void;
+  onQuery: (query: string) => void;
+}) {
   const searchParams = useSearchParams();
   const cat = searchParams.get('category');
+  const q = searchParams.get('q');
   useEffect(() => {
-    onChange(cat && (categories as readonly string[]).includes(cat) ? cat : '전체');
-  }, [cat, onChange]);
+    if (q) {
+      onCategory('전체');
+      onQuery(q);
+    } else if (cat !== null) {
+      onCategory((categories as readonly string[]).includes(cat) ? cat : '전체');
+    }
+  }, [cat, q, onCategory, onQuery]);
   return null;
 }
 
@@ -560,7 +572,7 @@ export default function TrainingPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <Suspense fallback={null}>
-        <CategoryFromUrl onChange={setSelectedCategory} />
+        <UrlParamsSync onCategory={setSelectedCategory} onQuery={setSearchQuery} />
       </Suspense>
       {/* Header */}
       <Header />

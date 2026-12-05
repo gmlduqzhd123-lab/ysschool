@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     url: "https://ysschool.vercel.app",
     images: [
       {
-        url: "/images/profile_hero.jpg",
+        url: "/images/og-ysschool.jpg",
         width: 1200,
         height: 630,
         alt: "엽쌤스쿨 - 경계를 넘어서는 교육",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     title: "엽쌤스쿨 | 경계를 넘어서는 교육",
     description:
       "교육, 개발, 그리고 집필까지. 끝없이 도전하는 에듀테크 크리에이터 엽쌤의 모든 것.",
-    images: ["/images/profile_hero.jpg"],
+    images: ["/images/og-ysschool.jpg"],
   },
   icons: {
     apple: "/icons/icon-192x192.png",
@@ -109,7 +109,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className="scroll-smooth overflow-x-hidden max-w-[100vw] w-full" suppressHydrationWarning>
+    <html lang="ko" className="scroll-smooth overflow-x-clip max-w-[100vw] w-full" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
@@ -123,7 +123,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistMono.variable} antialiased overflow-x-hidden max-w-[100vw] w-full`}
+        className={`${geistMono.variable} antialiased overflow-x-clip max-w-[100vw] w-full`}
       >
         {/* 📲 앱 설치 도우미: 바로 설치 또는 기기별 설치 방법 안내 (InstallAppButton이 사용) */}
         <Script src="/ys-install.js" strategy="afterInteractive" />

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, Filter, Download, ExternalLink, Tag,
@@ -13,9 +14,25 @@ import { formatDisplayTitle, formatDisplayDesc } from '@/lib/formatResourceText'
 
 const categories = ['전체', '국어·독서', '인문·토론', '에듀테크·AI', '예체능·통합', '학급·프로젝트'] as const;
 
+function QueryFromUrl({ onQuery }: { onQuery: (q: string) => void }) {
+  const searchParams = useSearchParams();
+  const q = searchParams.get('q');
+  useEffect(() => {
+    if (q !== null) {
+      onQuery(q);
+    }
+  }, [q, onQuery]);
+  return null;
+}
+
 export default function TeachingMaterialsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('전체');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const handleQueryFromUrl = useCallback((q: string) => {
+    setSelectedCategory('전체');
+    setSearchQuery(q);
+  }, []);
 
   const filtered = teachingMaterialsData.filter((item) => {
     const matchCat = selectedCategory === '전체' || item.subject === selectedCategory;
@@ -53,6 +70,9 @@ export default function TeachingMaterialsPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
+      <Suspense fallback={null}>
+        <QueryFromUrl onQuery={handleQueryFromUrl} />
+      </Suspense>
       <Header />
 
       {/* Hero Banner */}
@@ -167,6 +187,7 @@ export default function TeachingMaterialsPage() {
                 return (
                   <motion.div
                     key={item.id}
+                    id={`material-${item.id}`}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: idx * 0.04, duration: 0.3 }}

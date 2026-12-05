@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { MessageCircle, ChevronLeft, ChevronRight, Star, Pause, Play } from 'lucide-react';
 import LocalGuestbook from './LocalGuestbook';
 
 interface Testimonial {
@@ -245,15 +245,29 @@ const testimonials: Testimonial[] = [
 
 export default function TestimonialsSection() {
   const [currentIdx, setCurrentIdx] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isHovering, setIsHovering] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const nextSlide = () => setCurrentIdx((prev) => (prev + 1) % testimonials.length);
   const prevSlide = () => setCurrentIdx((prev) => (prev - 1 + testimonials.length) % testimonials.length);
 
-  // Auto slide — reset timer on manual interaction
+  // OS 동작 줄이기(prefers-reduced-motion) 감지
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setPrefersReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+
+  // Auto slide — hover/focus/manual pause/reduced-motion 시 일시정지
   const [autoKey, setAutoKey] = useState(0);
   useEffect(() => {
+    if (isPaused || isHovering || prefersReducedMotion) return;
     const timer = setInterval(nextSlide, 5000);
     return () => clearInterval(timer);
-  }, [autoKey]);
+  }, [autoKey, isPaused, isHovering, prefersReducedMotion]);
 
   return (
     <section id="testimonials" className="py-24 bg-white dark:bg-slate-900 relative overflow-hidden">
@@ -279,7 +293,13 @@ export default function TestimonialsSection() {
         </motion.div>
 
         {/* Testimonials Carousel */}
-        <div className="relative max-w-3xl mx-auto mb-16">
+        <div
+          className="relative max-w-3xl mx-auto mb-16"
+          onMouseEnter={() => setIsHovering(true)}
+          onMouseLeave={() => setIsHovering(false)}
+          onFocusCapture={() => setIsHovering(true)}
+          onBlurCapture={() => setIsHovering(false)}
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={currentIdx}
@@ -325,11 +345,13 @@ export default function TestimonialsSection() {
             <ChevronRight className="w-5 h-5 text-slate-600 dark:text-slate-300" />
           </button>
 
-          {/* Page indicator */}
+          {/* Page indicator & Auto-play toggle */}
           <div className="flex items-center justify-center gap-3 mt-6">
             <button
+              type="button"
               onClick={() => { setCurrentIdx(Math.max(0, currentIdx - 1)); setAutoKey(k => k + 1); }}
               disabled={currentIdx === 0}
+              aria-label="이전 후기 페이지"
               className="text-xs text-slate-400 dark:text-slate-500 hover:text-brand-navy dark:hover:text-brand-sky disabled:opacity-30 cursor-pointer disabled:cursor-default transition-colors"
             >
               ◀
@@ -338,11 +360,32 @@ export default function TestimonialsSection() {
               {currentIdx + 1} <span className="text-slate-400 dark:text-slate-500 font-normal">/ {testimonials.length}</span>
             </span>
             <button
+              type="button"
               onClick={() => { setCurrentIdx(Math.min(testimonials.length - 1, currentIdx + 1)); setAutoKey(k => k + 1); }}
               disabled={currentIdx === testimonials.length - 1}
+              aria-label="다음 후기 페이지"
               className="text-xs text-slate-400 dark:text-slate-500 hover:text-brand-navy dark:hover:text-brand-sky disabled:opacity-30 cursor-pointer disabled:cursor-default transition-colors"
             >
               ▶
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsPaused((p) => !p)}
+              aria-label={isPaused ? '후기 자동 전환 재생' : '후기 자동 전환 일시정지'}
+              title={isPaused ? '자동 전환 재생' : '자동 전환 일시정지'}
+              className="ml-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 hover:text-brand-navy dark:hover:text-brand-sky text-xs font-semibold transition-colors cursor-pointer"
+            >
+              {isPaused || prefersReducedMotion ? (
+                <>
+                  <Play className="w-3 h-3" aria-hidden="true" />
+                  <span>재생</span>
+                </>
+              ) : (
+                <>
+                  <Pause className="w-3 h-3" aria-hidden="true" />
+                  <span>일시정지</span>
+                </>
+              )}
             </button>
           </div>
         </div>
