@@ -8,7 +8,7 @@ import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: '프로필 & 발자취',
-  description: '교육 여정, 주요 약력, 수상 내역, 출간 도서, 아카펠라 공연 등 엽쌤의 활동 기록을 한눈에 확인하세요.',
+  description: 'INAI 국제 AI 어워즈 은상, 수업혁신사례연구대회 전국 2등급, AI 중점학교 주무, 여수한려초 수영부 감독 및 STEP 연구, 출간 도서 14권, 아카라카 공연 등 김희엽(엽쌤)의 전체 발자취입니다.',
   alternates: {
     canonical: '/portfolio',
   },

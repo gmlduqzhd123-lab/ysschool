@@ -52,11 +52,11 @@ export default function StatsSection() {
   }, []);
 
   const stats = [
-    { label: '수업 자료', value: 100, suffix: '개+', delay: 0.1 },
-    { label: '공연 횟수', value: 30, suffix: '회+', delay: 0.2 },
-    { label: '개발한 웹/앱', value: yscodeApps.length, suffix: '개+', delay: 0.3 },
-    { label: '지도한 학생', value: 300, suffix: '명+', delay: 0.4 },
-    { label: '강의 및 컨설팅', value: 80, suffix: '회+', delay: 0.5 },
+    { label: '교과 배움게임', value: 100, suffix: '종', delay: 0.1 },
+    { label: '연수·수업 자료', value: 1000, suffix: '종+', delay: 0.2 },
+    { label: '개발 웹앱', value: yscodeApps.length, suffix: '종', delay: 0.3 },
+    { label: '아카펠라 무대', value: 85, suffix: '회+', delay: 0.4 },
+    { label: '강연·공연 누적', value: 112, suffix: '회', delay: 0.5 },
   ];
 
   return (

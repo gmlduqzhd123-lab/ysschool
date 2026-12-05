@@ -15,9 +15,11 @@ const philosophyTags = [
   '#독서인문교육',
   '#글로-CAL',
   '#AI·디지털 선도',
+  '#바이브코딩',
   '#학생 저자 양성',
   '#발명영재교육',
-  '#에듀테크 크리에이터',
+  '#수영부 데이터 지도',
+  '#아카펠라 아카라카',
 ];
 
 export default function AboutSection() {
@@ -38,7 +40,7 @@ export default function AboutSection() {
             아이들의 가능성을 세상과 연결합니다.
           </h3>
           <p className="max-w-2xl mx-auto text-lg text-slate-600 dark:text-slate-300 break-keep mb-8">
-            교실이라는 공간을 넘어 독서인문, AI·디지털, 발명영재교육, 예술(아카펠라) 등 다양한 영역을 융합하여 미래 인재를 양성하는 현직 초등 교사이자 교육 크리에이터입니다.
+            교실이라는 공간을 넘어 독서인문, AI·디지털, 바이브코딩 웹앱 개발, 발명영재교육, 데이터 기반 수영부 지도, 아카펠라 예술까지 다양한 영역을 융합하는 현직 초등 교사이자 교육 크리에이터입니다.
           </p>
           <div className="flex flex-wrap justify-center gap-2 max-w-3xl mx-auto">
             {philosophyTags.map((tag) => (

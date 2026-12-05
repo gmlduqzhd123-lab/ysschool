@@ -61,7 +61,7 @@ async function loadDynamicSearchItems(): Promise<SearchItem[]> {
     { trainingData },
     { teachingMaterialsData },
     { learningGamesData },
-    { acappellaData },
+    { acappellaData, researchAchievements, schoolResearch, swimmingTeamData },
     { blogPosts },
     { publicationsData, awardsData },
     { libraryData },
@@ -211,6 +211,37 @@ async function loadDynamicSearchItems(): Promise<SearchItem[]> {
         studentLoginLabels[tool.studentLogin],
       ],
     });
+  });
+
+  // 개인 연구 · 연구학교 · 수영부 지도 실적 인덱싱
+  researchAchievements.forEach((res) => {
+    items.push({
+      title: res.title,
+      category: 'CV',
+      href: '/portfolio#cv-research',
+      description: res.description,
+      tags: ['연구대회', '연구 실적', 'CV', res.badge].filter(Boolean) as string[],
+    });
+  });
+
+  schoolResearch.forEach((sr) => {
+    items.push({
+      title: sr.title,
+      category: 'CV',
+      href: '/portfolio#cv-research',
+      description: sr.description,
+      externalUrl: sr.link,
+      tags: ['연구학교', '선도학교', 'AI 중점학교', '글로-CAL'],
+    });
+  });
+
+  items.push({
+    title: swimmingTeamData.roleTitle,
+    category: 'CV',
+    href: '/portfolio#cv-swimming',
+    description: `${swimmingTeamData.stats[0].value} · ${swimmingTeamData.stats[2].value} · STEP 데이터 기반 맞춤 지도 연구`,
+    externalUrl: swimmingTeamData.appUrl,
+    tags: ['수영부', '감독교사', 'Hallyoswim', 'STEP', '전국소년체전', '대회신기록'],
   });
 
   cachedDynamicItems = items;
@@ -421,6 +452,7 @@ export default function SearchModal() {
     '저서': { bg: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300', icon: <Book className="w-3.5 h-3.5" /> },
     '섹션': { bg: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300', icon: <Sparkles className="w-3.5 h-3.5" /> },
     '아카이브': { bg: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300', icon: <Music className="w-3.5 h-3.5" /> },
+    'CV': { bg: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300', icon: <FileText className="w-3.5 h-3.5" /> },
   };
 
   const categories = ['전체', '웹앱', '배움게임', '에듀테크', '수업자료', '연수자료', '블로그', '저서', '섹션'];

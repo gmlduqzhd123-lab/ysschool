@@ -98,17 +98,17 @@ export const navLinks: NavItem[] = [
 export const skillsData = [
   {
     title: 'Top-tier Educator',
-    description: '수업혁신사례연구대회 전국 2등급(교육부장관표창) 및 전남교육청 우수강사, 수많은 컨설팅과 연수를 진행하는 현직 초등 교사입니다.',
+    description: '수업혁신사례연구대회 전국 2등급(교육부장관표창), 전남교육연수원 우수강사, 예스24 2년 연속 지도교사상을 수상했으며, 여수한려초 수영부 감독교사로 데이터 기반 STEP 맞춤 지도까지 실천하는 현직 초등 교사입니다.',
     icon: 'GraduationCap',
   },
   {
     title: 'Edutech & AI Leader',
-    description: 'AI 중점학교 및 디지털 선도학교 주무를 맡고 있으며, AIDT 강사 및 에듀테크 현장 지원단으로 미래 교육을 이끌고 있습니다.',
+    description: 'AI 중점학교·AI 디지털 활용 선도학교 주무, AI·디지털 역량 교육주간 집필진, INAI International AI Awards 은상 수상자이자 47종 웹앱과 100종 배움게임을 직접 개발한 에듀테크 리더입니다.',
     icon: 'Laptop',
   },
   {
     title: 'Author & Creator',
-    description: '고학년 독서인문교육, 독서미션으로 끝장내기 및 부크크(Bookk) 학생 출판 프로젝트 등 총 14권의 책을 집필·지도한 작가이며, 전남초등아카펠라연구회 아카라카 바리톤, 테너, 보컬퍼커션으로도 활동하는 교육 크리에이터입니다.',
+    description: '단독 저서·에세이 3권, 학교 연구보고서 1권, 학생 작품집 10권 등 총 14권을 출간·지도한 작가이며, 전남초등아카펠라교육연구회 아카라카로 85회 이상 무대에 선 교육 크리에이터입니다.',
     icon: 'PenTool',
   },
 ];
@@ -177,7 +177,7 @@ export const awardsData: AwardItem[] = [
   {
     id: 12,
     title: '제6회 동북아역사재단 교양총서 독후감 공모전 장려상',
-    subtitle: '성인부 · 동북아역사재단 이사장',
+    subtitle: '성인부 · 동북아역사재단 이사장 · 대상 도서 『학교는 늘었지만』',
     date: '2026. 09. 22.',
     image: '/images/awards/award_12.webp',
   },

@@ -356,7 +356,7 @@ export default function FeaturedHighlights() {
                 프로필 &amp; 발자취
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-keep mb-4">
-                수업혁신 전국 2등급, 14권 출간 도서, 아카라카 아카펠라 22편 영상까지 초등교사 10년의 교육 여정 기록입니다.
+                수업혁신 전국 2등급 · INAI 국제 AI 어워즈 은상 · 14권 출간 · 수영부 감독 · 아카라카 85회+ 공연 기록까지 교단 발자취를 담았습니다.
               </p>
             </div>
 

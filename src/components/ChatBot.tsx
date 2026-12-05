@@ -19,10 +19,14 @@ import {
 import { yscodeApps } from '@/data/yscodeData';
 import { teachingMaterialsData } from '@/data/teachingMaterialsData';
 import { acappellaData } from '@/data/cvData';
+import { libraryData } from '@/data/libraryData';
+import { eduToolsList } from '@/data/eduToolsData';
 
 const YSCODE_COUNT = yscodeApps.length;
 const MATERIALS_COUNT = teachingMaterialsData.length;
 const ACAPPELLA_COUNT = acappellaData.length;
+const LIBRARY_COUNT = libraryData.length;
+const EDUTOOLS_COUNT = eduToolsList.length;
 
 interface Message {
   role: 'bot' | 'user';
@@ -85,19 +89,23 @@ const faqData = [
   },
   {
     keywords: ['에듀테크', '도구', '프로그램', '서재', '추천 앱'],
-    answer: '자작자작(글쓰기), 부크크(출판), 투닝(웹툰), 캔바(디자인), 띵커벨(퀴즈), 패들렛(협업) 등 엽쌤이 수업에서 직접 검증한 도구들을 모아두었습니다! 🛠️\n\n🔧 에듀테크 추천 도구함 → /library#tools',
+    answer: `원클릭 복사 프롬프트가 담긴 AI 실전 노하우 ${LIBRARY_COUNT}종과 무료·로그인 조건 필터·교실 QR 공유를 지원하는 추천 에듀테크 도구함 ${EDUTOOLS_COUNT}종을 모아두었습니다! 🛠️\n\n🔧 에듀테크 나눔 서재 열기 → /library#tools`,
+  },
+  {
+    keywords: ['수영', '수영부', 'hallyoswim', '선수', '감독', '체전', 'step'],
+    answer: '2026학년도 여수한려초 수영부 감독교사로 데이터 기반 STEP 지도 모형과 Hallyoswim 관리 앱을 운영했습니다! 전국소년체전 전남 대표 10명 선발(은1·동1), 교육감기 1위, 회장배·광양만배 계영 대회신기록 등 성과를 기록했습니다. 🏊\n\n🏊 수영부 감독 · STEP 연구 보기 → /portfolio#cv-swimming',
   },
   {
     keywords: ['아카펠라', '쇼츠', 'shorts', '노래', '공연', '아카라카', '음악'],
-    answer: `전남 초등교사 아카펠라 그룹 "아카라카"(@acaraca_a · @acappellaakaraka)에서 보컬퍼커션·바리톤으로 활동 중입니다! 공연 실황과 최신 쇼츠 영상 ${ACAPPELLA_COUNT}편을 라이트박스로 바로 감상해보세요. 🎵\n\n🎤 아카펠라 공연·쇼츠 ${ACAPPELLA_COUNT}편 보기 → /portfolio#acappella`,
+    answer: `전남초등아카펠라교육연구회 "아카라카"에서 2016년부터 85회 이상 무대에 섰습니다! 공연 실황과 최신 쇼츠 영상 ${ACAPPELLA_COUNT}편을 라이트박스로 바로 감상해보세요. 🎵\n\n🎤 아카펠라 공연·쇼츠 ${ACAPPELLA_COUNT}편 보기 → /portfolio#acappella`,
   },
   {
     keywords: ['발명', '영재', '특허'],
-    answer: '전남교육청 발명교육센터에서 발명영재 심화/사사 과정을 지도하며, 학생 특허 출원과 창의융합 발명교육을 함께하고 있습니다! 💡\n\n🏆 교육 활동 및 발자취 보기 → /portfolio',
+    answer: '2022년부터 여수교육지원청 발명교육센터 영재 강사로 인문발명·발명실습을 지도하며, 대한민국 창의력 챔피언 대회 은3·동3팀, 창의도전페스티벌 참가팀 전원 수상 등을 함께했습니다! 💡\n\n🏆 교육 활동 및 발자취 보기 → /portfolio#cv',
   },
   {
-    keywords: ['수상', '상', '표창', '실적'],
-    answer: '수업혁신사례연구대회 전국 2등급(교육부장관표창), 독서인문교육 교육감표창 등 주요 수상 내역과 교단 발자취를 확인하실 수 있습니다! 🏆\n\n🏅 명예의 전당 보기 → /portfolio#hall-of-fame',
+    keywords: ['수상', '상', '표창', '실적', 'inai', '동북아'],
+    answer: '2026 INAI International AI Awards 은상(Best AI Art), 제6회 동북아역사재단 독후감 공모전 장려상, 2024 수업혁신사례연구대회 전국 2등급(교육부장관표창), 예스24 2년 연속 지도교사상 등 주요 수상 내역을 확인하실 수 있습니다! 🏆\n\n🏅 수상 내역 보기 → /portfolio#hall-of-fame',
   },
   {
     keywords: ['프롬프트', 'ai', '인공지능', '놀이터'],

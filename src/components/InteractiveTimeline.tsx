@@ -2,18 +2,58 @@
 
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { BookOpen, Trophy, Mic, Code, GraduationCap, Lightbulb, Music, Newspaper } from 'lucide-react';
+import { BookOpen, Trophy, Mic, GraduationCap, Lightbulb, Music, Waves } from 'lucide-react';
 
 const milestones = [
-  { year: '2017', icon: GraduationCap, title: '교직 시작', desc: '초등학교 교사로 첫 발을 내딛다', color: 'from-blue-500 to-cyan-500' },
-  { year: '2018', icon: BookOpen, title: '독서인문교육 시작', desc: '글쓰기와 독서교육에 대한 열정을 발견하다', color: 'from-emerald-500 to-teal-500' },
-  { year: '2019', icon: Lightbulb, title: '발명영재교육', desc: '전남교육청 발명교육센터에서 영재교육 시작', color: 'from-amber-500 to-orange-500' },
-  { year: '2020', icon: Code, title: '에듀테크 탐구', desc: 'AI와 디지털 도구를 교육에 접목하기 시작', color: 'from-purple-500 to-pink-500' },
-  { year: '2021', icon: BookOpen, title: '첫 저서 출간', desc: '교육 현장의 경험을 담은 첫 번째 책을 출간하다', color: 'from-rose-500 to-red-500' },
-  { year: '2022', icon: Trophy, title: '전국 수업대회 수상', desc: '전국수업실천사례대회 차상(교육부장관상) 수상', color: 'from-yellow-500 to-amber-500' },
-  { year: '2023', icon: Music, title: '아카라카 활동', desc: '전남 초등교사 아카펠라 그룹에서 활발히 활동', color: 'from-indigo-500 to-blue-500' },
-  { year: '2024~2026', icon: Newspaper, title: '총 14권 출간 달성', desc: '독서인문교육 및 학생 출판 프로젝트 총 14권 출간', color: 'from-cyan-500 to-blue-500' },
-  { year: '2025', icon: Mic, title: '에듀테크 크리에이터', desc: 'AI 디지털 선도, 강연, 컨설팅까지 영역 확장', color: 'from-brand-navy to-brand-sky' },
+  {
+    year: '2016',
+    icon: GraduationCap,
+    title: '교직 시작 & 아카라카 합류',
+    desc: '여수안심초등학교 교사 재직 시작 · 전남초등아카펠라교육연구회 아카라카 활동 시작 (바리톤·테너·보컬퍼커션)',
+    color: 'from-blue-500 to-cyan-500',
+  },
+  {
+    year: '2018~2021',
+    icon: BookOpen,
+    title: '독서인문교육 & 학생 저자 프로젝트',
+    desc: '‘나도 작가 · 학생 저자 되기’ 프로젝트 시작, 예스24 어린이 독후감 대회 학교 단체 우수상(2021·2022) 지도',
+    color: 'from-emerald-500 to-teal-500',
+  },
+  {
+    year: '2022',
+    icon: Lightbulb,
+    title: '발명영재 강사 · 예스24 첫 지도교사상',
+    desc: '여수교육지원청 발명교육센터 영재 강사 시작, 제19회 예스24 지도교사상 및 독서토론교육 교육감 표창 수상',
+    color: 'from-amber-500 to-orange-500',
+  },
+  {
+    year: '2023',
+    icon: Music,
+    title: '독서인문 2등급 · 전국 학생대회 석권',
+    desc: '독서인문실천사례 연구대회 2등급, 예스24 2년 연속 지도교사상·단체 최우수상, 전국통계활용대회 전남 1위·전국 은상, 창의력 챔피언 대회 은3·동3팀 지도',
+    color: 'from-indigo-500 to-blue-500',
+  },
+  {
+    year: '2024',
+    icon: Trophy,
+    title: '수업혁신 전국 2등급 · 글로컬 박람회',
+    desc: '여수한려초 전입, 수업혁신사례연구대회 전국 2등급(교육부장관표창), 글로컬 미래교육박람회 국어 공동 공개수업, 교육부 교실혁명 선도교사 · AIEDAP 마스터교원 · KENTEC 이어짐교사 2기',
+    color: 'from-yellow-500 to-amber-500',
+  },
+  {
+    year: '2025',
+    icon: Mic,
+    title: '시지정 연구학교 주무 · 전남교육연수원 우수강사',
+    desc: '「글로-CAL 프로젝트」 연구학교 운영 및 보고서 출간, 수업혁신 전국대회 컨설턴트, 교육부 책열매 자문위원, 아고라 순천 공연단 활동',
+    color: 'from-purple-500 to-pink-500',
+  },
+  {
+    year: '2026',
+    icon: Waves,
+    title: '국제 AI 어워즈 은상 · AI 중점학교 · 수영부 감독',
+    desc: 'INAI International AI Awards Best AI Art 은상 · 동북아역사재단 독후감 공모전 장려상, AI 중점학교 주무·교육주간 집필진, 여수한려초 수영부 감독(대회신기록·소년체전 은·동), 엽쌤스쿨 웹앱 47종·배움게임 100종·출간 14권 달성',
+    color: 'from-brand-navy to-brand-sky',
+  },
 ];
 
 export default function InteractiveTimeline() {

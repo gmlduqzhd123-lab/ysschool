@@ -19,9 +19,20 @@ export default function PublicationsSection() {
           <h3 className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white mb-4">
             출간 도서
           </h3>
-          <p className="max-w-2xl mx-auto text-lg text-slate-600 dark:text-slate-300 break-keep">
-            교실 속 아이들의 생생한 목소리를 담고, 교사로서의 교육적 성찰을 대중과 나누기 위해 집필·지도한 총 14권의 저서 아카이브입니다.
+          <p className="max-w-2xl mx-auto text-lg text-slate-600 dark:text-slate-300 break-keep mb-6">
+            교실 속 아이들의 생생한 목소리를 담고, 교사로서의 교육적 성찰을 나누기 위해 집필·지도한 총 {publicationsData.length}권의 공개 출간 아카이브입니다.
           </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <span className="px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 shadow-2xs">
+              김희엽 저자 표기 <strong className="text-brand-navy dark:text-brand-sky">3권</strong>
+            </span>
+            <span className="px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 shadow-2xs">
+              학교 연구보고서 <strong className="text-purple-600 dark:text-purple-400">1권</strong>
+            </span>
+            <span className="px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 shadow-2xs">
+              학급 문집·학생 작품 <strong className="text-emerald-600 dark:text-emerald-400">10권</strong>
+            </span>
+          </div>
         </motion.div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 md:gap-10">
