@@ -62,7 +62,7 @@ export default function SearchModal() {
   const allIndexedItems = useMemo<SearchItem[]>(() => {
     const items: SearchItem[] = [...staticSearchItems];
 
-    // YScode 23종 웹앱 인덱싱
+    // YScode 전체 웹앱 인덱싱
     yscodeApps.forEach((app) => {
       items.push({
         title: app.name,

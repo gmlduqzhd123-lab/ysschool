@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Sparkles, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { yscodeApps } from '@/data/yscodeData';
 
 interface NewsItem {
   id: string;
@@ -14,6 +15,7 @@ interface NewsItem {
 }
 
 const NEWS_ITEMS: NewsItem[] = [
+  { id: 'news-yscode', text: `엽쌤 개발 웹앱 ${yscodeApps.length}종 전면 업데이트 · 신규 웹앱 바로 보기`, href: '/showcase#yscode', date: '2026-12', badge: 'NEW' },
   { id: 'news-1', text: '아침 맞이 교실 데스크 – 전자칠판 전용 무광고 풀스크린', href: '/morning', date: '2026-10', badge: 'NEW' },
   { id: 'news-2', text: '100종 배움게임 PIN 시스템 업데이트', href: '/showcase#learning-games', date: '2026-10', badge: 'UPDATE' },
   { id: 'news-3', text: '엽쌤 제작 수업 자료 나눔 오픈', href: '/materials', date: '2026-10', badge: 'NEW' },

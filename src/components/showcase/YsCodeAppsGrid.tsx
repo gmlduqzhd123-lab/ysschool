@@ -16,15 +16,23 @@ import {
   Star,
   Lightbulb,
   Hash,
+  Flame,
+  RotateCcw,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { yscodeApps, YsCodeApp } from '@/data/yscodeData';
+import {
+  yscodeApps,
+  yscodeCategoryMeta,
+  yscodeCategoryOrder,
+  YsCodeApp,
+  YsCodeCategory,
+} from '@/data/yscodeData';
 
 interface YsCodeAppsGridProps {
   onPreview?: (app: { url: string; title: string }) => void;
 }
 
-type CategoryFilter = '전체' | '⭐ 즐겨찾기' | '수업용' | '업무용' | '여가용' | '기타';
+type CategoryFilter = '전체' | '🆕 신규' | '⭐ 즐겨찾기' | YsCodeCategory;
 
 export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('전체');
@@ -39,7 +47,10 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
       try {
         const saved = localStorage.getItem('ys_favorite_apps');
         if (saved) {
-          setFavorites(JSON.parse(saved));
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            setFavorites(parsed);
+          }
         }
       } catch {
         // ignore
@@ -72,7 +83,7 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
     });
   };
 
-  // 주요 태그 목록 추출
+  // 주요 태그 목록 추출 (상위 10개)
   const popularTags = useMemo(() => {
     const tagCountMap: Record<string, number> = {};
     yscodeApps.forEach((app) => {
@@ -82,23 +93,59 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
     });
     return Object.entries(tagCountMap)
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
+      .slice(0, 10)
       .map(([tag]) => tag);
   }, []);
 
-  const categories: { label: CategoryFilter; icon: React.ReactNode; count: number }[] = useMemo(() => [
-    { label: '전체', icon: <Layers className="w-4 h-4" />, count: yscodeApps.length },
-    { label: '⭐ 즐겨찾기', icon: <Star className="w-4 h-4 fill-amber-400 text-amber-400" />, count: favorites.length },
-    { label: '수업용', icon: <GraduationCap className="w-4 h-4" />, count: yscodeApps.filter((a) => a.category === '수업용').length },
-    { label: '업무용', icon: <Briefcase className="w-4 h-4" />, count: yscodeApps.filter((a) => a.category === '업무용').length },
-    { label: '여가용', icon: <Gamepad2 className="w-4 h-4" />, count: yscodeApps.filter((a) => a.category === '여가용').length },
-    { label: '기타', icon: <Sparkles className="w-4 h-4" />, count: yscodeApps.filter((a) => a.category === '기타').length },
-  ], [favorites.length]);
+  const newAppsCount = useMemo(() => yscodeApps.filter((a) => a.isNew).length, []);
+
+  const categories: { label: CategoryFilter; icon: React.ReactNode; count: number }[] = useMemo(() => {
+    const list: { label: CategoryFilter; icon: React.ReactNode; count: number }[] = [
+      { label: '전체', icon: <Layers className="w-4 h-4" />, count: yscodeApps.length },
+    ];
+    if (newAppsCount > 0) {
+      list.push({
+        label: '🆕 신규',
+        icon: <Flame className="w-4 h-4 text-rose-500" />,
+        count: newAppsCount,
+      });
+    }
+    list.push(
+      {
+        label: '⭐ 즐겨찾기',
+        icon: <Star className="w-4 h-4 fill-amber-400 text-amber-400" />,
+        count: favorites.length,
+      },
+      {
+        label: '수업용',
+        icon: <GraduationCap className="w-4 h-4" />,
+        count: yscodeApps.filter((a) => a.category === '수업용').length,
+      },
+      {
+        label: '업무용',
+        icon: <Briefcase className="w-4 h-4" />,
+        count: yscodeApps.filter((a) => a.category === '업무용').length,
+      },
+      {
+        label: '여가용',
+        icon: <Gamepad2 className="w-4 h-4" />,
+        count: yscodeApps.filter((a) => a.category === '여가용').length,
+      },
+      {
+        label: '기타',
+        icon: <Sparkles className="w-4 h-4" />,
+        count: yscodeApps.filter((a) => a.category === '기타').length,
+      }
+    );
+    return list;
+  }, [favorites.length, newAppsCount]);
 
   const filteredApps = useMemo(() => {
     return yscodeApps.filter((app) => {
       // 카테고리 필터
-      if (selectedCategory === '⭐ 즐겨찾기') {
+      if (selectedCategory === '🆕 신규') {
+        if (!app.isNew) return false;
+      } else if (selectedCategory === '⭐ 즐겨찾기') {
         if (!favorites.includes(app.id)) return false;
       } else if (selectedCategory !== '전체' && app.category !== selectedCategory) {
         return false;
@@ -126,7 +173,25 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
     });
   }, [selectedCategory, selectedTag, searchQuery, favorites]);
 
-  const getCategoryBadge = (category: YsCodeApp['category']) => {
+  // '전체' 보기이고 검색어/태그 필터가 없을 때는 카테고리별 섹션으로 정돈해 표시
+  const showGroupedSections =
+    selectedCategory === '전체' && selectedTag === 'all' && searchQuery.trim() === '';
+
+  const groupedSections = useMemo(() => {
+    return yscodeCategoryOrder
+      .map((cat) => {
+        const items = yscodeApps.filter((a) => a.category === cat);
+        const ordered = [...items.filter((a) => a.featured), ...items.filter((a) => !a.featured)];
+        return {
+          category: cat,
+          meta: yscodeCategoryMeta[cat],
+          apps: ordered,
+        };
+      })
+      .filter((section) => section.apps.length > 0);
+  }, []);
+
+  const getCategoryBadge = (category: YsCodeCategory) => {
     switch (category) {
       case '수업용':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800';
@@ -140,6 +205,196 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
     }
   };
 
+  const getSectionIconStyle = (category: YsCodeCategory) => {
+    switch (category) {
+      case '수업용':
+        return {
+          icon: <GraduationCap className="w-5 h-5" />,
+          box: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+          pill: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
+        };
+      case '업무용':
+        return {
+          icon: <Briefcase className="w-5 h-5" />,
+          box: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
+          pill: 'bg-blue-100 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300',
+        };
+      case '여가용':
+        return {
+          icon: <Gamepad2 className="w-5 h-5" />,
+          box: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
+          pill: 'bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300',
+        };
+      case '기타':
+      default:
+        return {
+          icon: <Sparkles className="w-5 h-5" />,
+          box: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+          pill: 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300',
+        };
+    }
+  };
+
+  const resetFilters = () => {
+    setSelectedCategory('전체');
+    setSelectedTag('all');
+    setSearchQuery('');
+  };
+
+  const renderAppCard = (app: YsCodeApp, index: number) => {
+    const isFavorite = favorites.includes(app.id);
+    const isTipExpanded = expandedTipId === app.id;
+
+    return (
+      <motion.div
+        key={app.id}
+        layout
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.96 }}
+        transition={{ duration: 0.25, delay: Math.min(index, 8) * 0.02 }}
+        className="group relative flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+      >
+        <div className="space-y-4">
+          {/* Top: Icon + Badges + Favorite Button */}
+          <div className="flex items-center justify-between gap-2">
+            <div
+              className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shadow-sm border border-slate-100 dark:border-slate-800 group-hover:scale-105 transition-transform shrink-0"
+              style={{
+                backgroundColor: `${app.accent}15`,
+              }}
+            >
+              <span>{app.icon}</span>
+            </div>
+
+            <div className="flex items-center flex-wrap justify-end gap-1.5">
+              {app.featured && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                  <Sparkles className="w-3 h-3 fill-current" />
+                  추천
+                </span>
+              )}
+              {app.isNew && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                  NEW
+                </span>
+              )}
+              <span
+                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${getCategoryBadge(
+                  app.category
+                )}`}
+              >
+                {app.category}
+              </span>
+
+              {/* ⭐ 즐겨찾기 토글 버튼 */}
+              <button
+                type="button"
+                onClick={(e) => toggleFavorite(app.id, e)}
+                title={isFavorite ? '즐겨찾기 해제' : '자주 쓰는 도구로 등록'}
+                aria-label={isFavorite ? `${app.name} 즐겨찾기 해제` : `${app.name} 즐겨찾기 등록`}
+                className={`p-2 rounded-xl transition-all cursor-pointer ${
+                  isFavorite
+                    ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-500 shadow-sm scale-105'
+                    : 'text-slate-300 dark:text-slate-600 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Star
+                  className={`w-4 h-4 transition-transform ${
+                    isFavorite ? 'fill-amber-400 text-amber-400' : ''
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+
+          {/* Title & Desc */}
+          <div>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-sky transition-colors flex items-center gap-1.5">
+              <span>{app.name}</span>
+            </h3>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
+              {app.desc}
+            </p>
+          </div>
+
+          {/* Tags */}
+          {app.tags && app.tags.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {app.tags.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setSelectedTag(selectedTag === tag ? 'all' : tag)}
+                  className={`text-[11px] px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+                    selectedTag === tag
+                      ? 'bg-brand-sky text-slate-900 font-bold'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-brand-sky/20 hover:text-brand-sky'
+                  }`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* 💡 엽쌤의 교실 꿀팁 카드 */}
+          {app.tip && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setExpandedTipId(isTipExpanded ? null : app.id)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
+              >
+                <Lightbulb className="w-3.5 h-3.5" />
+                <span>{isTipExpanded ? '활용 팁 닫기' : '💡 엽쌤의 교실 활용 팁'}</span>
+              </button>
+
+              <AnimatePresence>
+                {isTipExpanded && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="mt-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+                      {app.tip}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+        </div>
+
+        {/* Bottom Action Buttons */}
+        <div className="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
+          <a
+            href={app.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-sky text-white font-bold text-xs sm:text-sm transition-all shadow-sm hover:shadow-md cursor-pointer"
+          >
+            <span>웹앱 실행하기</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+          {onPreview && !app.disablePreview && (
+            <button
+              type="button"
+              onClick={() => onPreview({ url: app.url, title: app.name })}
+              title="화면에서 미리보기"
+              aria-label={`${app.name} 화면에서 미리보기`}
+              className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            >
+              <Maximize2 className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </motion.div>
+    );
+  };
+
   return (
     <div className="space-y-8">
       {/* Intro Header Card */}
@@ -151,14 +406,17 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-sky-200">
               <Code2 className="w-3.5 h-3.5 text-sky-300" />
-              <span>YScode Collection · {yscodeApps.length} Apps · 즐겨찾기 지원</span>
+              <span>
+                YScode Collection · {yscodeApps.length} Apps
+                {newAppsCount > 0 ? ` · 신규 ${newAppsCount}종 반영` : ''}
+              </span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
               엽쌤의 바이브 코딩 교실 웹앱 모음
             </h2>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              교실 현장의 고민을 해결하기 위해 AI와 바이브 코딩으로 직접 개발한 웹앱 {yscodeApps.length}종입니다.
-              설치 없이 브라우저에서 바로 실행되며, ⭐ 별 버튼을 눌러 나만의 자주 쓰는 도구로 저장할 수 있습니다.
+              교실 현장의 고민을 해결하기 위해 AI와 바이브 코딩으로 직접 개발한 웹앱 {yscodeApps.length}종을
+              수업용·업무용·여가용·기타로 깔끔하게 정리했습니다. 설치 없이 바로 실행되며, ⭐ 별 버튼으로 나만의 도구를 저장할 수 있습니다.
             </p>
           </div>
 
@@ -178,14 +436,15 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
 
       {/* Filter and Search Bar */}
       <div className="space-y-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           {/* Category Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
             {categories.map((cat) => (
               <button
                 key={cat.label}
+                type="button"
                 onClick={() => setSelectedCategory(cat.label)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
                   selectedCategory === cat.label
                     ? 'bg-brand-navy dark:bg-brand-sky text-white dark:text-slate-900 shadow-md'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -207,17 +466,19 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
           </div>
 
           {/* Search Input */}
-          <div className="relative w-full md:w-72">
+          <div className="relative w-full lg:w-72 shrink-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="앱 이름, 태그, 팁 검색..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky transition-all"
+              aria-label="웹앱 검색"
+              className="w-full pl-10 pr-14 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky transition-all"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
               >
@@ -233,6 +494,7 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
             <Hash className="w-3 h-3" /> 추천 태그:
           </span>
           <button
+            type="button"
             onClick={() => setSelectedTag('all')}
             className={`text-xs px-2.5 py-1 rounded-lg transition-colors shrink-0 cursor-pointer ${
               selectedTag === 'all'
@@ -245,6 +507,7 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
           {popularTags.map((tag) => (
             <button
               key={tag}
+              type="button"
               onClick={() => setSelectedTag(selectedTag === tag ? 'all' : tag)}
               className={`text-xs px-2.5 py-1 rounded-lg transition-colors shrink-0 cursor-pointer ${
                 selectedTag === tag
@@ -258,153 +521,73 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
         </div>
       </div>
 
-      {/* Web Apps Grid */}
-      {filteredApps.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <AnimatePresence mode="popLayout">
-            {filteredApps.map((app, index) => {
-              const isFavorite = favorites.includes(app.id);
-              const isTipExpanded = expandedTipId === app.id;
-
-              return (
-                <motion.div
-                  key={app.id}
-                  layout
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.3, delay: index * 0.02 }}
-                  className="group relative flex flex-col justify-between p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
-                >
-                  <div className="space-y-4">
-                    {/* Top: Icon + Category Badge + Favorite Button */}
-                    <div className="flex items-center justify-between gap-3">
-                      <div
-                        className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shadow-sm border border-slate-100 dark:border-slate-800 group-hover:scale-105 transition-transform"
-                        style={{
-                          backgroundColor: `${app.accent}15`,
-                        }}
-                      >
-                        <span>{app.icon}</span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {app.featured && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                            <Sparkles className="w-3 h-3 fill-current" />
-                            추천
-                          </span>
-                        )}
-                        <span
-                          className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${getCategoryBadge(
-                            app.category
-                          )}`}
-                        >
-                          {app.category}
-                        </span>
-
-                        {/* ⭐ 즐겨찾기 토글 버튼 */}
-                        <button
-                          type="button"
-                          onClick={(e) => toggleFavorite(app.id, e)}
-                          title={isFavorite ? '즐겨찾기 해제' : '자주 쓰는 도구로 등록'}
-                          className={`p-2 rounded-xl transition-all cursor-pointer ${
-                            isFavorite
-                              ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-500 shadow-sm scale-105'
-                              : 'text-slate-300 dark:text-slate-600 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                          }`}
-                        >
-                          <Star
-                            className={`w-4 h-4 transition-transform ${
-                              isFavorite ? 'fill-amber-400 text-amber-400' : ''
-                            }`}
-                          />
-                        </button>
-                      </div>
+      {/* Web Apps Content: Grouped Category Sections vs Filtered Grid */}
+      {showGroupedSections ? (
+        <div className="space-y-12">
+          {groupedSections.map((section) => {
+            const style = getSectionIconStyle(section.category);
+            return (
+              <section key={section.category} className="space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${style.box}`}
+                    >
+                      {style.icon}
                     </div>
-
-                    {/* Title & Desc */}
                     <div>
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-sky transition-colors flex items-center gap-1.5">
-                        <span>{app.name}</span>
-                      </h3>
-                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
-                        {app.desc}
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                          {section.category}
+                        </h3>
+                        <span className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full ${style.pill}`}>
+                          {section.apps.length}종
+                        </span>
+                        <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                          {section.meta.en}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                        {section.meta.desc}
                       </p>
                     </div>
-
-                    {/* Tags */}
-                    {app.tags && app.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {app.tags.map((tag) => (
-                          <button
-                            key={tag}
-                            type="button"
-                            onClick={() => setSelectedTag(tag)}
-                            className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-brand-sky/20 hover:text-brand-sky transition-colors cursor-pointer"
-                          >
-                            {tag}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* 💡 엽쌤의 교실 꿀팁 카드 */}
-                    {app.tip && (
-                      <div className="pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setExpandedTipId(isTipExpanded ? null : app.id)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
-                        >
-                          <Lightbulb className="w-3.5 h-3.5" />
-                          <span>{isTipExpanded ? '활용 팁 닫기' : '💡 엽쌤의 교실 활용 팁'}</span>
-                        </button>
-
-                        <AnimatePresence>
-                          {isTipExpanded && (
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              exit={{ opacity: 0, height: 0 }}
-                              className="overflow-hidden"
-                            >
-                              <div className="mt-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
-                                {app.tip}
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    )}
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory(section.category)}
+                    className="self-start sm:self-auto text-xs font-bold text-slate-500 hover:text-brand-navy dark:text-slate-400 dark:hover:text-brand-sky transition-colors cursor-pointer"
+                  >
+                    {section.category}만 모아보기 →
+                  </button>
+                </div>
 
-                  {/* Bottom Action Buttons */}
-                  <div className="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
-                    <a
-                      href={app.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-sky text-white font-bold text-xs sm:text-sm transition-all shadow-sm hover:shadow-md cursor-pointer"
-                    >
-                      <span>웹앱 실행하기</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                    {onPreview && (
-                      <button
-                        type="button"
-                        onClick={() => onPreview({ url: app.url, title: app.name })}
-                        title="화면에서 미리보기"
-                        className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-                      >
-                        <Maximize2 className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {section.apps.map((app, index) => renderAppCard(app, index))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : filteredApps.length > 0 ? (
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-3 px-1">
+            <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+              총 <span className="text-brand-navy dark:text-brand-sky font-extrabold">{filteredApps.length}종</span>의 웹앱이 검색되었습니다.
+            </p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-brand-navy dark:text-slate-400 dark:hover:text-brand-sky transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>전체 카테고리 보기</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <AnimatePresence mode="popLayout">
+              {filteredApps.map((app, index) => renderAppCard(app, index))}
+            </AnimatePresence>
+          </div>
         </div>
       ) : (
         <div className="py-20 text-center rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
@@ -420,11 +603,8 @@ export default function YsCodeAppsGrid({ onPreview }: YsCodeAppsGridProps) {
               : '다른 검색어나 카테고리를 선택해보세요.'}
           </p>
           <button
-            onClick={() => {
-              setSelectedCategory('전체');
-              setSelectedTag('all');
-              setSearchQuery('');
-            }}
+            type="button"
+            onClick={resetFilters}
             className="mt-4 px-4 py-2 rounded-xl bg-brand-navy text-white text-xs font-semibold hover:bg-brand-sky transition-colors cursor-pointer"
           >
             전체 목록 보기

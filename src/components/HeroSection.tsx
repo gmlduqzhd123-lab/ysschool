@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from './LanguageContext';
 import { useState, useEffect } from 'react';
+import { yscodeApps } from '@/data/yscodeData';
 
 function useTimeTheme() {
   const [mounted, setMounted] = useState(false);
@@ -98,7 +99,7 @@ export default function HeroSection() {
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">{t('출간 도서', 'Published Books')}</p>
               </div>
               <div>
-                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">19<span className="text-indigo-500 text-lg font-bold">종</span></p>
+                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{yscodeApps.length}<span className="text-indigo-500 text-lg font-bold">종</span></p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold mt-0.5">{t('개발 웹앱', 'Web Apps Built')}</p>
               </div>
             </div>
