@@ -23,6 +23,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { yscodeApps } from '@/data/yscodeData';
 import { acappellaData } from '@/data/cvData';
+import { libraryData } from '@/data/libraryData';
+import { eduToolsList } from '@/data/eduToolsData';
 
 interface HubItem {
   title: string;
@@ -102,13 +104,14 @@ const hubItems: HubItem[] = [
   },
   {
     title: '에듀테크 나눔 서재',
-    description: 'AI 실전 노하우 16종 & 추천 에듀테크 도구함',
+    description: `AI 실전 노하우 ${libraryData.length}종 & 추천 에듀테크 도구함 ${eduToolsList.length}종`,
     href: '/library',
     icon: <BookOpen className="w-6 h-6" />,
     color: 'from-teal-500 to-emerald-600',
+    badge: `${libraryData.length + eduToolsList.length}종`,
     children: [
-      { title: 'AI 실전 노하우', href: '/library#knowhow' },
-      { title: '에듀테크 도구함', href: '/library#tools' },
+      { title: `AI 실전 노하우 (${libraryData.length}종)`, href: '/library#knowhow' },
+      { title: `에듀테크 도구함 (${eduToolsList.length}종)`, href: '/library#tools' },
     ],
   },
   {

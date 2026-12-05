@@ -19,12 +19,13 @@ import {
   Music,
   PenTool,
   Book,
+  Wrench,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export interface SearchItem {
   title: string;
-  category: '연수자료' | '수업자료' | '웹앱' | '배움게임' | '블로그' | '저서' | '섹션' | '아카이브' | 'CV';
+  category: '연수자료' | '수업자료' | '웹앱' | '배움게임' | '에듀테크' | '블로그' | '저서' | '섹션' | '아카이브' | 'CV';
   href: string;
   description?: string;
   date?: string;
@@ -63,6 +64,8 @@ async function loadDynamicSearchItems(): Promise<SearchItem[]> {
     { acappellaData },
     { blogPosts },
     { publicationsData, awardsData },
+    { libraryData },
+    { eduToolsList, categoryLabels, pricingLabels, studentLoginLabels },
   ] = await Promise.all([
     import('@/data/yscodeData'),
     import('@/data/trainingData'),
@@ -71,6 +74,8 @@ async function loadDynamicSearchItems(): Promise<SearchItem[]> {
     import('@/data/cvData'),
     import('@/data/blogPosts'),
     import('@/data/dummyData'),
+    import('@/data/libraryData'),
+    import('@/data/eduToolsData'),
   ]);
 
   const items: SearchItem[] = staticSearchItems.map((item) =>
@@ -174,6 +179,37 @@ async function loadDynamicSearchItems(): Promise<SearchItem[]> {
       description: award.subtitle ? `${award.date} · ${award.subtitle}` : `${award.date} 수상 내역`,
       date: award.date,
       tags: ['수상', '수상 내역', '상장', '명예의 전당'],
+    });
+  });
+
+  // 에듀테크 나눔 서재 — AI 실전 노하우 인덱싱
+  libraryData.forEach((item) => {
+    items.push({
+      title: `[AI 노하우] ${item.tool} — ${item.title}`,
+      category: '에듀테크',
+      href: `/library#knowhow-${item.id}`,
+      description: `${item.category} · ${item.difficulty} · ${item.timeRequired} · ${item.costTag}`,
+      tags: ['에듀테크', 'AI 노하우', '프롬프트', item.tool, item.category, item.costTag],
+    });
+  });
+
+  // 에듀테크 나눔 서재 — 추천 에듀테크 도구함 인덱싱
+  eduToolsList.forEach((tool) => {
+    items.push({
+      title: `[추천 도구] ${tool.name} — ${tool.desc}`,
+      category: '에듀테크',
+      href: `/library#edutool-${tool.id}`,
+      description: `${categoryLabels[tool.category]} · ${pricingLabels[tool.pricing]} · ${studentLoginLabels[tool.studentLogin]} · ${tool.highlight}`,
+      externalUrl: tool.url,
+      tags: [
+        '에듀테크',
+        '도구함',
+        tool.name,
+        tool.badge,
+        categoryLabels[tool.category],
+        pricingLabels[tool.pricing],
+        studentLoginLabels[tool.studentLogin],
+      ],
     });
   });
 
@@ -380,13 +416,14 @@ export default function SearchModal() {
     '수업자료': { bg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300', icon: <BookOpen className="w-3.5 h-3.5" /> },
     '웹앱': { bg: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300', icon: <Code2 className="w-3.5 h-3.5" /> },
     '배움게임': { bg: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300', icon: <Gamepad2 className="w-3.5 h-3.5" /> },
+    '에듀테크': { bg: 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300', icon: <Wrench className="w-3.5 h-3.5" /> },
     '블로그': { bg: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300', icon: <PenTool className="w-3.5 h-3.5" /> },
     '저서': { bg: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300', icon: <Book className="w-3.5 h-3.5" /> },
     '섹션': { bg: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300', icon: <Sparkles className="w-3.5 h-3.5" /> },
     '아카이브': { bg: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300', icon: <Music className="w-3.5 h-3.5" /> },
   };
 
-  const categories = ['전체', '웹앱', '배움게임', '수업자료', '연수자료', '블로그', '저서', '섹션'];
+  const categories = ['전체', '웹앱', '배움게임', '에듀테크', '수업자료', '연수자료', '블로그', '저서', '섹션'];
 
   return (
     <AnimatePresence>

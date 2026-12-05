@@ -275,13 +275,13 @@ export default function FeaturedHighlights() {
                 <BookOpen className="w-6 h-6" />
               </div>
               <span className="text-xs font-black tracking-wider text-amber-600 dark:text-amber-400 uppercase">
-                Publications &amp; Library
+                Edutech Library &amp; Toolkit
               </span>
               <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-1 mb-2">
                 에듀테크 나눔 서재
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-keep mb-4">
-                독서인문 수업 나눔 저서 14권 및 바쁜 선생님을 위한 AI 실전 노하우와 교실 추천 에듀테크 도구함입니다.
+                바로 복사해 쓰는 AI 실전 프롬프트 노하우 20종과 무료·로그인 조건별 교실 추천 에듀테크 도구함 27종입니다.
               </p>
             </div>
 
