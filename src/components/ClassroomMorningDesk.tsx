@@ -31,6 +31,7 @@ import MorningSchoolMealCard from './MorningSchoolMealCard';
 import TeacherShareModal from './TeacherShareModal';
 import { useBgm } from './BgmContext';
 import { playChimeSound } from '@/lib/webAudioEffects';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 type DeskTheme = 'chalkboard' | 'slate' | 'whiteboard';
 
@@ -830,7 +831,7 @@ export default function ClassroomMorningDesk() {
             className="font-bold underline hover:opacity-75 flex items-center gap-1"
           >
             <Gamepad2 className="w-3.5 h-3.5" />
-            100종 배움게임 바로가기
+            {SITE_COUNTS.learningGames}종 배움게임 바로가기
           </Link>
           <span>·</span>
           <Link

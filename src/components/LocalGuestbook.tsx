@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAdmin } from './AdminContext';
 import ModalPortal from './ModalPortal';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 interface GuestEntry {
   id: string | number;
@@ -39,7 +40,7 @@ const ROLE_OPTIONS = [
 
 const QUICK_STICKERS = [
   '👏 수업에 정말 잘 썼어요!',
-  '💡 100종 배움게임 아이디어 최고예요!',
+  `💡 ${SITE_COUNTS.learningGames}종 배움게임 아이디어 최고예요!`,
   '❤️ 엽쌤의 따뜻한 교육 늘 응원합니다!',
   '🌅 아침 교실 전자칠판 매일 켜두고 있어요!',
   '📚 학생들과 독서 프로젝트 함께 도전합니다!',

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import ModalPortal from './ModalPortal';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 interface TeacherShareModalProps {
   isOpen: boolean;
@@ -36,8 +37,8 @@ export default function TeacherShareModal({
   // 교사 메신저(쿨메신저/카카오톡) 맞춤 추천 텍스트
   const shareMessage = `[엽쌤스쿨 추천] 선생님, 교실 수업과 아침맞이에 유용한 플랫폼 안내드립니다!
 ✨ 전자칠판 전용 아침맞이 데스크 (실시간 대형시계·전국급식·집중BGM·알림판)
-🎮 2022 개정 교육과정 연계 100종 무료 배움게임 (학생 PIN 입장)
-📂 엽쌤 제작 실천 수업 자료 59종 & 연수 강의안 900+종
+🎮 2022 개정 교육과정 연계 ${SITE_COUNTS.learningGames}종 무료 배움게임 (학생 PIN 입장)
+📂 엽쌤 제작 실천 수업 자료 ${SITE_COUNTS.teachingMaterials}종 & 연수 강의안 ${SITE_COUNTS.trainingMaterials}종
 👉 접속 링크: ${targetUrl}`;
 
   useEffect(() => {

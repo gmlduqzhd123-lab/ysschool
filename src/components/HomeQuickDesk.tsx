@@ -179,7 +179,7 @@ export default function HomeQuickDesk() {
           <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
             {activeRole === 'all' && '자주 찾는 교실 웹앱·배움게임·타이머·수업 자료 바로가기'}
             {activeRole === 'teacher' && '수업 준비·전자칠판 운영·연수 자료를 한 번에 열 수 있어요'}
-            {activeRole === 'student' && '설치 없이 바로 참여하는 100종 배움게임과 AI 프롬프트 실습'}
+            {activeRole === 'student' && `설치 없이 바로 참여하는 ${SITE_COUNTS.learningGames}종 배움게임과 AI 프롬프트 실습`}
             {activeRole === 'parent' && '엽쌤의 교육 철학·출간 도서·여수한려초 수영부 및 언론 보도'}
           </p>
         </div>
@@ -263,14 +263,14 @@ export default function HomeQuickDesk() {
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">
-                  100종 무설치 게임
+                  {SITE_COUNTS.learningGames}종 무설치 게임
                 </span>
                 <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
                   단원 매핑
                 </span>
               </div>
               <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">
-                100종 배움게임
+                {SITE_COUNTS.learningGames}종 배움게임
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                 2022 개정 교육과정 단원별 검색 &amp; 3자리 PIN 미니게임
@@ -447,7 +447,7 @@ export default function HomeQuickDesk() {
                 <Gamepad2 className="w-5 h-5" />
               </div>
               <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">PIN 3자리 입장</span>
-              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">100종 배움게임</h3>
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">{SITE_COUNTS.learningGames}종 배움게임</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">국어·수학·사회·과학 단원별 재미있는 학습 게임</p>
             </div>
             <div className="flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-4">

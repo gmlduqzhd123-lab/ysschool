@@ -6,12 +6,13 @@ import { Mail, BookOpen, HelpCircle, Zap, Copy, Check } from 'lucide-react';
 import InstallAppButton from './InstallAppButton';
 import QrButton from './QrButton';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 const footerLinks = [
   { href: '/', label: '홈' },
   { href: '/portfolio', label: '프로필 & 발자취' },
   { href: '/showcase#yscode', label: '엽쌤 개발 웹앱 모음' },
-  { href: '/showcase#learning-games', label: '100종 배움게임' },
+  { href: '/showcase#learning-games', label: `${SITE_COUNTS.learningGames}종 배움게임` },
   { href: '/materials', label: '엽쌤 제작 수업 자료' },
   { href: '/training', label: '연수 강의안·자료실' },
   { href: '/library', label: '에듀테크 나눔 서재' },

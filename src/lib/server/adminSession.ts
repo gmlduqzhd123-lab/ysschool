@@ -83,14 +83,26 @@ export function clientKey(request: NextRequest) {
   return createHash('sha256').update(ip).digest('hex').slice(0, 32);
 }
 
-// Best-effort brute-force throttle for the single admin password.
-// Serverless instances don't share memory, so this limits each instance rather than globally,
-// which still makes rapid guessing impractical.
+// Brute-force throttle for the single admin password.
+// When Supabase is configured, failures are stored in `admin_login_attempts` so the limit holds
+// across every serverless instance. The in-memory Map remains as a fallback (local dev, or if
+// the shared store is briefly unreachable) so login never breaks because of the throttle itself.
 const LOGIN_WINDOW_MS = 10 * 60 * 1000;
 const LOGIN_MAX_FAILURES = 5;
 const loginFailures = new Map<string, { count: number; resetAt: number }>();
 
-export function loginBlockedFor(key: string) {
+interface AttemptRow {
+  failure_count: number;
+  reset_at: string;
+}
+
+async function sharedStore() {
+  if (!contentStoreConfigured()) return null;
+  const { supabaseRest } = await import('./supabaseRest');
+  return supabaseRest;
+}
+
+function memoryBlockedFor(key: string) {
   const entry = loginFailures.get(key);
   if (!entry) return 0;
   if (entry.resetAt <= Date.now()) {
@@ -100,7 +112,7 @@ export function loginBlockedFor(key: string) {
   return entry.count >= LOGIN_MAX_FAILURES ? Math.ceil((entry.resetAt - Date.now()) / 1000) : 0;
 }
 
-export function recordLoginFailure(key: string) {
+function memoryRecordFailure(key: string) {
   const now = Date.now();
   const entry = loginFailures.get(key);
   if (!entry || entry.resetAt <= now) {
@@ -113,6 +125,54 @@ export function recordLoginFailure(key: string) {
   }
 }
 
-export function clearLoginFailures(key: string) {
+export async function loginBlockedFor(key: string): Promise<number> {
+  const memoryBlock = memoryBlockedFor(key);
+  const rest = await sharedStore();
+  if (!rest) return memoryBlock;
+
+  try {
+    const rows = await rest<AttemptRow[]>(
+      `admin_login_attempts?select=failure_count,reset_at&client_key=eq.${encodeURIComponent(key)}&limit=1`,
+    );
+    const row = rows[0];
+    if (!row) return memoryBlock;
+    const resetAt = new Date(row.reset_at).getTime();
+    if (!Number.isFinite(resetAt) || resetAt <= Date.now()) return memoryBlock;
+    const sharedBlock =
+      row.failure_count >= LOGIN_MAX_FAILURES ? Math.ceil((resetAt - Date.now()) / 1000) : 0;
+    return Math.max(sharedBlock, memoryBlock);
+  } catch (error) {
+    console.error('admin login throttle read failed', error);
+    return memoryBlock;
+  }
+}
+
+export async function recordLoginFailure(key: string): Promise<void> {
+  memoryRecordFailure(key);
+  const rest = await sharedStore();
+  if (!rest) return;
+
+  try {
+    await rest('rpc/record_admin_login_failure', {
+      method: 'POST',
+      body: JSON.stringify({
+        p_client_key: key,
+        p_window_seconds: Math.round(LOGIN_WINDOW_MS / 1000),
+      }),
+    });
+  } catch (error) {
+    console.error('admin login throttle write failed', error);
+  }
+}
+
+export async function clearLoginFailures(key: string): Promise<void> {
   loginFailures.delete(key);
+  const rest = await sharedStore();
+  if (!rest) return;
+
+  try {
+    await rest(`admin_login_attempts?client_key=eq.${encodeURIComponent(key)}`, { method: 'DELETE' });
+  } catch (error) {
+    console.error('admin login throttle clear failed', error);
+  }
 }

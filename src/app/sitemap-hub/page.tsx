@@ -25,6 +25,7 @@ import { yscodeApps } from '@/data/yscodeData';
 import { acappellaData } from '@/data/cvData';
 import { libraryData } from '@/data/libraryData';
 import { eduToolsList } from '@/data/eduToolsData';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 interface HubItem {
   title: string;
@@ -54,12 +55,12 @@ const hubItems: HubItem[] = [
     badge: `${yscodeApps.length}종`,
   },
   {
-    title: '100종 배움게임',
+    title: `${SITE_COUNTS.learningGames}종 배움게임`,
     description: '교과 연계 무설치 HTML 미니게임 허브 (학생 PIN 입장)',
     href: '/showcase#learning-games',
     icon: <Gamepad2 className="w-6 h-6" />,
     color: 'from-emerald-500 to-teal-600',
-    badge: '100종',
+    badge: `${SITE_COUNTS.learningGames}종`,
     children: [
       { title: '배움게임 허브', href: '/showcase#learning-games' },
       { title: '교실 미니 웹앱', href: '/showcase#mini' },
@@ -83,19 +84,19 @@ const hubItems: HubItem[] = [
   },
   {
     title: '엽쌤 제작 수업 자료',
-    description: '국어·독서·인문·에듀테크 수업 지도안 & 활동지 (59종)',
+    description: `국어·독서·인문·에듀테크 수업 지도안 & 활동지 (${SITE_COUNTS.teachingMaterials}종)`,
     href: '/materials',
     icon: <FileText className="w-6 h-6" />,
     color: 'from-rose-500 to-pink-600',
-    badge: '59종',
+    badge: `${SITE_COUNTS.teachingMaterials}종`,
   },
   {
     title: '연수 강의안·자료실',
-    description: 'AI·디지털선도·독서인문 연수 PPT 940여 종',
+    description: `AI·디지털선도·독서인문 연수 PPT ${SITE_COUNTS.trainingMaterials}종`,
     href: '/training',
     icon: <GraduationCap className="w-6 h-6" />,
     color: 'from-blue-600 to-indigo-700',
-    badge: '940+',
+    badge: `${SITE_COUNTS.trainingMaterials}종`,
     children: [
       { title: 'AI 수업 설계', href: '/training/ai-lesson-design-2026' },
       { title: '교육과정 연수', href: '/training/school-curriculum-2026' },
@@ -116,12 +117,12 @@ const hubItems: HubItem[] = [
   },
   {
     title: '프로필 & 발자취',
-    description: `약력, 출간 도서 14권, 수상, 아카펠라 활동 ${acappellaData.length}편`,
+    description: `약력, 출간 도서 ${SITE_COUNTS.publications}권, 수상, 아카펠라 활동 ${acappellaData.length}편`,
     href: '/portfolio',
     icon: <Star className="w-6 h-6" />,
     color: 'from-yellow-500 to-amber-600',
     children: [
-      { title: '출간 도서 14권', href: '/portfolio#publications' },
+      { title: `출간 도서 ${SITE_COUNTS.publications}권`, href: '/portfolio#publications' },
       { title: `아카펠라 활동 (${acappellaData.length}편)`, href: '/portfolio#acappella' },
       { title: '수상 내역', href: '/portfolio#hall-of-fame' },
       { title: '영상 갤러리', href: '/portfolio#media-room' },

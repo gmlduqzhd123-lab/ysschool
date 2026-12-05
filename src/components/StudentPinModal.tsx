@@ -21,6 +21,7 @@ import QRCode from 'qrcode';
 import confetti from 'canvas-confetti';
 import { findGameByPin, LearningGame } from '@/data/learningGamesData';
 import ModalPortal from './ModalPortal';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 interface StudentPinModalProps {
   isOpen: boolean;
@@ -283,7 +284,7 @@ export default function StudentPinModal({
                 <h3 className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                   <span>학생 배움게임 교실 허브</span>
                   <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
-                    100종 지원
+                    {SITE_COUNTS.learningGames}종 지원
                   </span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">

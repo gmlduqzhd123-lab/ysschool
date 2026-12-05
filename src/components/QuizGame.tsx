@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, ChevronRight, RotateCcw } from 'lucide-react';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 interface QuizQuestion {
   question: string;
@@ -16,7 +17,7 @@ const quizQuestions: QuizQuestion[] = [
     question: '엽쌤이 활동하는 아카펠라 그룹의 이름은?',
     options: ['하모니즈', '아카라카', '보이스밴드', '코러스원'],
     answer: 1,
-    explanation: '전남초등아카펠라교육연구회 "아카라카"에서 2016년부터 바리톤·테너·보컬퍼커션으로 85회 이상 무대에 섰습니다!',
+    explanation: `전남초등아카펠라교육연구회 "아카라카"에서 2016년부터 바리톤·테너·보컬퍼커션으로 ${SITE_COUNTS.acappellaStages}회 이상 무대에 섰습니다!`,
   },
   {
     question: '엽쌤이 학생들의 글쓰기 교육에 주로 활용하는 AI 플랫폼은?',
@@ -44,9 +45,9 @@ const quizQuestions: QuizQuestion[] = [
   },
   {
     question: '엽쌤이 출간한 도서는 총 몇 권인가요?',
-    options: ['5권', '10권', '14권', '20권'],
+    options: ['5권', '10권', `${SITE_COUNTS.publications}권`, '20권'],
     answer: 2,
-    explanation: '독서미션으로 끝장내기 단독 저서 및 부크크 학생 출판 프로젝트 등 총 14권의 도서를 출간했습니다.',
+    explanation: `독서미션으로 끝장내기 단독 저서 및 부크크 학생 출판 프로젝트 등 총 ${SITE_COUNTS.publications}권의 도서를 출간했습니다.`,
   },
   {
     question: '다음 중 엽쌤이 활용하는 에듀테크 도구가 아닌 것은?',

@@ -19,6 +19,7 @@ import PromptPlaygroundSection from '@/components/showcase/PromptPlaygroundSecti
 import {
   sunoData, canvaData, notebookData, padletData,
 } from '@/data/showcaseData';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 type Tab = 'yscode' | 'playground' | 'apps' | 'gallery';
 type AppsSubTab = 'games' | 'mini';
@@ -156,7 +157,7 @@ export default function ShowcasePage() {
             transition={{ delay: 0.4, duration: 0.5 }}
             className="text-lg text-slate-300 max-w-2xl mx-auto"
           >
-            교직·수업·여가를 아우르는 {yscodeApps.length}종 개발 웹앱과 AI 프롬프트 놀이터, 100종 교실 배움게임, 에듀테크 콘텐츠를 직접 체험해보세요.
+            교직·수업·여가를 아우르는 {yscodeApps.length}종 개발 웹앱과 AI 프롬프트 놀이터, {SITE_COUNTS.learningGames}종 교실 배움게임, 에듀테크 콘텐츠를 직접 체험해보세요.
           </motion.p>
         </div>
       </motion.section>
@@ -167,7 +168,7 @@ export default function ShowcasePage() {
           {([
             { key: 'yscode' as Tab, label: `엽쌤 개발 웹앱 (${yscodeApps.length}종)`, shortLabel: '엽쌤 웹앱', icon: Code2 },
             { key: 'playground' as Tab, label: 'AI 프롬프트 놀이터', shortLabel: 'AI 놀이터', icon: Bot },
-            { key: 'apps' as Tab, label: '교실 미니 웹앱 & 100종 게임', shortLabel: '미니앱·게임', icon: Gamepad2 },
+            { key: 'apps' as Tab, label: `교실 미니 웹앱 & ${SITE_COUNTS.learningGames}종 게임`, shortLabel: '미니앱·게임', icon: Gamepad2 },
             { key: 'gallery' as Tab, label: '에듀테크 갤러리', shortLabel: '갤러리', icon: Rocket },
           ]).map((tab) => (
             <button
@@ -269,8 +270,8 @@ export default function ShowcasePage() {
                   }`}
                 >
                   <Gamepad2 className="w-4 h-4 text-emerald-500" />
-                  <span>100종 배움게임 (교과별 학습)</span>
-                  <span className="px-2 py-0.5 rounded-full text-xs bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold">100종</span>
+                  <span>{SITE_COUNTS.learningGames}종 배움게임 (교과별 학습)</span>
+                  <span className="px-2 py-0.5 rounded-full text-xs bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-extrabold">{SITE_COUNTS.learningGames}종</span>
                 </button>
                 <button
                   type="button"

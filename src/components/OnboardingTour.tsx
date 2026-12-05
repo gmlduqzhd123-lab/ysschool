@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, Sparkles, Gamepad2, Sunrise, Search, Code2, X } from 'lucide-react';
 import { SITE_COUNTS } from '@/data/siteMeta';
+import ModalPortal from './ModalPortal';
 
 interface Step {
   title: string;
@@ -14,7 +15,7 @@ interface Step {
 const steps: Step[] = [
   {
     title: '환영합니다! 🎉',
-    description: `엽쌤스쿨은 ${SITE_COUNTS.yscodeApps}종 바이브코딩 웹앱, 100종 배움게임, 수업·연수 자료를 한곳에 모은 교육 플랫폼입니다.`,
+    description: `엽쌤스쿨은 ${SITE_COUNTS.yscodeApps}종 바이브코딩 웹앱, ${SITE_COUNTS.learningGames}종 배움게임, 수업·연수 자료를 한곳에 모은 교육 플랫폼입니다.`,
     icon: <Sparkles className="w-6 h-6 text-amber-500" />,
   },
   {
@@ -23,7 +24,7 @@ const steps: Step[] = [
     icon: <Code2 className="w-6 h-6 text-indigo-500" />,
   },
   {
-    title: '100종 배움게임 (PIN 입장)',
+    title: `${SITE_COUNTS.learningGames}종 배움게임 (PIN 입장)`,
     description: '학생이 3자리 PIN만 입력하거나 QR을 스캔하면 즉시 교과 단원 연계 게임에 입장할 수 있어요.',
     icon: <Gamepad2 className="w-6 h-6 text-emerald-500" />,
   },
@@ -75,6 +76,7 @@ export default function OnboardingTour() {
   const step = steps[currentStep];
 
   return (
+    <ModalPortal lockScroll>
     <AnimatePresence>
       <motion.div
         initial={{ opacity: 0 }}
@@ -155,5 +157,6 @@ export default function OnboardingTour() {
         </motion.div>
       </motion.div>
     </AnimatePresence>
+    </ModalPortal>
   );
 }

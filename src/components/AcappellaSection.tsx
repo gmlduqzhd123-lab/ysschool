@@ -9,6 +9,7 @@ import YouTubeLightboxModal, {
   extractYouTubeVideoId,
   type YouTubeLightboxVideo,
 } from './YouTubeLightboxModal';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 type VideoFilter = 'all' | 'shorts' | 'stage';
 
@@ -49,7 +50,7 @@ export default function AcappellaSection() {
             아카펠라 활동
           </h3>
           <p className="max-w-2xl mx-auto text-lg text-slate-600 dark:text-slate-300 break-keep mb-6">
-            목소리만으로 빚어내는 아름다운 하모니. 2024 대한민국글로컬박람회·여수 문화의 달·전남초등교원음악제 등 85회 이상의 무대에서 교학상장의 마음을 노래했습니다.
+            목소리만으로 빚어내는 아름다운 하모니. 2024 대한민국글로컬박람회·여수 문화의 달·전남초등교원음악제 등 {SITE_COUNTS.acappellaStages}회 이상의 무대에서 교학상장의 마음을 노래했습니다.
           </p>
 
           {/* YouTube Channel Quick Links */}

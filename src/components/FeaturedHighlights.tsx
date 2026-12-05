@@ -130,7 +130,7 @@ export default function FeaturedHighlights() {
                   Classroom Materials
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 font-bold text-[10px]">
-                  59종 HWP·PDF
+                  {SITE_COUNTS.teachingMaterials}종 HWP·PDF
                 </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1 mb-3">
@@ -147,7 +147,7 @@ export default function FeaturedHighlights() {
             </div>
 
             <div className="pt-5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
-              <span className="text-xs text-slate-400 font-medium">지도안 59종 무료 나눔</span>
+              <span className="text-xs text-slate-400 font-medium">지도안 {SITE_COUNTS.teachingMaterials}종 무료 나눔</span>
               <Link
                 href="/materials"
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-sky-600 dark:text-brand-sky group-hover:gap-2.5 transition-all"
@@ -177,7 +177,7 @@ export default function FeaturedHighlights() {
                       EduTech Games
                     </span>
                     <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                      100종 배움게임
+                      {SITE_COUNTS.learningGames}종 배움게임
                     </h3>
                   </div>
                 </div>
@@ -211,12 +211,12 @@ export default function FeaturedHighlights() {
             </div>
 
             <div className="pt-5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3 flex-wrap">
-              <span className="text-xs text-slate-400 font-medium">10개 팩 · 총 100종 무설치 웹게임 완비</span>
+              <span className="text-xs text-slate-400 font-medium">10개 팩 · 총 {SITE_COUNTS.learningGames}종 무설치 웹게임 완비</span>
               <Link
                 href="/showcase#learning-games"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs sm:text-sm font-extrabold shadow-sm transition-all group-hover:gap-3"
               >
-                <span>100종 배움게임 열기</span>
+                <span>{SITE_COUNTS.learningGames}종 배움게임 열기</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -281,7 +281,7 @@ export default function FeaturedHighlights() {
                 에듀테크 나눔 서재
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-keep mb-4">
-                바로 복사해 쓰는 AI 실전 프롬프트 노하우 20종과 무료·로그인 조건별 교실 추천 에듀테크 도구함 27종입니다.
+                바로 복사해 쓰는 AI 실전 프롬프트 노하우 {SITE_COUNTS.libraryKnowhow}종과 무료·로그인 조건별 교실 추천 에듀테크 도구함 {SITE_COUNTS.eduTools}종입니다.
               </p>
             </div>
 
@@ -356,7 +356,7 @@ export default function FeaturedHighlights() {
                 프로필 &amp; 발자취
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-keep mb-4">
-                수업혁신 전국 2등급 · INAI 국제 AI 어워즈 은상 · 14권 출간 · 수영부 감독 · 아카라카 85회+ 공연 기록까지 교단 발자취를 담았습니다.
+                수업혁신 전국 2등급 · INAI 국제 AI 어워즈 은상 · {SITE_COUNTS.publications}권 출간 · 수영부 감독 · 아카라카 {SITE_COUNTS.acappellaStages}회+ 공연 기록까지 교단 발자취를 담았습니다.
               </p>
             </div>
 

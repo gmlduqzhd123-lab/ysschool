@@ -31,6 +31,7 @@ import {
   type TeachingMaterial,
 } from '@/data/teachingMaterialsData';
 import { formatDisplayTitle, formatDisplayDesc } from '@/lib/formatResourceText';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 const FAVORITE_MATERIALS_KEY = 'ysschool-favorite-materials';
 
@@ -633,7 +634,7 @@ export default function TeachingMaterialsPage() {
             더 많은 교실 수업 자료와 도구를 찾고 계신가요?
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-5 break-keep">
-            연수 강의안·실전 자료 940여 종, AI 프롬프트 노하우, 100종 교과 배움게임까지 함께 활용해 보세요.
+            연수 강의안·실전 자료 {SITE_COUNTS.trainingMaterials}종, AI 프롬프트 노하우, {SITE_COUNTS.learningGames}종 교과 배움게임까지 함께 활용해 보세요.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <Link
@@ -641,7 +642,7 @@ export default function TeachingMaterialsPage() {
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-extrabold shadow-sm hover:opacity-90"
             >
               <GraduationCap className="w-4 h-4" />
-              연수 강의안·자료실 (940+)
+              연수 강의안·자료실 ({SITE_COUNTS.trainingMaterials}종)
             </Link>
             <Link
               href="/library"
@@ -655,7 +656,7 @@ export default function TeachingMaterialsPage() {
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-extrabold hover:bg-slate-50 dark:hover:bg-slate-700"
             >
               <Gamepad2 className="w-4 h-4 text-emerald-500" />
-              100종 배움게임
+              {SITE_COUNTS.learningGames}종 배움게임
             </Link>
           </div>
         </div>

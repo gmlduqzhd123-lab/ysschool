@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { BookOpen, Trophy, Mic, GraduationCap, Lightbulb, Music, Waves } from 'lucide-react';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 const milestones = [
   {
@@ -51,7 +52,7 @@ const milestones = [
     year: '2026',
     icon: Waves,
     title: '국제 AI 어워즈 은상 · AI 중점학교 · 수영부 감독',
-    desc: 'INAI International AI Awards Best AI Art 은상 · 동북아역사재단 독후감 공모전 장려상, AI 중점학교 주무·교육주간 집필진, 여수한려초 수영부 감독(대회신기록·소년체전 은·동), 엽쌤스쿨 웹앱 47종·배움게임 100종·출간 14권 달성',
+    desc: `INAI International AI Awards Best AI Art 은상 · 동북아역사재단 독후감 공모전 장려상, AI 중점학교 주무·교육주간 집필진, 여수한려초 수영부 감독(대회신기록·소년체전 은·동), 엽쌤스쿨 웹앱 ${SITE_COUNTS.yscodeApps}종·배움게임 ${SITE_COUNTS.learningGames}종·출간 ${SITE_COUNTS.publications}권 달성`,
     color: 'from-brand-navy to-brand-sky',
   },
 ];

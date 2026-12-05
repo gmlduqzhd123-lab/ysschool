@@ -23,6 +23,8 @@ import {
   Clock,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import ModalPortal from './ModalPortal';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 const RECENT_SEARCH_KEY = 'ysschool_recent_searches';
 const QUICK_KEYWORDS = ['타이머', '독서', 'AI', '급식', '수영부', 'PIN', '구구단', '캔바'];
@@ -47,10 +49,10 @@ const staticSearchItems: SearchItem[] = [
   // 주요 서브 페이지
   { title: '아침 맞이 3초 교실 데스크', category: '섹션', href: '/morning', description: '전자칠판 전용 풀스크린 아침활동 시계·타이머·알림판·무광고 BGM' },
   { title: '엽쌤 개발 웹앱 모음 (YScode)', category: '섹션', href: '/showcase#yscode', description: '교직·수업·여가를 아우르는 바이브코딩 개발 웹앱 컬렉션' },
-  { title: '배움게임월드 교육과정 허브', category: '섹션', href: '/showcase#learning-games', description: '100종 초등 교과 연계 HTML 미니게임' },
+  { title: '배움게임월드 교육과정 허브', category: '섹션', href: '/showcase#learning-games', description: `${SITE_COUNTS.learningGames}종 초등 교과 연계 HTML 미니게임` },
   { title: '교실 추천 에듀테크 도구함', category: '섹션', href: '/library#tools', description: '자작자작, 투닝, 캔바 등 추천 도구 큐레이션' },
   { title: 'AI 프롬프트 놀이터', category: '섹션', href: '/playground', description: '학생·교사용 생성형 AI 실습 게임' },
-  { title: '연수 강의안·자료실 (940여 종)', category: '섹션', href: '/training', description: 'AI·디지털선도·독서인문 연수 PPT 및 자료 940여 종' },
+  { title: `연수 강의안·자료실 (${SITE_COUNTS.trainingMaterials}종)`, category: '섹션', href: '/training', description: `AI·디지털선도·독서인문 연수 PPT 및 자료 ${SITE_COUNTS.trainingMaterials}종` },
   { title: '교육 이야기·블로그', category: '섹션', href: '/blog', description: '디지털 수업 성찰과 에듀테크 교육 칼럼' },
   { title: '전체 사이트맵 허브', category: '섹션', href: '/sitemap-hub', description: '엽쌤스쿨의 모든 메뉴·웹앱·자료·도구를 한눈에 탐색' },
 ];
@@ -520,6 +522,7 @@ export default function SearchModal() {
   const categories = ['전체', '웹앱', '배움게임', '에듀테크', '수업자료', '연수자료', '블로그', '저서', '섹션'];
 
   return (
+    <ModalPortal lockScroll={isOpen}>
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -816,5 +819,6 @@ export default function SearchModal() {
         </motion.div>
       )}
     </AnimatePresence>
+    </ModalPortal>
   );
 }

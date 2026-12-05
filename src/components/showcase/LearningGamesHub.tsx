@@ -23,6 +23,7 @@ import {
   Hash,
 } from 'lucide-react';
 import { learningGamesData, LearningGame, CurriculumTopic } from '@/data/learningGamesData';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 const StudentPinModal = dynamic(() => import('@/components/StudentPinModal'), { ssr: false });
 
@@ -270,7 +271,7 @@ export default function LearningGamesHub() {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-sky/20 text-brand-sky text-xs font-bold mb-2.5">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>전국 초등 교실 활용 100종 · 2022 개정 교육과정 매핑</span>
+              <span>전국 초등 교실 활용 {SITE_COUNTS.learningGames}종 · 2022 개정 교육과정 매핑</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-1.5">
               배움게임월드 교육과정 허브
@@ -316,7 +317,7 @@ export default function LearningGamesHub() {
                 setDisplayLimit(16);
               }}
               placeholder="단원명(분수, 구구단, 맞춤법), 게임명, PIN 검색..."
-              aria-label="100종 배움게임 검색"
+              aria-label={`${SITE_COUNTS.learningGames}종 배움게임 검색`}
               className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky text-slate-900 dark:text-white"
             />
             {searchQuery && (

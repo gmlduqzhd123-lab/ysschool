@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 export const metadata: Metadata = {
   title: '페이지를 찾을 수 없습니다',
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 const shortcuts = [
-  { href: '/showcase#yscode', label: '개발 웹앱 47종' },
-  { href: '/showcase#learning-games', label: '100종 배움게임' },
+  { href: '/showcase#yscode', label: `개발 웹앱 ${SITE_COUNTS.yscodeApps}종` },
+  { href: '/showcase#learning-games', label: `${SITE_COUNTS.learningGames}종 배움게임` },
   { href: '/morning', label: '아침 교실 데스크' },
   { href: '/library', label: '에듀테크 나눔 서재' },
   { href: '/materials', label: '수업 자료실' },

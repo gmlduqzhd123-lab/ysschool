@@ -70,7 +70,7 @@ export default function HeroSection() {
                 href="/showcase#learning-games"
                 className="inline-flex justify-center items-center gap-2 px-7 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-extrabold text-sm shadow-md hover:shadow-xl transition-all duration-200 active:scale-95"
               >
-                100종 배움게임
+                {SITE_COUNTS.learningGames}종 배움게임
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link

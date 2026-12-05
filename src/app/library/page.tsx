@@ -34,6 +34,7 @@ import {
   type KnowhowScenario,
 } from '@/data/libraryData';
 import { eduToolsList } from '@/data/eduToolsData';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 type LibraryTab = 'knowhow' | 'tools';
 
@@ -758,7 +759,7 @@ export default function EdutechLibraryPage() {
             수업 준비를 더 빠르게 도와드릴까요?
           </h3>
           <p className="text-sm text-slate-600 dark:text-slate-400 mb-6 break-keep">
-            연수 강의안·교실 수업 지도안부터 100종 배움게임과 AI 프롬프트 놀이터까지 바로 이어서 활용해 보세요.
+            연수 강의안·교실 수업 지도안부터 {SITE_COUNTS.learningGames}종 배움게임과 AI 프롬프트 놀이터까지 바로 이어서 활용해 보세요.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <Link
@@ -766,7 +767,7 @@ export default function EdutechLibraryPage() {
               className="inline-flex items-center gap-2 bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all shadow-md"
             >
               <GraduationCap className="w-4 h-4" />
-              연수 자료실 (940+)
+              연수 자료실 ({SITE_COUNTS.trainingMaterials}종)
             </Link>
             <Link
               href="/materials"
@@ -780,7 +781,7 @@ export default function EdutechLibraryPage() {
               className="inline-flex items-center gap-2 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 transition-all shadow-xs"
             >
               <Sparkles className="w-4 h-4 text-amber-500" />
-              100종 배움게임
+              {SITE_COUNTS.learningGames}종 배움게임
             </Link>
             <Link
               href="/playground"

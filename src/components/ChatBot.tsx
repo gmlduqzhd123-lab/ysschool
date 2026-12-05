@@ -39,12 +39,12 @@ interface QuickChip {
 }
 
 const QUICK_CHIPS: QuickChip[] = [
-  { id: 'games', label: '100종 배움게임 추천', icon: '🎮', query: '100종 배움게임 추천해줘', category: '게임' },
+  { id: 'games', label: `${SITE_COUNTS.learningGames}종 배움게임 추천`, icon: '🎮', query: `${SITE_COUNTS.learningGames}종 배움게임 추천해줘`, category: '게임' },
   { id: 'yscode', label: `개발 웹앱 ${YSCODE_COUNT}종`, icon: '💻', query: '엽쌤 개발 웹앱 알려줘', category: '개발' },
   { id: 'materials', label: `제작 수업 자료 ${MATERIALS_COUNT}종`, icon: '📂', query: '수업 자료 지도안 어디서 받아?', category: '자료' },
   { id: 'morning', label: '아침 교실 전자칠판', icon: '🌅', query: '아침 교실 데스크 어떻게 써?', category: '교실' },
   { id: 'meal', label: '오늘 학교 급식 식단', icon: '🍱', query: '학교 급식 어떻게 확인해?', category: '교실' },
-  { id: 'books', label: '엽쌤 저서 14권 & 출판', icon: '📖', query: '출간하신 책 어디서 사?', category: '저서' },
+  { id: 'books', label: `엽쌤 저서 ${SITE_COUNTS.publications}권 & 출판`, icon: '📖', query: '출간하신 책 어디서 사?', category: '저서' },
   { id: 'tools', label: '에듀테크 추천 도구함', icon: '🛠️', query: '추천 에듀테크 도구 알려줘', category: '자료' },
   { id: 'training', label: '연수 및 강의 섭외', icon: '✉️', query: '연수 강의 의뢰하고 싶어요', category: '연수' },
   { id: 'acappella', label: `아카펠라 영상 ${ACAPPELLA_COUNT}편`, icon: '🎤', query: '아카펠라 공연 보고 싶어', category: '공연' },
@@ -60,8 +60,8 @@ const faqData = [
     answer: `엽쌤이 직접 바이브코딩으로 제작한 교실·수업·학급경영·업무 자동화 웹앱 ${YSCODE_COUNT}종(YScode)을 설치 없이 브라우저에서 바로 실행할 수 있습니다! 💻\n\n💻 엽쌤 개발 웹앱 ${YSCODE_COUNT}종 열기 → /showcase#yscode`,
   },
   {
-    keywords: ['게임', '학습게임', '미니게임', '배움', '100종', 'pin', '핀'],
-    answer: '2022 개정 교육과정 교과서 단원별 100종 무설치 배움게임이 준비되어 있습니다! 학생들은 교실에서 3자리 PIN 번호만 입력하면 즉시 게임에 입장할 수 있어요. 🎮\n\n🎯 100종 배움게임 허브 바로가기 → /showcase#learning-games',
+    keywords: ['게임', '학습게임', '미니게임', '배움', '100종', 'pin', '핀'], // count-literal-ok: 사용자 질문 매칭 키워드
+    answer: `2022 개정 교육과정 교과서 단원별 ${SITE_COUNTS.learningGames}종 무설치 배움게임이 준비되어 있습니다! 학생들은 교실에서 3자리 PIN 번호만 입력하면 즉시 게임에 입장할 수 있어요. 🎮\n\n🎯 ${SITE_COUNTS.learningGames}종 배움게임 허브 바로가기 → /showcase#learning-games`,
   },
   {
     keywords: ['연수', '신청', '강의', '섭외', '의뢰', '컨설팅'],
@@ -69,7 +69,7 @@ const faqData = [
   },
   {
     keywords: ['책', '구매', '도서', '출판', '부크크', 'yes24', '저서'],
-    answer: '엽쌤의 대표 저서 "고학년 독서인문교육, 독서미션으로 끝장내기" 및 학생 출판 프로젝트 도서 14권은 YES24, 교보문고, 부크크에서 만나보실 수 있습니다! 📚\n\n📖 저서 & 출판 도서 둘러보기 → /portfolio#publications',
+    answer: `엽쌤의 대표 저서 "고학년 독서인문교육, 독서미션으로 끝장내기" 및 학생 출판 프로젝트 도서 ${SITE_COUNTS.publications}권은 YES24, 교보문고, 부크크에서 만나보실 수 있습니다! 📚\n\n📖 저서 & 출판 도서 둘러보기 → /portfolio#publications`,
   },
   {
     keywords: ['아침', '교실', '데스크', '전자칠판', '모닝'],
@@ -93,7 +93,7 @@ const faqData = [
   },
   {
     keywords: ['아카펠라', '쇼츠', 'shorts', '노래', '공연', '아카라카', '음악'],
-    answer: `전남초등아카펠라교육연구회 "아카라카"에서 2016년부터 85회 이상 무대에 섰습니다! 공연 실황과 최신 쇼츠 영상 ${ACAPPELLA_COUNT}편을 라이트박스로 바로 감상해보세요. 🎵\n\n🎤 아카펠라 공연·쇼츠 ${ACAPPELLA_COUNT}편 보기 → /portfolio#acappella`,
+    answer: `전남초등아카펠라교육연구회 "아카라카"에서 2016년부터 ${SITE_COUNTS.acappellaStages}회 이상 무대에 섰습니다! 공연 실황과 최신 쇼츠 영상 ${ACAPPELLA_COUNT}편을 라이트박스로 바로 감상해보세요. 🎵\n\n🎤 아카펠라 공연·쇼츠 ${ACAPPELLA_COUNT}편 보기 → /portfolio#acappella`,
   },
   {
     keywords: ['발명', '영재', '특허'],
@@ -109,7 +109,7 @@ const faqData = [
   },
   {
     keywords: ['안녕', '반갑', '하이', 'hello', 'hi'],
-    answer: `반갑습니다! 엽쌤스쿨에 오신 것을 환영해요! 🎉 100종 배움게임, 개발 웹앱 ${YSCODE_COUNT}종, 수업 자료 ${MATERIALS_COUNT}종, 연수 안내 등 무엇이든 물어보세요!`,
+    answer: `반갑습니다! 엽쌤스쿨에 오신 것을 환영해요! 🎉 ${SITE_COUNTS.learningGames}종 배움게임, 개발 웹앱 ${YSCODE_COUNT}종, 수업 자료 ${MATERIALS_COUNT}종, 연수 안내 등 무엇이든 물어보세요!`,
   },
   {
     keywords: ['감사', '고마', '수고', '최고'],

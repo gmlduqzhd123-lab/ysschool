@@ -17,6 +17,7 @@ import AdminGateButton from '@/components/AdminGateButton';
 import { useAdmin } from '@/components/AdminContext';
 import type { TrainingMaterial } from '@/data/trainingData';
 import { formatDisplayTitle, formatDisplayDesc, cleanHtmlText } from '@/lib/formatResourceText';
+import { SITE_COUNTS } from '@/data/siteMeta';
 
 type DisplayMaterial = TrainingMaterial & { source?: 'shared' | 'local' | 'default' };
 
@@ -1037,7 +1038,7 @@ export default function TrainingPage() {
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="940여 개 자료 검색 (제목, 키워드, 내용)..."
+                placeholder={`${SITE_COUNTS.trainingMaterials}개 자료 검색 (제목, 키워드, 내용)...`}
                 aria-label="연수 자료 검색"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

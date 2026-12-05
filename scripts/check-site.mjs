@@ -171,6 +171,61 @@ if (nativeDialogHits.length === 0) {
   fail('네이티브 대화상자 제거', nativeDialogHits.join(', '));
 }
 
+// 2-B. Detect hardcoded site counts in UI strings (must come from SITE_COUNTS)
+// Scans string literals, template literal text and JSX text via AST (comments are ignored).
+// Blog MDX bodies and src/data are excluded. Add `count-literal-ok` on a line to allow an exception.
+const COUNT_UNITS = {
+  yscodeApps: ['종'],
+  yscodeClassroomApps: ['종'],
+  yscodeWorkApps: ['종'],
+  learningGames: ['종'],
+  teachingMaterials: ['종'],
+  trainingMaterials: ['종', '개'],
+  libraryKnowhow: ['종'],
+  eduTools: ['종'],
+  publications: ['권'],
+  acappellaVideos: ['편'],
+  blogPosts: ['편'],
+  lecturesAndStages: ['회'],
+  acappellaStages: ['회'],
+};
+const countPatterns = [];
+for (const [key, units] of Object.entries(COUNT_UNITS)) {
+  const value = siteCounts[key];
+  if (typeof value !== 'number') continue;
+  for (const unit of units) {
+    countPatterns.push(new RegExp(`(?<![\\d.,])${value}\\+?\\s?${unit}`));
+  }
+}
+countPatterns.push(/9[0-4]0\s?(여|\+)/);
+
+const hardcodedCountHits = [];
+for (const full of allTsFiles) {
+  const rel = path.relative(ROOT, full).replace(/\\/g, '/');
+  if (rel.startsWith('src/data/')) continue;
+  const { sf, src } = parseTsFile(rel);
+  const srcLines = src.split(/\r?\n/);
+  function visit(node) {
+    let text = null;
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) text = node.text;
+    else if (ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) text = node.text;
+    else if (ts.isJsxText(node)) text = node.getText(sf);
+    if (text && countPatterns.some((re) => re.test(text))) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+      if (!srcLines[line].includes('count-literal-ok')) {
+        hardcodedCountHits.push(`${rel}:${line + 1} "${text.trim().slice(0, 40)}"`);
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(sf);
+}
+if (hardcodedCountHits.length === 0) {
+  pass('하드코딩 수치 제거', '화면 문구의 콘텐츠 수치 100% SITE_COUNTS 참조');
+} else {
+  fail('하드코딩 수치 제거', hardcodedCountHits.join(', '));
+}
+
 // 3. Verify zero heavy data imports in global layout components
 const GLOBAL_LAYOUT_FILES = [
   'src/app/layout.tsx',
