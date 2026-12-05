@@ -19,6 +19,7 @@ import {
   Check,
 } from 'lucide-react';
 import { miniAppsData, type MiniApp, type MiniAppUsageTag } from '@/data/showcaseData';
+import ModalPortal from '@/components/ModalPortal';
 
 interface MiniAppsGridProps {
   onPreview: (app: { url: string; title: string }) => void;
@@ -244,13 +245,14 @@ export default function MiniAppsGrid({ onPreview }: MiniAppsGridProps) {
 
       {/* 미니 웹앱 QR 코드 공유 모달 */}
       {qrApp && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${qrApp.title} QR 코드`}
-          onClick={() => setQrApp(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-        >
+        <ModalPortal>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${qrApp.title} QR 코드`}
+            onClick={() => setQrApp(null)}
+            className="fixed inset-0 z-[240] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          >
           <div
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-6 text-center shadow-2xl border border-slate-200 dark:border-slate-700"
@@ -289,7 +291,8 @@ export default function MiniAppsGrid({ onPreview }: MiniAppsGridProps) {
               <span>{copiedUrl ? '주소 복사 완료!' : '링크 주소 복사하기'}</span>
             </button>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
     </div>
   );

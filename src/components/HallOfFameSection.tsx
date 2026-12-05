@@ -6,6 +6,7 @@ import { awardsData, type AwardItem } from '../data/dummyData';
 import Image from 'next/image';
 import { X } from 'lucide-react';
 import ClickDiscoverWrapper from './wrappers/ClickDiscoverWrapper';
+import ModalPortal from './ModalPortal';
 
 export default function HallOfFameSection() {
   const [selectedAward, setSelectedAward] = useState<AwardItem | null>(null);
@@ -114,15 +115,16 @@ export default function HallOfFameSection() {
       </div>
 
       {/* Image Modal */}
-      <AnimatePresence>
-        {selectedAward && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedAward(null)}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
-          >
+      <ModalPortal>
+        <AnimatePresence>
+          {selectedAward && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedAward(null)}
+              className="fixed inset-0 z-[240] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+            >
             <button
               type="button"
               onClick={() => setSelectedAward(null)}
@@ -155,8 +157,9 @@ export default function HallOfFameSection() {
               </div>
             </motion.div>
           </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      </ModalPortal>
     </section>
   );
 }

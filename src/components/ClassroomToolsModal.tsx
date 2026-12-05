@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { playChimeSound, playTickSound } from '@/lib/webAudioEffects';
+import ModalPortal from './ModalPortal';
 
 interface StrokePoint {
   x: number;
@@ -545,12 +546,13 @@ export default function ClassroomToolsModal({
   const maxScore = Math.max(...scores);
 
   return (
-    <AnimatePresence>
-      <div
-        className={`fixed inset-0 z-50 flex items-center justify-center ${
-          isFullscreen ? 'p-0' : 'p-2 sm:p-6'
-        } bg-black/80 backdrop-blur-md`}
-      >
+    <ModalPortal>
+      <AnimatePresence>
+        <div
+          className={`fixed inset-0 z-[240] flex items-center justify-center ${
+            isFullscreen ? 'p-0' : 'p-2 sm:p-6'
+          } bg-black/80 backdrop-blur-md`}
+        >
         <motion.div
           ref={modalContainerRef}
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -1200,7 +1202,8 @@ export default function ClassroomToolsModal({
             )}
           </div>
         </motion.div>
-      </div>
-    </AnimatePresence>
+        </div>
+      </AnimatePresence>
+    </ModalPortal>
   );
 }

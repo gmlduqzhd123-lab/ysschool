@@ -34,6 +34,7 @@ import {
   EduToolItem,
 } from '@/data/eduToolsData';
 import EduToolLogo from './EduToolLogo';
+import ModalPortal from './ModalPortal';
 
 const FAVORITE_TOOLS_KEY = 'ysschool-favorite-edutools';
 
@@ -863,18 +864,19 @@ export default function EduToolsSection({
       )}
 
       {/* 교실 전자칠판 공유용 QR 모달 */}
-      <AnimatePresence>
-        {qrTargetTool && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => {
-              setQrTargetTool(null);
-              setQrDataUrl('');
-            }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
-          >
+      <ModalPortal>
+        <AnimatePresence>
+          {qrTargetTool && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => {
+                setQrTargetTool(null);
+                setQrDataUrl('');
+              }}
+              className="fixed inset-0 z-[240] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+            >
             <motion.div
               initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -960,9 +962,10 @@ export default function EduToolsSection({
                 </a>
               </div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </ModalPortal>
     </div>
   );
 }

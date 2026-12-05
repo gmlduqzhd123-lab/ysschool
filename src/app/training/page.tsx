@@ -12,6 +12,7 @@ import {
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import ModalPortal from '@/components/ModalPortal';
 import AdminGateButton from '@/components/AdminGateButton';
 import { useAdmin } from '@/components/AdminContext';
 import { trainingData, type TrainingMaterial } from '@/data/trainingData';
@@ -1877,18 +1878,19 @@ export default function TrainingPage() {
         )}
       </AnimatePresence>
       {/* 연수 자료 QR 공유 모달 */}
-      <AnimatePresence>
-        {qrTarget && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => {
-              setQrTarget(null);
-              setQrDataUrl('');
-            }}
-            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
-          >
+      <ModalPortal>
+        <AnimatePresence>
+          {qrTarget && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => {
+                setQrTarget(null);
+                setQrDataUrl('');
+              }}
+              className="fixed inset-0 z-[240] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+            >
             <motion.div
               initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -1965,9 +1967,10 @@ export default function TrainingPage() {
                 </a>
               </div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </ModalPortal>
       <Footer />
     </div>
   );

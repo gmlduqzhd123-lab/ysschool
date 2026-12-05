@@ -20,6 +20,7 @@ import {
 import QRCode from 'qrcode';
 import confetti from 'canvas-confetti';
 import { findGameByPin, LearningGame } from '@/data/learningGamesData';
+import ModalPortal from './ModalPortal';
 
 interface StudentPinModalProps {
   isOpen: boolean;
@@ -258,15 +259,20 @@ export default function StudentPinModal({
   if (!isOpen) return null;
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-md">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ duration: 0.25 }}
-          className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]"
+    <ModalPortal>
+      <AnimatePresence>
+        <div
+          onClick={onClose}
+          className="fixed inset-0 z-[250] flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md"
         >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            transition={{ duration: 0.25 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]"
+          >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
             <div className="flex items-center gap-3">
@@ -688,8 +694,9 @@ export default function StudentPinModal({
               <span>💡 선생님: 교실 전자칠판에 띄우면 학생들이 QR 카메라 스캔 또는 PIN으로 즉시 입장할 수 있습니다.</span>
             </div>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+          </motion.div>
+        </div>
+      </AnimatePresence>
+    </ModalPortal>
   );
 }

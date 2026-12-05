@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
+import ModalPortal from '@/components/ModalPortal';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -767,13 +768,14 @@ export default function LearningGamesHub() {
 
       {/* 전자칠판 최적화 인페이지 게임 플레이어 모달 (ESC/배경 닫기·전체화면·모달 내 QR·다음 게임) */}
       {activePlayGame && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activePlayGame.title}
-          onClick={() => setActivePlayGame(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md"
-        >
+        <ModalPortal>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={activePlayGame.title}
+            onClick={() => setActivePlayGame(null)}
+            className="fixed inset-0 z-[220] flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md"
+          >
           <div
             ref={playerModalRef}
             onClick={(e) => e.stopPropagation()}
@@ -861,7 +863,8 @@ export default function LearningGamesHub() {
               />
             </div>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* Student PIN Modal (동적 로딩) */}

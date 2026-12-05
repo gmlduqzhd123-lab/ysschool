@@ -13,6 +13,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import QRCode from 'qrcode';
+import ModalPortal from './ModalPortal';
 
 interface TeacherShareModalProps {
   isOpen: boolean;
@@ -95,14 +96,19 @@ export default function TeacherShareModal({
   if (!isOpen) return null;
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 15 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[92vh]"
+    <ModalPortal>
+      <AnimatePresence>
+        <div
+          onClick={onClose}
+          className="fixed inset-0 z-[240] flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm"
         >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 15 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 15 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[92vh]"
+          >
           {/* Header */}
           <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-3">
@@ -351,8 +357,9 @@ export default function TeacherShareModal({
               닫기
             </button>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+          </motion.div>
+        </div>
+      </AnimatePresence>
+    </ModalPortal>
   );
 }
