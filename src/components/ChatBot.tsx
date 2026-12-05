@@ -15,6 +15,13 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
+import { yscodeApps } from '@/data/yscodeData';
+import { teachingMaterialsData } from '@/data/teachingMaterialsData';
+import { acappellaData } from '@/data/cvData';
+
+const YSCODE_COUNT = yscodeApps.length;
+const MATERIALS_COUNT = teachingMaterialsData.length;
+const ACAPPELLA_COUNT = acappellaData.length;
 
 interface Message {
   role: 'bot' | 'user';
@@ -32,18 +39,32 @@ interface QuickChip {
 
 const QUICK_CHIPS: QuickChip[] = [
   { id: 'games', label: '100종 배움게임 추천', icon: '🎮', query: '100종 배움게임 추천해줘', category: '게임' },
+  { id: 'yscode', label: `개발 웹앱 ${YSCODE_COUNT}종`, icon: '💻', query: '엽쌤 개발 웹앱 알려줘', category: '개발' },
+  { id: 'materials', label: `제작 수업 자료 ${MATERIALS_COUNT}종`, icon: '📂', query: '수업 자료 지도안 어디서 받아?', category: '자료' },
   { id: 'morning', label: '아침 교실 전자칠판', icon: '🌅', query: '아침 교실 데스크 어떻게 써?', category: '교실' },
   { id: 'meal', label: '오늘 학교 급식 식단', icon: '🍱', query: '학교 급식 어떻게 확인해?', category: '교실' },
   { id: 'books', label: '엽쌤 저서 14권 & 출판', icon: '📖', query: '출간하신 책 어디서 사?', category: '저서' },
   { id: 'tools', label: '에듀테크 추천 도구함', icon: '🛠️', query: '추천 에듀테크 도구 알려줘', category: '자료' },
   { id: 'training', label: '연수 및 강의 섭외', icon: '✉️', query: '연수 강의 의뢰하고 싶어요', category: '연수' },
-  { id: 'acappella', label: '아카펠라 공연 영상', icon: '🎤', query: '아카펠라 공연 보고 싶어', category: '공연' },
+  { id: 'acappella', label: `아카펠라 영상 ${ACAPPELLA_COUNT}편`, icon: '🎤', query: '아카펠라 공연 보고 싶어', category: '공연' },
 ];
 
 const faqData = [
   {
-    keywords: ['연수', '신청', '강의', '교육', '섭외', '의뢰'],
-    answer: '연수 및 강의 요청은 이메일(gmlduqzhd@naver.com) 또는 홈페이지 하단 연수 의뢰를 통해 문의해주세요! 개념기반 탐구학습, AI·디지털 수업, 학생 책 쓰기 출판 등 다양한 주제의 교원 연수를 진행하고 있습니다. 😊\n\n📄 교원 연수 자료실 보기 → /training',
+    keywords: ['수업자료', '수업 자료', '지도안', '활동지', 'hwp', 'ppt', '학습지'],
+    answer: `국어·독서, 인문·토론, 에듀테크·AI, 예체능·통합, 학급 프로젝트까지 현장에서 바로 쓰는 제작 수업 자료 ${MATERIALS_COUNT}종(HWP·PDF·PPT·Canva·Padlet)을 무료로 받아보실 수 있어요! 📂\n\n📂 제작 수업 자료 ${MATERIALS_COUNT}종 보러가기 → /materials`,
+  },
+  {
+    keywords: ['웹앱', 'yscode', '바이브코딩', '개발', '쇼케이스', '갤러리'],
+    answer: `엽쌤이 직접 바이브코딩으로 제작한 교실·수업·학급경영·업무 자동화 웹앱 ${YSCODE_COUNT}종(YScode)을 설치 없이 브라우저에서 바로 실행할 수 있습니다! 💻\n\n💻 엽쌤 개발 웹앱 ${YSCODE_COUNT}종 열기 → /showcase#yscode`,
+  },
+  {
+    keywords: ['게임', '학습게임', '미니게임', '배움', '100종', 'pin', '핀'],
+    answer: '2022 개정 교육과정 교과서 단원별 100종 무설치 배움게임이 준비되어 있습니다! 학생들은 교실에서 3자리 PIN 번호만 입력하면 즉시 게임에 입장할 수 있어요. 🎮\n\n🎯 100종 배움게임 허브 바로가기 → /showcase#learning-games',
+  },
+  {
+    keywords: ['연수', '신청', '강의', '섭외', '의뢰', '컨설팅'],
+    answer: '연수 및 강의 요청은 이메일(gmlduqzhd@naver.com) 또는 홈페이지 하단 연수 의뢰에서 양식을 원클릭 복사해 문의해주세요! 개념기반 탐구학습, AI·디지털 수업, 학생 책 쓰기 출판 등 다양한 주제의 교원 연수를 진행하고 있습니다. 😊\n\n📄 교원 연수 자료실 보기 → /training',
   },
   {
     keywords: ['책', '구매', '도서', '출판', '부크크', 'yes24', '저서'],
@@ -58,36 +79,20 @@ const faqData = [
     answer: 'NEIS(교육행정정보시스템) 공식 연동으로 전국 모든 초·중·고등학교의 오늘/내일 급식 메뉴와 알레르기 유발 정보를 실시간으로 큰 글씨로 확인할 수 있습니다! 🍱\n\n🍱 급식 확인하러 가기 → /morning',
   },
   {
-    keywords: ['게임', '학습게임', '미니게임', '배움', '100종', 'pin', '핀'],
-    answer: '2022 개정 교육과정 교과서 단원별 100종 무설치 배움게임이 준비되어 있습니다! 학생들은 교실에서 3자리 PIN 번호만 입력하면 즉시 게임에 입장할 수 있어요. 🎮\n\n🎯 100종 배움게임 허브 바로가기 → /showcase',
-  },
-  {
     keywords: ['자작자작', '글쓰기', '플랫폼'],
     answer: '자작자작은 초등학생 맞춤형 AI 글쓰기 플랫폼으로, 400자 글쓰기부터 학생 책 출판까지 연계되는 엽쌤의 추천 도구입니다! ✍️\n\n🔧 에듀테크 서재 둘러보기 → /library#tools',
   },
   {
-    keywords: ['에듀테크', '도구', '프로그램', '앱', '서재'],
+    keywords: ['에듀테크', '도구', '프로그램', '서재', '추천 앱'],
     answer: '자작자작(글쓰기), 부크크(출판), 투닝(웹툰), 캔바(디자인), 띵커벨(퀴즈), 패들렛(협업) 등 엽쌤이 수업에서 직접 검증한 도구들을 모아두었습니다! 🛠️\n\n🔧 에듀테크 추천 도구함 → /library#tools',
   },
   {
-    keywords: ['아카펠라', '노래', '공연', '아카라카', '음악'],
-    answer: '전남 초등교사 아카펠라 그룹 "아카라카"에서 보컬퍼커셔니스트 & 바리톤으로 활동 중입니다! 다양한 축제 공연과 교육 봉사 영상을 감상해보세요. 🎵\n\n🎤 아카펠라 활동 영상 보기 → /portfolio#acappella',
+    keywords: ['아카펠라', '쇼츠', 'shorts', '노래', '공연', '아카라카', '음악'],
+    answer: `전남 초등교사 아카펠라 그룹 "아카라카"(@acaraca_a · @acappellaakaraka)에서 보컬퍼커션·바리톤으로 활동 중입니다! 공연 실황과 최신 쇼츠 영상 ${ACAPPELLA_COUNT}편을 라이트박스로 바로 감상해보세요. 🎵\n\n🎤 아카펠라 공연·쇼츠 ${ACAPPELLA_COUNT}편 보기 → /portfolio#acappella`,
   },
   {
     keywords: ['발명', '영재', '특허'],
     answer: '전남교육청 발명교육센터에서 발명영재 심화/사사 과정을 지도하며, 학생 특허 출원과 창의융합 발명교육을 함께하고 있습니다! 💡\n\n🏆 교육 활동 및 발자취 보기 → /portfolio',
-  },
-  {
-    keywords: ['쇼케이스', '웹앱', '개발', '포트폴리오', '갤러리'],
-    answer: '선생님과 학생들을 위해 직접 개발한 100종 배움게임, AI 프롬프트 놀이터, 교실 타이머 등 다양한 교육용 웹앱을 만나보세요! 💻\n\n🎮 100종 배움게임 & 웹앱 → /showcase',
-  },
-  {
-    keywords: ['안녕', '반갑', '하이', 'hello', 'hi'],
-    answer: '반갑습니다! 엽쌤스쿨에 오신 것을 환영해요! 🎉 교실 수업 자료, 100종 게임, 연수 안내 등 무엇이든 물어보세요!',
-  },
-  {
-    keywords: ['감사', '고마', '수고', '최고'],
-    answer: '방문해주셔서 감사합니다! 선생님과 학생들의 즐거운 학교생활을 언제나 응원합니다. 더 궁금한 점이 있으시면 편하게 말씀해 주세요! 😄',
   },
   {
     keywords: ['수상', '상', '표창', '실적'],
@@ -96,6 +101,14 @@ const faqData = [
   {
     keywords: ['프롬프트', 'ai', '인공지능', '놀이터'],
     answer: '초등학생도 쉽고 재미있게 배우는 AI 프롬프트 놀이터에서 프롬프트 작성법을 미션으로 익혀보세요! 🤖\n\n🎯 AI 프롬프트 놀이터 → /playground',
+  },
+  {
+    keywords: ['안녕', '반갑', '하이', 'hello', 'hi'],
+    answer: `반갑습니다! 엽쌤스쿨에 오신 것을 환영해요! 🎉 100종 배움게임, 개발 웹앱 ${YSCODE_COUNT}종, 수업 자료 ${MATERIALS_COUNT}종, 연수 안내 등 무엇이든 물어보세요!`,
+  },
+  {
+    keywords: ['감사', '고마', '수고', '최고'],
+    answer: '방문해주셔서 감사합니다! 선생님과 학생들의 즐거운 학교생활을 언제나 응원합니다. 더 궁금한 점이 있으시면 편하게 말씀해 주세요! 😄',
   },
 ];
 

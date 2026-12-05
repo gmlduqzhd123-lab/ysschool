@@ -16,7 +16,7 @@ export default function ClassroomFloatingHUD() {
 
   const showQuickBar = isHovered || isMenuOpen;
 
-  // Alt + C 단축키로 어디서든 즉시 토글
+  // Alt + C 단축키 및 외부 커스텀 이벤트로 어디서든 즉시 토글
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && (e.key === 'c' || e.key === 'C')) {
@@ -24,8 +24,20 @@ export default function ClassroomFloatingHUD() {
         setIsOpen((prev) => !prev);
       }
     };
+    const handleOpenHud = (e: Event) => {
+      const custom = e as CustomEvent<{ tab?: 'timer' | 'picker' | 'scoreboard' | 'canvas' }>;
+      if (custom.detail?.tab) {
+        setDefaultTab(custom.detail.tab);
+      }
+      setIsOpen(true);
+      setIsMenuOpen(false);
+    };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('open-classroom-hud', handleOpenHud);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('open-classroom-hud', handleOpenHud);
+    };
   }, []);
 
   // 외부 클릭 시 모바일 퀵메뉴 닫기

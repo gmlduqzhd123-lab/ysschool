@@ -4,17 +4,31 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import {
-  Home, Gamepad2, BookOpen, GraduationCap, Wrench,
-  Sunrise, FileText, Bot, PenTool, Code2,
-  ArrowRight, Star, Sparkles, Search,
+  Home,
+  Gamepad2,
+  BookOpen,
+  GraduationCap,
+  Wrench,
+  Sunrise,
+  FileText,
+  Bot,
+  PenTool,
+  Code2,
+  ArrowRight,
+  Star,
+  Sparkles,
+  Search,
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { yscodeApps } from '@/data/yscodeData';
+import { acappellaData } from '@/data/cvData';
 
 interface HubItem {
   title: string;
   description: string;
-  href: string;
+  href?: string;
+  action?: 'open-hud';
   icon: React.ReactNode;
   color: string;
   badge?: string;
@@ -30,24 +44,25 @@ const hubItems: HubItem[] = [
     color: 'from-blue-500 to-indigo-600',
   },
   {
+    title: '엽쌤 개발 웹앱 모음 (YScode)',
+    description: `수업·업무·여가를 아우르는 ${yscodeApps.length}종 바이브코딩 무설치 웹앱`,
+    href: '/showcase#yscode',
+    icon: <Code2 className="w-6 h-6" />,
+    color: 'from-violet-500 to-purple-600',
+    badge: `${yscodeApps.length}종`,
+  },
+  {
     title: '100종 배움게임',
-    description: '교과 연계 무설치 HTML 미니게임 허브',
+    description: '교과 연계 무설치 HTML 미니게임 허브 (학생 PIN 입장)',
     href: '/showcase#learning-games',
     icon: <Gamepad2 className="w-6 h-6" />,
     color: 'from-emerald-500 to-teal-600',
     badge: '100종',
     children: [
-      { title: '수학 게임', href: '/showcase#learning-games' },
-      { title: '국어 게임', href: '/showcase#learning-games' },
-      { title: '과학·사회 게임', href: '/showcase#learning-games' },
+      { title: '배움게임 허브', href: '/showcase#learning-games' },
+      { title: '교실 미니 웹앱', href: '/showcase#mini' },
+      { title: 'AI 놀이터 탭', href: '/showcase#playground' },
     ],
-  },
-  {
-    title: '엽쌤 개발 웹앱 (YScode)',
-    description: '바이브코딩으로 만든 교육용 웹앱 모음',
-    href: '/showcase#yscode',
-    icon: <Code2 className="w-6 h-6" />,
-    color: 'from-violet-500 to-purple-600',
   },
   {
     title: 'AI 프롬프트 놀이터',
@@ -58,7 +73,7 @@ const hubItems: HubItem[] = [
   },
   {
     title: '아침 맞이 교실 데스크',
-    description: '전자칠판 전용 시계·타이머·알림판·BGM',
+    description: '전자칠판 전용 시계·타이머·급식·알림판·BGM',
     href: '/morning',
     icon: <Sunrise className="w-6 h-6" />,
     color: 'from-amber-500 to-orange-600',
@@ -66,11 +81,11 @@ const hubItems: HubItem[] = [
   },
   {
     title: '엽쌤 제작 수업 자료',
-    description: '국어·독서·인문·에듀테크 수업 지도안',
+    description: '국어·독서·인문·에듀테크 수업 지도안 & 활동지 (59종)',
     href: '/materials',
     icon: <FileText className="w-6 h-6" />,
     color: 'from-rose-500 to-pink-600',
-    badge: 'NEW',
+    badge: '59종',
   },
   {
     title: '연수 강의안·자료실',
@@ -87,21 +102,26 @@ const hubItems: HubItem[] = [
   },
   {
     title: '에듀테크 나눔 서재',
-    description: '추천 에듀테크 도구 큐레이션',
+    description: 'AI 실전 노하우 16종 & 추천 에듀테크 도구함',
     href: '/library',
     icon: <BookOpen className="w-6 h-6" />,
     color: 'from-teal-500 to-emerald-600',
+    children: [
+      { title: 'AI 실전 노하우', href: '/library#knowhow' },
+      { title: '에듀테크 도구함', href: '/library#tools' },
+    ],
   },
   {
     title: '프로필 & 발자취',
-    description: '약력, 출간 도서, 수상, 아카펠라 활동',
+    description: `약력, 출간 도서 14권, 수상, 아카펠라 활동 ${acappellaData.length}편`,
     href: '/portfolio',
     icon: <Star className="w-6 h-6" />,
     color: 'from-yellow-500 to-amber-600',
     children: [
       { title: '출간 도서 14권', href: '/portfolio#publications' },
-      { title: '아카펠라 활동', href: '/portfolio#acappella' },
-      { title: '통합 아카이브', href: '/portfolio#archive-tabs' },
+      { title: `아카펠라 활동 (${acappellaData.length}편)`, href: '/portfolio#acappella' },
+      { title: '수상 내역', href: '/portfolio#hall-of-fame' },
+      { title: '영상 갤러리', href: '/portfolio#media-room' },
     ],
   },
   {
@@ -112,25 +132,31 @@ const hubItems: HubItem[] = [
     color: 'from-indigo-500 to-blue-600',
   },
   {
-    title: '교실 스마트 도구',
-    description: '타이머·추첨기·점수판·칠판 캔버스',
-    href: '/',
+    title: '교실 스마트 도구 (HUD)',
+    description: '타이머·추첨기·점수판·칠판 캔버스 바로 열기',
+    action: 'open-hud',
     icon: <Wrench className="w-6 h-6" />,
     color: 'from-slate-600 to-slate-800',
+    badge: 'Alt+C',
   },
 ];
 
 export default function SitemapHubPage() {
   const [searchQuery, setSearchQuery] = useState('');
 
-  const filtered = searchQuery
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = q
     ? hubItems.filter(
         (item) =>
-          item.title.includes(searchQuery) ||
-          item.description.includes(searchQuery) ||
-          item.children?.some((c) => c.title.includes(searchQuery)),
+          item.title.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q) ||
+          item.children?.some((c) => c.title.toLowerCase().includes(q)),
       )
     : hubItems;
+
+  const openClassroomHud = () => {
+    window.dispatchEvent(new CustomEvent('open-classroom-hud', { detail: { tab: 'timer' } }));
+  };
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -151,7 +177,7 @@ export default function SitemapHubPage() {
               엽쌤스쿨 전체 콘텐츠
             </h1>
             <p className="text-base text-slate-600 dark:text-slate-300 max-w-xl mx-auto mb-8">
-              원하는 콘텐츠를 빠르게 찾아보세요
+              원하는 페이지나 세부 항목을 바로 선택해 이동하세요.
             </p>
 
             {/* 검색 바 */}
@@ -161,7 +187,8 @@ export default function SitemapHubPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="콘텐츠 검색..."
+                placeholder="콘텐츠 검색 (예: AI, 아카펠라, 웹앱)..."
+                aria-label="전체 콘텐츠 검색"
                 className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all shadow-sm"
               />
             </div>
@@ -172,21 +199,23 @@ export default function SitemapHubPage() {
             {filtered.map((item, i) => (
               <motion.div
                 key={item.title}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
+                transition={{ delay: Math.min(i, 8) * 0.04 }}
+                className="flex flex-col justify-between p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
               >
-                <Link
-                  href={item.href}
-                  className="group block p-5 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
-                >
-                  <div className="flex items-start gap-3 mb-3">
+                {item.action === 'open-hud' ? (
+                  <button
+                    type="button"
+                    onClick={openClassroomHud}
+                    className="group flex items-start gap-3 text-left w-full cursor-pointer"
+                  >
                     <div className={`shrink-0 w-11 h-11 rounded-xl bg-gradient-to-br ${item.color} text-white flex items-center justify-center shadow-md`}>
                       {item.icon}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                        <h3 className="text-sm font-extrabold text-slate-900 dark:text-white truncate group-hover:text-brand-navy dark:group-hover:text-brand-sky transition-colors">
                           {item.title}
                         </h3>
                         {item.badge && (
@@ -200,21 +229,47 @@ export default function SitemapHubPage() {
                       </p>
                     </div>
                     <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-slate-600 dark:group-hover:text-white shrink-0 mt-1 group-hover:translate-x-0.5 transition-all" />
-                  </div>
-
-                  {item.children && (
-                    <div className="flex flex-wrap gap-1.5 mt-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                      {item.children.map((child) => (
-                        <span
-                          key={child.title}
-                          className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold text-slate-500 dark:text-slate-400"
-                        >
-                          {child.title}
-                        </span>
-                      ))}
+                  </button>
+                ) : (
+                  <Link
+                    href={item.href || '/'}
+                    className="group flex items-start gap-3"
+                  >
+                    <div className={`shrink-0 w-11 h-11 rounded-xl bg-gradient-to-br ${item.color} text-white flex items-center justify-center shadow-md`}>
+                      {item.icon}
                     </div>
-                  )}
-                </Link>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-sm font-extrabold text-slate-900 dark:text-white truncate group-hover:text-brand-navy dark:group-hover:text-brand-sky transition-colors">
+                          {item.title}
+                        </h3>
+                        {item.badge && (
+                          <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-brand-sky text-[10px] font-bold">
+                            {item.badge}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
+                        {item.description}
+                      </p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-slate-600 dark:group-hover:text-white shrink-0 mt-1 group-hover:translate-x-0.5 transition-all" />
+                  </Link>
+                )}
+
+                {item.children && (
+                  <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    {item.children.map((child) => (
+                      <Link
+                        key={child.title}
+                        href={child.href}
+                        className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-500/15 hover:text-blue-600 dark:hover:text-brand-sky text-[11px] font-semibold text-slate-600 dark:text-slate-300 transition-colors"
+                      >
+                        {child.title} →
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </motion.div>
             ))}
           </div>

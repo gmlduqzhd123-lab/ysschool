@@ -25,7 +25,6 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import ThemeToggle from './ThemeToggle';
-import LanguageToggle from './LanguageToggle';
 import InstallAppButton from './InstallAppButton';
 import QrButton from './QrButton';
 import BgmToggle from './BgmToggle';
@@ -501,7 +500,6 @@ export default function Header() {
               <span>교사 공유</span>
             </button>
             <BgmToggle />
-            <LanguageToggle />
             <AccessibilityControls />
             <ThemeToggle />
           </nav>
@@ -551,9 +549,6 @@ export default function Header() {
             >
               <Share2 className="w-4 h-4" />
             </button>
-            <div className="hidden sm:flex items-center gap-1.5">
-              <LanguageToggle />
-            </div>
             <BgmToggle />
             <AccessibilityControls compact />
             <ThemeToggle />

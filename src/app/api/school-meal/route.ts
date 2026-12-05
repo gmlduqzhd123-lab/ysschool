@@ -37,6 +37,17 @@ export interface FormattedMeal {
   rawDishes: string;
 }
 
+// 헬퍼: YYYYMMDD 유효한 달력 날짜 검증
+function isValidYmd(ymd: string): boolean {
+  if (!/^\d{8}$/.test(ymd)) return false;
+  const y = parseInt(ymd.substring(0, 4), 10);
+  const m = parseInt(ymd.substring(4, 6), 10);
+  const d = parseInt(ymd.substring(6, 8), 10);
+  if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+}
+
 // 헬퍼: YYYYMMDD 날짜를 한국어 표기로 변환
 function formatKoreanDate(ymd: string): string {
   if (ymd.length !== 8) return ymd;
@@ -100,14 +111,20 @@ export async function GET(request: NextRequest) {
     // 1. 학교 검색 (action=search)
     if (action === 'search') {
       const query = searchParams.get('query')?.trim();
-      if (!query || query.length < 2) {
+      if (!query || query.length < 2 || query.length > 50) {
         return NextResponse.json(
-          { error: '검색어를 2글자 이상 입력해주세요.' },
+          { error: '검색어를 2글자 이상 50자 이하로 입력해주세요.' },
           { status: 400 }
         );
       }
 
-      const neisUrl = `https://open.neis.go.kr/hub/schoolInfo?Type=json&pIndex=1&pSize=20&SCHUL_NM=${encodeURIComponent(query)}`;
+      const neisParams = new URLSearchParams({
+        Type: 'json',
+        pIndex: '1',
+        pSize: '20',
+        SCHUL_NM: query,
+      });
+      const neisUrl = `https://open.neis.go.kr/hub/schoolInfo?${neisParams.toString()}`;
       const res = await fetch(neisUrl, { next: { revalidate: 86400 } }); // 24시간 캐싱
       if (!res.ok) {
         return NextResponse.json({ error: '나이스 API 통신 오류' }, { status: 502 });
@@ -139,14 +156,45 @@ export async function GET(request: NextRequest) {
     const officeCode = searchParams.get('officeCode')?.trim() || 'Q10';
     const schoolCode = searchParams.get('schoolCode')?.trim() || '8512038';
 
+    if (!/^[A-Z]\d{2}$/.test(officeCode)) {
+      return NextResponse.json(
+        { error: '유효하지 않은 교육청 코드 형식입니다.' },
+        { status: 400 }
+      );
+    }
+
+    if (!/^\d{7}$/.test(schoolCode)) {
+      return NextResponse.json(
+        { error: '유효하지 않은 학교 코드 형식입니다.' },
+        { status: 400 }
+      );
+    }
+
     const todayYmd = getTodayKstYmd();
-    const targetYmd = searchParams.get('date')?.replace(/-/g, '').trim() || todayYmd;
+    const rawDate = searchParams.get('date')?.replace(/-/g, '').trim();
+    const targetYmd = rawDate || todayYmd;
+
+    if (!isValidYmd(targetYmd)) {
+      return NextResponse.json(
+        { error: '날짜 형식이 올바르지 않습니다. (YYYY-MM-DD 또는 YYYYMMDD)' },
+        { status: 400 }
+      );
+    }
 
     // 현재 타깃 날짜 전후 7일 범위를 쿼리하여 오늘 급식 및 주변 급식을 모두 확보
     const fromYmd = offsetDaysYmd(targetYmd, -4);
     const toYmd = offsetDaysYmd(targetYmd, 4);
 
-    const neisMealUrl = `https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&pIndex=1&pSize=15&ATPT_OFCDC_SC_CODE=${officeCode}&SD_SCHUL_CODE=${schoolCode}&MLSV_FROM_YMD=${fromYmd}&MLSV_TO_YMD=${toYmd}`;
+    const mealParams = new URLSearchParams({
+      Type: 'json',
+      pIndex: '1',
+      pSize: '15',
+      ATPT_OFCDC_SC_CODE: officeCode,
+      SD_SCHUL_CODE: schoolCode,
+      MLSV_FROM_YMD: fromYmd,
+      MLSV_TO_YMD: toYmd,
+    });
+    const neisMealUrl = `https://open.neis.go.kr/hub/mealServiceDietInfo?${mealParams.toString()}`;
 
     const res = await fetch(neisMealUrl, { next: { revalidate: 3600 } }); // 1시간 캐싱
     if (!res.ok) {
