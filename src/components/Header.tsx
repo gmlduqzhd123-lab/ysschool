@@ -583,6 +583,13 @@ export default function Header() {
               <span>교사 공유</span>
             </button>
 
+            {/* 엽쌤 공통: 맨 윗줄 앱 설치·QR */}
+            <InstallAppButton className="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-brand-navy text-white hover:opacity-90 transition-opacity cursor-pointer" />
+            <QrButton
+              label="📱 QR"
+              className="inline-flex items-center px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            />
+
             {/* 데스크톱 유틸리티 통합 팝오버 (설치·QR·BGM·접근성) */}
             <div ref={toolsPopoverRef} className="relative">
               <button
@@ -647,7 +654,15 @@ export default function Header() {
           </nav>
 
           {/* Mobile Compact Actions (핵심 3버튼 + 로고 = 총 4요소로 터치 여유 확보) */}
-          <div className="lg:hidden flex items-center gap-1.5 shrink-0">
+          <div className="lg:hidden flex items-center gap-1 min-[400px]:gap-1.5 shrink-0">
+            <InstallAppButton
+              label="📲 설치"
+              className="h-10 px-2 min-[400px]:px-2.5 flex items-center justify-center rounded-xl bg-brand-navy text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+            />
+            <QrButton
+              label="📱 QR"
+              className="h-10 px-2 min-[400px]:px-2.5 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold whitespace-nowrap cursor-pointer"
+            />
             <button
               type="button"
               onClick={openGlobalSearch}
@@ -657,7 +672,10 @@ export default function Header() {
             >
               <Search className="w-4.5 h-4.5" />
             </button>
-            <ThemeToggle />
+            {/* 좁은 휴대폰에서는 설치·QR 자리를 위해 화면 모드 버튼을 메뉴 안(BGM 옆)으로 */}
+            <span className="hidden min-[440px]:contents">
+              <ThemeToggle />
+            </span>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -745,6 +763,9 @@ export default function Header() {
               </div>
               <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-slate-700/60">
                 <BgmToggle />
+                <span className="min-[440px]:hidden">
+                  <ThemeToggle />
+                </span>
                 <AccessibilityControls />
               </div>
             </div>

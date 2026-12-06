@@ -147,17 +147,15 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
 
-          const files = [
-            'public/math_survival.html',
-            'public/apps/math-survival.html',
-          ];
+          // 루트 사본(public/math_survival.html)은 자산 경량화(b152041)에서 지웠다. 남아 있으면 쇼케이스 사본과 같은지 확인한다.
+          const files = ['public/apps/math-survival.html', 'public/math_survival.html'].filter((file, i) => i === 0 || fs.existsSync(file));
 
           const contents = files.map((file) => {
             if (!fs.existsSync(file)) throw new Error(`Missing ${file}`);
             return fs.readFileSync(file, 'utf8');
           });
 
-          if (contents[0] !== contents[1]) {
+          if (contents.length > 1 && contents[0] !== contents[1]) {
             throw new Error('Math Survival root and showcase copies are out of sync.');
           }
 
